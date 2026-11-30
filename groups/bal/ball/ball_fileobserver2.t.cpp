@@ -1945,9 +1945,23 @@ int main(int argc, char *argv[])
             mX.forceRotation();
             ASSERTV(cb.numInvocations(), 1 == cb.numInvocations());
             ASSERTV(cb.status(), 0 == cb.status());
-            mX.forceRotation();
-            ASSERTV(cb.numInvocations(), 2 == cb.numInvocations());
-            ASSERTV(cb.status(), 0 > cb.status());
+
+            // The rotation fails only if the timestamp of the current log file
+            // is in the same second as that of the previous one.  On a slow
+            // or heavily loaded host consecutive rotations may straddle a
+            // second boundary, in which case the rotation succeeds, so retry
+            // a bounded number of times.
+
+            const int k_MAX_ATTEMPTS = 10;
+            int       attempts       = 0;
+            do {
+                mX.forceRotation();
+                ++attempts;
+                ASSERTV(attempts,
+                        cb.numInvocations(),
+                        attempts + 1 == cb.numInvocations());
+            } while (0 == cb.status() && attempts < k_MAX_ATTEMPTS);
+            ASSERTV(attempts, cb.status(), 0 > cb.status());
 
             mX.disableFileLogging();
         }

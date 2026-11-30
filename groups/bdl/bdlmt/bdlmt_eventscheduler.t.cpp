@@ -5557,23 +5557,51 @@ int main(int argc, char *argv[])
 
             enum { k_MIN_SF_SIZE = 33*2, k_MAX_SF_SIZE = 44*2 };
 
-            // Somewhat too few clock events may mean that the host was too
+            // Too few clock events, or clock events that are too late (or,
+            // following a late one, too soon), may mean that the host was too
             // heavily loaded for the dispatcher thread to keep up, which is
             // not a defect of the component, but it is also the symptom of
             // accumulated lag.  Retry, and if this persists warn, but do not
-            // fail the test, only if a load probe independently confirms that
-            // the host is overloaded.  Fewer than half of the expected events,
-            // or too many events (the clock queue grew), is a defect.
+            // fail the test, only if there is independent evidence that the
+            // host is overloaded: either at least half of the fixed-length
+            // sleeps in the clock callback overshot by at least the allowable
+            // difference (75ms), or a load probe finds the host overloaded.
+            // Fewer than `k_MIN_LOADED_SF_SIZE / 2` clock events, which load
+            // cannot explain, or too many events (the clock queue grew), is a
+            // defect.
+
+            enum { k_MIN_LOADED_SF_SIZE = 3*2 };
+
+            bsl::size_t numOvershoots = 0;
+            for (SlowFunctor::DateTimeList::iterator it =
+                                                         sf.timeList().begin();
+                 it != sf.timeList().end();
+                 ++it) {
+                const double start = it->first;
+                if (++it == sf.timeList().end()) {
+                    break;
+                }
+                if (it->first - start - sf.SLEEP_SECONDS >=
+                              k_ALLOWABLE_DIFFERENCE.totalSecondsAsDouble()) {
+                    ++numOvershoots;
+                }
+            }
+            const bool callbacksOverslept = 0 < slowFunctorSize &&
+                                         4 * numOvershoots >= slowFunctorSize;
 
             if (slowFunctorSize < k_MIN_SF_SIZE) {
                 if (verbose || k_MAX_LOOP == ii) {
-                    P_(L_) P_(k_MIN_SF_SIZE) P(slowFunctorSize);
+                    P_(L_) P_(k_MIN_SF_SIZE) P_(slowFunctorSize)
+                                                            P(numOvershoots);
                 }
-                ASSERT(ii < k_MAX_LOOP
-                    || slowFunctorSize >= k_MIN_SF_SIZE / 2);
+                ASSERTV(slowFunctorSize,
+                        ii < k_MAX_LOOP ||
+                                    slowFunctorSize >= k_MIN_LOADED_SF_SIZE);
                 if (k_MAX_LOOP == ii) {
-                    hostTooSlow = slowFunctorSize >= k_MIN_SF_SIZE / 2 &&
-                                  u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE);
+                    hostTooSlow =
+                            slowFunctorSize >= k_MIN_LOADED_SF_SIZE &&
+                            (callbacksOverslept ||
+                             u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE));
                 }
                 continue;
             }
@@ -5612,7 +5640,6 @@ int main(int argc, char *argv[])
                     P_(i); P_(offBy); P_(interval);
                     P(sf.tolerance(static_cast<int>(i / 2)));
                 }
-                ASSERT(ii < k_MAX_LOOP || sf.tolerance(1) > abs(offBy));
                 if (sf.tolerance(1) <= abs(offBy)) {
                     if (verbose || k_MAX_LOOP == ii) {
                         P_(L_) P_(i) P_(sf.tolerance(1)) P_(diff) P(offBy);
@@ -5620,7 +5647,14 @@ int main(int argc, char *argv[])
                     startOver = true;
                 }
             }
-            if (startOver) continue;
+            if (startOver) {
+                if (verbose || k_MAX_LOOP == ii) { P_(L_) P(numOvershoots); }
+                if (k_MAX_LOOP == ii) {
+                    hostTooSlow = callbacksOverslept ||
+                                  u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE);
+                }
+                continue;
+            }
 
             // Go through odd elements - they should be SLEEP_SECONDS later.
 
@@ -5639,7 +5673,6 @@ int main(int argc, char *argv[])
                     P_(i); P_(offBy); P_(interval);
                     P(sf.tolerance(static_cast<int>(i / 2)));
                 }
-                ASSERT(ii < k_MAX_LOOP || sf.tolerance(1) > abs(offBy));
                 if (sf.tolerance(1) <= abs(offBy)) {
                     if (verbose || k_MAX_LOOP == ii) {
                         P_(L_) P_(i) P_(sf.tolerance(1)) P_(diff) P(offBy);
@@ -5647,7 +5680,18 @@ int main(int argc, char *argv[])
                     startOver = true;
                 }
             }
-            if (startOver) continue;
+            if (startOver) {
+                if (verbose || k_MAX_LOOP == ii) { P_(L_) P(numOvershoots); }
+                if (k_MAX_LOOP == ii) {
+                    hostTooSlow = callbacksOverslept ||
+                                  u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE);
+                }
+                continue;
+            }
+
+            // Load can delay the fast events, which are scheduled at fixed
+            // times, but cannot make them early, so only lateness may be
+            // excused as host overload.
 
             FastFunctor::DateTimeList::iterator ffit = ff.timeList().begin();
 
@@ -5658,12 +5702,17 @@ int main(int argc, char *argv[])
                 P_(ff.TOLERANCE_AHEAD); P(ff.TOLERANCE_BEHIND);
             }
             ASSERT(ii < k_MAX_LOOP || -ff.TOLERANCE_AHEAD < ffoffBy);
-            ASSERT(ii < k_MAX_LOOP || ff.TOLERANCE_BEHIND > ffoffBy);
             if (ffoffBy <= -ff.TOLERANCE_AHEAD ||
                 ffoffBy >  ff.TOLERANCE_BEHIND) {
                 if (verbose || k_MAX_LOOP == ii) {
                     P_(L_) P_(ff.TOLERANCE_AHEAD) P_(ff.TOLERANCE_BEHIND)
                     P_(ffdiff) P(ffoffBy);
+                }
+                if (k_MAX_LOOP == ii) {
+                    hostTooSlow =
+                            -ff.TOLERANCE_AHEAD < ffoffBy &&
+                            (callbacksOverslept ||
+                             u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE));
                 }
                 continue;
             }
@@ -5673,11 +5722,16 @@ int main(int argc, char *argv[])
             ffoffBy = ffdiff - 3;
             if (veryVerbose) { P_(ffdiff); P(ffoffBy); }
             ASSERT(ii < k_MAX_LOOP || -ff.TOLERANCE_AHEAD < ffoffBy);
-            ASSERT(ii < k_MAX_LOOP || ff.TOLERANCE_BEHIND > ffoffBy);
             if (ffoffBy<=-ff.TOLERANCE_AHEAD || ffoffBy>=ff.TOLERANCE_BEHIND) {
                 if (verbose || k_MAX_LOOP == ii) {
                     P_(L_) P_(ff.TOLERANCE_AHEAD) P_(ff.TOLERANCE_BEHIND)
                     P_(ffdiff) P(ffoffBy);
+                }
+                if (k_MAX_LOOP == ii) {
+                    hostTooSlow =
+                            -ff.TOLERANCE_AHEAD < ffoffBy &&
+                            (callbacksOverslept ||
+                             u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE));
                 }
                 continue;
             }

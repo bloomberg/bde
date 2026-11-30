@@ -206,16 +206,20 @@ void aSsErT(bool condition, const char *message, int line)
 // tested and conform to.  In such cases we skip asserting on difference to the
 // oracle result.
 #if defined(BSLS_LIBRARYFEATURES_STDCPP_GNU)
-    #if __GLIBCXX__ > 20220819 && __GLIBCXX__ <= 20240611
+    #if (12 == _GLIBCXX_RELEASE && __GLIBCXX__ > 20220819)                  \
+     || (13 <= _GLIBCXX_RELEASE && _GLIBCXX_RELEASE <= 14)
         #define u_ORACLE_DENORM_IS_DIFFERENT                                  1
             // Starting gcc-13 libstdc++ does not print denormals per standard.
             // If you get the same test errors for a later gcc version update
             // the upper limit (otherwise it is fixed in that version).  Note
             // that since we do not have all gcc versions available to test
-            // with the lower limit is the last known (gcc-12.2) version where
-            // the oracle worked as we expected.
+            // with, gcc-12 releases after the last known (gcc-12.2) version
+            // where the oracle worked as we expected are also excluded.  The
+            // major version is identified by `_GLIBCXX_RELEASE` because the
+            // `__GLIBCXX__` date stamps of releases from different gcc major
+            // versions overlap.
     #endif
-    #if __GLIBCXX__ <= 20240611
+    #if _GLIBCXX_RELEASE <= 14
         #define u_ORACLE_NEGATIVE_PRECISION_IS_DIFFERENT                      1
             // GNU libstdc++ does not handle negative precision per standard.
             // If you get the same test errors for a later gcc version update

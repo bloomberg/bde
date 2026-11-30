@@ -251,9 +251,12 @@ int WaitForTimeout(bslmt::TimedSemaphore& mX, int secondsToWait)
     if (bslmt::TimedSemaphore::e_TIMED_OUT == ret) {
 #ifdef BSLS_PLATFORM_OS_WINDOWS
         // On Windows, `timedWait` may return early due to rounding of the time
-        // to "ticks".
+        // to "ticks", by up to one timer tick (15.625ms by default).
 
-        ASSERT(CLOCK::now() + bsl::chrono::microseconds(500) >= tp);
+        const typename CLOCK::time_point now = CLOCK::now();
+
+        ASSERTV((tp - now).count(),
+                now + bsl::chrono::microseconds(15625) >= tp);
 #else
         ASSERT(CLOCK::now() >= tp);
 #endif
@@ -344,10 +347,10 @@ int main(int argc, char *argv[])
 
 #ifdef BSLS_PLATFORM_OS_WINDOWS
             // On Windows, `timedWait` may return early due to rounding of the
-            // time to "ticks".
+            // time to "ticks", by up to one timer tick (15.625ms by default).
 
             ASSERT(bsls::SystemTime::nowRealtimeClock()
-                                        + bsls::TimeInterval(0, 500000) >= ti);
+                                     + bsls::TimeInterval(0, 15625000) >= ti);
 #else
             ASSERT(bsls::SystemTime::nowRealtimeClock() >= ti);
 #endif

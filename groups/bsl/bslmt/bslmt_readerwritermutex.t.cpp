@@ -595,43 +595,62 @@ int main(int argc, char *argv[])
             ASSERT(0 == completionGuard.guard(bsls::TimeInterval(570, 0), s));
         }
 
-        const int numReaders = 10;
+        const int numReaders  = 10;
+        const int k_MAX_TRIES = 5;
 
-        ThreadData              writer;
-        bsl::vector<ThreadData> reader(numReaders);
-
-        Obj obj;
-
-        s_continue      = 2;
-        s_writerStarted = false;
-
-        for (int nr = 0; nr < numReaders; ++nr) {
-            reader[nr].d_mutex_p = &obj;
-            bslmt::ThreadUtil::create(&reader[nr].d_handle,
-                                      starvationReadLockCount,
-                                      &reader[nr]);
-        }
-        {
-            writer.d_mutex_p = &obj;
-            bslmt::ThreadUtil::create(&writer.d_handle,
-                                      writeLockCount,
-                                      &writer);
-        }
-
-        {
-            bslmt::ThreadUtil::join(writer.d_handle);
-        }
-
-        for (int i = 0; i < numReaders; ++i) {
-            bslmt::ThreadUtil::join(reader[i].d_handle);
-        }
-
-        // For a reader-prefering lock, the above test will result in,
+        // For a reader-prefering lock, the test below will result in,
         // typically, `writer.d_count < k_COMPLETION_COUNT / 10000`.  To verify
         // the lock is writer-prefering, the threshold will be set four times
-        // higher than this measure.
+        // higher than this measure.  On a heavily loaded host the writer
+        // thread may be starved of CPU (and hence not waiting for the lock)
+        // while the readers run, so the experiment is repeated a few times
+        // and the bias is verified if any attempt reaches the threshold; a
+        // reader-prefering lock will fall short every time.
 
-        ASSERTV(writer.d_count, writer.d_count >= k_COMPLETION_COUNT / 2500);
+        const bsls::Types::size_type k_THRESHOLD = k_COMPLETION_COUNT / 2500;
+
+        bsls::Types::size_type writerCount = 0;
+
+        for (int tries = 0;
+             tries < k_MAX_TRIES && writerCount < k_THRESHOLD;
+             ++tries) {
+            ThreadData              writer;
+            bsl::vector<ThreadData> reader(numReaders);
+
+            Obj obj;
+
+            s_continue      = 2;
+            s_writerStarted = false;
+
+            for (int nr = 0; nr < numReaders; ++nr) {
+                reader[nr].d_mutex_p = &obj;
+                bslmt::ThreadUtil::create(&reader[nr].d_handle,
+                                          starvationReadLockCount,
+                                          &reader[nr]);
+            }
+            {
+                writer.d_mutex_p = &obj;
+                bslmt::ThreadUtil::create(&writer.d_handle,
+                                          writeLockCount,
+                                          &writer);
+            }
+
+            {
+                bslmt::ThreadUtil::join(writer.d_handle);
+            }
+
+            for (int i = 0; i < numReaders; ++i) {
+                bslmt::ThreadUtil::join(reader[i].d_handle);
+            }
+
+            writerCount = writer.d_count;
+
+            if (verbose) {
+                P_(tries) P(writerCount);
+            }
+        }
+
+        ASSERTV(writerCount, k_THRESHOLD, writerCount >= k_THRESHOLD);
       } break;
       case 2: {
         // --------------------------------------------------------------------

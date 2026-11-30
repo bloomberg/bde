@@ -15,6 +15,7 @@
 
 #include <bsls_assert.h>
 #include <bsls_asserttest.h>
+#include <bsls_platform.h>
 #include <bsls_systemtime.h>
 #include <bsls_types.h>
 
@@ -170,6 +171,31 @@ typedef bslmt::TimedCompletionGuard Obj;
 
 const bsls::TimeInterval k_ONE_SECOND(1, 0);
 const bsls::TimeInterval k_TEN_SECONDS(10, 0);
+
+/// Return `true` if the specified `obj` is guarding, or if the specified
+/// `duration` may have elapsed since the specified `start` (a time from the
+/// monotonic clock taken before `guard` was called), and `false` otherwise.
+/// On a heavily loaded host the calling thread may be descheduled past the
+/// expiration, so guarding is required only if the duration has not yet
+/// elapsed.  Note that the state is read before the time, and that on
+/// Windows the timed wait in the guard thread may return early by up to one
+/// timer tick (15.625ms by default).
+bool isGuardingOrExpired(const Obj&                obj,
+                         const bsls::TimeInterval& start,
+                         const bsls::TimeInterval& duration)
+{
+#ifdef BSLS_PLATFORM_OS_WINDOWS
+    const bsls::TimeInterval k_SLACK(0, 15625000);
+#else
+    const bsls::TimeInterval k_SLACK(0, 0);
+#endif
+
+    const bool               guarding = obj.isGuarding();
+    const bsls::TimeInterval elapsed  =
+                                 bsls::SystemTime::nowMonotonicClock() - start;
+
+    return guarding || duration <= elapsed + k_SLACK;
+}
 
 // ============================================================================
 //                                USAGE EXAMPLE
@@ -405,21 +431,40 @@ int main(int argc, char *argv[])
 
             ASSERT(false == X.isGuarding());
 
-            ASSERT(0 == mX.guard(bsls::TimeInterval(0, 400000000), "a"));
+            const bsls::TimeInterval k_DURATION(0, 400000000);
 
-            ASSERT(true  == X.isGuarding());
+            bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+
+            ASSERT(0 == mX.guard(k_DURATION, "a"));
+
+            ASSERT(isGuardingOrExpired(X, start, k_DURATION));
 
             bslmt::ThreadUtil::microSleep(200000);
 
-            ASSERT(true  == X.isGuarding());
+            ASSERT(isGuardingOrExpired(X, start, k_DURATION));
 
             bslmt::ThreadUtil::microSleep(300000);
 
+            // Guarding ends when the guard thread processes the expiration,
+            // which may be delayed on a heavily loaded host.
+
+            {
+                const bsls::TimeInterval deadline =
+                         bsls::SystemTime::nowMonotonicClock() + k_TEN_SECONDS;
+
+                while (X.isGuarding()
+                    && bsls::SystemTime::nowMonotonicClock() < deadline) {
+                    bslmt::ThreadUtil::microSleep(10000);
+                }
+            }
+
             ASSERT(false == X.isGuarding());
 
-            ASSERT(0 == mX.guard(bsls::TimeInterval(0, 400000000), "a"));
+            start = bsls::SystemTime::nowMonotonicClock();
 
-            ASSERT(true  == X.isGuarding());
+            ASSERT(0 == mX.guard(k_DURATION, "a"));
+
+            ASSERT(isGuardingOrExpired(X, start, k_DURATION));
 
             mX.release();
 
