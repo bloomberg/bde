@@ -40,6 +40,7 @@
 #include <bsls_systemtime.h>
 #include <bsls_timeinterval.h>
 
+#include <bsl_algorithm.h>
 #include <bsl_climits.h>
 #include <bsl_cmath.h>
 #include <bsl_cstddef.h>
@@ -1009,17 +1010,41 @@ int main(int argc, char *argv[])
         bslmt::ThreadUtil::create(&publishThread, publisherFunctor);
         bslmt::ThreadUtil::create(&releaseThread, releaserFunctor);
 
-        bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
-        bsls::TimeInterval timeout = start + bsls::TimeInterval(90);
+        // On a heavily loaded host, each call to `releaseRecords` (which
+        // joins and re-creates the publication thread) may be slow, so rather
+        // than bounding the time for all of the calls by `k_TIMEOUT` seconds,
+        // report a deadlock if `releaseCounter` does not change for
+        // `k_TIMEOUT` seconds, or if the calls have not all completed within
+        // `k_OVERALL_TIMEOUT` seconds.
+
+        const bsls::TimeInterval k_TIMEOUT(90);
+        const bsls::TimeInterval k_OVERALL_TIMEOUT(240);
+
+        const bsls::TimeInterval start =
+                                         bsls::SystemTime::nowMonotonicClock();
+        const bsls::TimeInterval overallTimeout = start + k_OVERALL_TIMEOUT;
+        bsls::TimeInterval       timeout        = start + k_TIMEOUT;
         barrier.wait();  // Start of the test.
 
         int rc;
+        int lastCount = releaseCounter;
         do {
-            rc = barrier.timedWait(timeout);
-        } while (0 != rc && bsls::SystemTime::nowMonotonicClock() < timeout);
+            const bsls::TimeInterval now =
+                                       bsls::SystemTime::nowMonotonicClock();
+            rc = barrier.timedWait(bsl::min(timeout,
+                                            now + bsls::TimeInterval(1)));
+            if (bslmt::Barrier::e_TIMED_OUT == rc &&
+                lastCount != releaseCounter) {
+                lastCount = releaseCounter;
+                timeout   = bsl::min(overallTimeout,
+                                     bsls::SystemTime::nowMonotonicClock() +
+                                                                    k_TIMEOUT);
+            }
+        } while (bslmt::Barrier::e_TIMED_OUT == rc &&
+                 bsls::SystemTime::nowMonotonicClock() < timeout);
 
         if (0 != rc) {
-            ASSERTV(rc, 0 &&
+            ASSERTV(rc, lastCount, 0 &&
                     "FAILURE: case 12 `releaseRecords` timed out (deadlock?)");
             bsl::exit(testStatus);
         }

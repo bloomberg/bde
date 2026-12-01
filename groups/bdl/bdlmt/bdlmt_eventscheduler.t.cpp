@@ -1698,7 +1698,8 @@ enum { k_BUFSIZE = 40 * 1000 };
 struct Recurser {
     int d_recurseDepth;
     char *d_topPtr;
-    static bool s_finished;
+    static bsls::AtomicBool s_started;
+    static bsls::AtomicBool s_finished;
 
     // pseudoUse() was added to prevent the recursion of `deepRecurser()` from
     // being tail recursion, which the optimizer on windows was turning into a
@@ -1734,6 +1735,8 @@ struct Recurser {
     {
         char topRef;
 
+        s_started = true;
+
         microSleep(600 * 1000, 0);
 
         d_topPtr = &topRef;
@@ -1742,7 +1745,8 @@ struct Recurser {
         s_finished = true;
     }
 };
-bool Recurser::s_finished = false;
+bsls::AtomicBool Recurser::s_started(false);
+bsls::AtomicBool Recurser::s_finished(false);
 
 }  // close namespace EVENTSCHEDULER_TEST_CASE_17
 
@@ -5443,6 +5447,7 @@ int main(int argc, char *argv[])
         // 0.25MB on AIX, and 10MB on Linux.
         Recurser r;
         r.d_recurseDepth = 19 * 1000 * 1000;
+        r.s_started  = false;
         r.s_finished = false;
 
         bdlmt::EventScheduler scheduler;
@@ -5452,8 +5457,16 @@ int main(int argc, char *argv[])
         scheduler.scheduleEvent(u::now(),
                                 r);
 
+        // Wait until the event has started before stopping the scheduler,
+        // which does not run pending events but does wait for the one being
+        // executed (on a heavily loaded host the dispatcher thread may not
+        // run for a while).
+
         bslmt::ThreadUtil::yield();
-        bslmt::ThreadUtil::microSleep(300 * 1000);    // get event pending
+        for (int i = 0; i < 600 && !r.s_started; ++i) {
+            bslmt::ThreadUtil::microSleep(100 * 1000);
+        }
+        ASSERT(r.s_started);
 
         scheduler.stop();
 
@@ -5531,6 +5544,7 @@ int main(int argc, char *argv[])
             bslmt::ThreadUtil::microSleep(40 * sf.k_SLEEP_MICROSECONDS);
                             // wait 40 time execution time of sf.callback().
 
+            const double stopTime = u::now().totalSecondsAsDouble();
             scheduler.stop();
 
             bslmt::ThreadUtil::microSleep(20 * sf.k_SLEEP_MICROSECONDS);
@@ -5565,14 +5579,36 @@ int main(int argc, char *argv[])
             // fail the test, only if there is independent evidence that the
             // host is overloaded: either at least half of the fixed-length
             // sleeps in the clock callback overshot by at least the allowable
-            // difference (75ms), or a load probe finds the host overloaded.
-            // Fewer than `k_MIN_LOADED_SF_SIZE / 2` clock events, which load
-            // cannot explain, or too many events (the clock queue grew), is a
-            // defect.
+            // difference (75ms), or a load probe finds the host overloaded,
+            // or, for too few clock events only, the clock callbacks ran back
+            // to back (see below).  Fewer than `k_MIN_LOADED_SF_SIZE / 2`
+            // clock events, which load cannot explain, or too many events (the
+            // clock queue grew), is a defect.
+            //
+            // Since each callback takes longer than the clock interval, a
+            // correct scheduler runs the callbacks back to back, so that any
+            // shortfall is due to the callbacks themselves taking too long
+            // (e.g., many sleeps each overshooting by somewhat less than
+            // 75ms).  A scheduler that accumulates lag instead leaves a gap of
+            // at least `CLOCKTIME1` between callbacks, which load can lengthen
+            // but not shorten.  So the callbacks are considered to have run
+            // back to back if fewer than half of the gaps between them (i.e.,
+            // the median gap) are at least `CLOCKTIME1 / 2`, which tolerates
+            // occasional long gaps from preemption of the dispatcher thread,
+            // and the last callback ended no earlier than `SLEEP_SECONDS`
+            // before `stop` was called, so that the callbacks span the whole
+            // test (a scheduler that stops dispatching the event early also
+            // leaves no gaps between the callbacks that it does run).
+            // Note that this is not evidence of load for the spacing checks
+            // below, since a correct scheduler on an idle host also runs the
+            // callbacks back to back.
 
             enum { k_MIN_LOADED_SF_SIZE = 3*2 };
 
             bsl::size_t numOvershoots = 0;
+            bsl::size_t numGaps       = 0;
+            bsl::size_t numLongGaps   = 0;
+            double      prevEnd       = -1;  // no callback yet
             for (SlowFunctor::DateTimeList::iterator it =
                                                          sf.timeList().begin();
                  it != sf.timeList().end();
@@ -5585,14 +5621,28 @@ int main(int argc, char *argv[])
                               k_ALLOWABLE_DIFFERENCE.totalSecondsAsDouble()) {
                     ++numOvershoots;
                 }
+                if (0 <= prevEnd) {
+                    ++numGaps;
+                    if (start - prevEnd >= CLOCKTIME1 / 2) {
+                        ++numLongGaps;
+                    }
+                }
+                prevEnd = it->first;
             }
             const bool callbacksOverslept = 0 < slowFunctorSize &&
                                          4 * numOvershoots >= slowFunctorSize;
+            const double endGap = stopTime - prevEnd;  // after last callback
+            const bool   callbacksBackToBack =
+                                         0 < numGaps &&
+                                         2 * numLongGaps < numGaps &&
+                                         endGap <= SlowFunctor::SLEEP_SECONDS;
+            const bool loadEvident = callbacksBackToBack ||
+                                     callbacksOverslept;
 
             if (slowFunctorSize < k_MIN_SF_SIZE) {
                 if (verbose || k_MAX_LOOP == ii) {
                     P_(L_) P_(k_MIN_SF_SIZE) P_(slowFunctorSize)
-                                                            P(numOvershoots);
+                    P_(numOvershoots) P_(numGaps) P_(numLongGaps) P(endGap);
                 }
                 ASSERTV(slowFunctorSize,
                         ii < k_MAX_LOOP ||
@@ -5600,7 +5650,7 @@ int main(int argc, char *argv[])
                 if (k_MAX_LOOP == ii) {
                     hostTooSlow =
                             slowFunctorSize >= k_MIN_LOADED_SF_SIZE &&
-                            (callbacksOverslept ||
+                            (loadEvident ||
                              u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE));
                 }
                 continue;
@@ -5648,7 +5698,9 @@ int main(int argc, char *argv[])
                 }
             }
             if (startOver) {
-                if (verbose || k_MAX_LOOP == ii) { P_(L_) P(numOvershoots); }
+                if (verbose || k_MAX_LOOP == ii) {
+                    P_(L_) P_(numOvershoots) P_(numGaps) P(numLongGaps);
+                }
                 if (k_MAX_LOOP == ii) {
                     hostTooSlow = callbacksOverslept ||
                                   u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE);
@@ -5681,7 +5733,9 @@ int main(int argc, char *argv[])
                 }
             }
             if (startOver) {
-                if (verbose || k_MAX_LOOP == ii) { P_(L_) P(numOvershoots); }
+                if (verbose || k_MAX_LOOP == ii) {
+                    P_(L_) P_(numOvershoots) P_(numGaps) P(numLongGaps);
+                }
                 if (k_MAX_LOOP == ii) {
                     hostTooSlow = callbacksOverslept ||
                                   u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE);

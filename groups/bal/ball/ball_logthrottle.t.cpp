@@ -838,8 +838,21 @@ void testMain(
     const char   *lastTrace  = attributes.message();
     const int     severity   = attributes.severity();
 
+    // The throttle permits one additional message for each
+    // `k_NANOSECONDS_PER_MESSAGE` that elapses after the first message is
+    // permitted, so if the threads take that long (e.g., under TSan), more
+    // than `k_PERMITTED` messages are correctly published.  All requests
+    // occur between `start` and `start + elapsed`, measured on the same
+    // (monotonic) clock as the throttle uses.
+
+    const double secondsPerMessage =
+                         static_cast<double>(k_NANOSECONDS_PER_MESSAGE) * 1e-9;
+    const int    maxPublished      = k_PERMITTED +
+                                 static_cast<int>(elapsed / secondsPerMessage);
+
     ASSERTV(k_TERMINATE == atomicBarrier);
-    ASSERTV(k_PERMITTED,numPublished, k_PERMITTED == numPublished);
+    ASSERTV(k_PERMITTED, numPublished, elapsed, maxPublished,
+            k_PERMITTED <= numPublished && numPublished <= maxPublished);
     ASSERTV(k_ATTEMPTS_PER_THREAD * k_NUM_THREADS == numAttempts);
     ASSERTV(DEBUG == severity);
 
@@ -1024,8 +1037,9 @@ int main(int argc, char *argv[])
         // 3. Sum up the total number of attempted traces and verify that it is
         //    as expected.
         //
-        // 4. Query the observer and verify that exactly the number of traces
-        //    permitted occurred.
+        // 4. Query the observer and verify that the number of traces
+        //    permitted occurred, plus at most one for each second (the time
+        //    per message) that the threads ran.
         //
         // 5. Observe that the last published record was of sufficient severity
         //    to be logged.
@@ -1065,8 +1079,9 @@ int main(int argc, char *argv[])
         // 3. Sum up the total number of attempted traces and verify that it is
         //    as expected.
         //
-        // 4. Query the observer and verify that exactly the number of traces
-        //    permitted occurred.
+        // 4. Query the observer and verify that the number of traces
+        //    permitted occurred, plus at most one for each second (the time
+        //    per message) that the threads ran.
         //
         // 5. Observe that the last published record was of sufficient severity
         //    to be logged.

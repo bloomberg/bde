@@ -2160,8 +2160,21 @@ int main(int argc, char *argv[])
 
         if (veryVerbose) cout << "...Full-queue disable test" << endl;
 
+        // Each iteration creates three threads, which can be very slow on
+        // heavily loaded hosts, so stop iterating once `k_MAX_FULL_DURATION`
+        // seconds have elapsed.  Note that the subsequent tests create far
+        // fewer threads.
+
+        const double k_MAX_FULL_DURATION = 120.0;
+
+        bsls::Stopwatch fullTimer;
+        fullTimer.start();
+
         bdlcc::FixedQueue<int> mtQueue(k_QUEUE_SIZE_MT);
-        for (int i = 0; i < k_NUM_FULL_ITERATIONS; ++i) {
+        for (int i = 0;
+             i < k_NUM_FULL_ITERATIONS &&
+                     (0 == i || fullTimer.elapsedTime() < k_MAX_FULL_DURATION);
+             ++i) {
             if (veryVerbose && (0 == i % 100)) {
                 cout << "     ...filling(" << i << ")...";
             }

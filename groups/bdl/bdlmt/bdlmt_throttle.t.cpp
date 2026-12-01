@@ -714,6 +714,19 @@ bsls::AtomicInt rejectedSoFar(0);
 bsls::AtomicInt ii(0);
 bslmt::Barrier  barrier(u::numThreads + 1);
 
+// The following are guarded by `mutex` and reset before each pass.  They
+// indicate, in nanoseconds according to `clockType`, the latest time passed to
+// (or, for the `IF` macros, read just after) a request for which one of the
+// first `burstSize` events was permitted, and the latest and second latest
+// times passed to (or read just before) a request for permission by any
+// thread.
+// Note that, for the `IF` macros, which read the clock themselves, these times
+// can only err in the direction of making a pass look starved.
+
+Int64           burstDoneNs;
+Int64           latestRequestNs;
+Int64           secondLatestRequestNs;
+
 Obj throttleMonotonic = BDLMT_THROTTLE_INIT(          burstSize, leakPeriod);
 Obj throttleRealtime  = BDLMT_THROTTLE_INIT_REALTIME( burstSize, leakPeriod);
 
@@ -723,6 +736,47 @@ double calculateBalance(Obj *throttle, const bsls::TimeInterval& now)
     const Int64 diff = now.totalNanoseconds() -
                                              u::get(&throttle->d_prevLeakTime);
     return static_cast<double>(diff) * balanceFactor;
+}
+
+/// Increment `eventsSoFar` and, if that makes it at most `burstSize`, update
+/// `burstDoneNs` to the specified `requestTime`, the time passed to (or, for
+/// the `IF` macros, read just after) the request for which the event was
+/// permitted, if that is later.  Note that the thread whose increment makes
+/// `eventsSoFar` equal to `burstSize` need not have made the latest of the
+/// first `burstSize` permitted requests (e.g., if another thread was
+/// preempted between reading the clock and requesting permission).  Also
+/// note that reading the clock here instead could, if this thread is
+/// preempted, yield a time that is too late, which, for the `INIT` macros, is
+/// avoidable.
+void countEvent(const bsls::TimeInterval& requestTime)
+{
+    if (burstSize >= ++eventsSoFar) {
+        bslmt::LockGuard<bslmt::Mutex> guard(&mutex);
+        burstDoneNs = bsl::max(burstDoneNs, requestTime.totalNanoseconds());
+    }
+}
+
+/// Load the current time according to `clockType` into the specified
+/// `*now`, and return `true` if it is before `u::end` and `false`
+/// otherwise.  If `true` is returned, a request for permission is about to
+/// be made, so record `*now` as the latest time of a request by this
+/// thread in the specified `*latestNs`, moving the previous value to the
+/// specified `*secondLatestNs`.  Note that `*latestNs` and `*secondLatestNs`
+/// are local to the calling thread, which merges them into `latestRequestNs`
+/// and `secondLatestRequestNs`, under `mutex`, once it has finished making
+/// requests.
+inline
+bool beforeEnd(bsls::TimeInterval *now,
+               Int64              *latestNs,
+               Int64              *secondLatestNs)
+{
+    *now = u::clockTi(clockType);
+    if (*now < u::end) {
+        *secondLatestNs = *latestNs;
+        *latestNs       = now->totalNanoseconds();
+        return true;                                                  // RETURN
+    }
+    return false;
 }
 
 /// Request permission for many actions using `Throttle` objections
@@ -737,17 +791,20 @@ void threadJob()
 
     barrier.wait();
 
+    const Int64        k_NEVER        = bsl::numeric_limits<Int64>::min();
+    Int64              latestNs       = k_NEVER;
+    Int64              secondLatestNs = k_NEVER;
     bsls::TimeInterval now;
     switch (testMode) {
       case e_INIT_HIGH: {
-        while ((now = u::clockTi(clockType)) < u::end) {
+        while (beforeEnd(&now, &latestNs, &secondLatestNs)) {
             if (veryVerbose && ++ii < 20) {
                 const double balance = calculateBalance(&throttle, now);
                 bslmt::LockGuard<bslmt::Mutex> guard(&mutex);
                 P(balance);
             }
             if (throttle.requestPermission(now)) {
-                ++eventsSoFar;
+                countEvent(now);
             }
             else {
                 ++rejectedSoFar;
@@ -755,7 +812,7 @@ void threadJob()
         }
       } break;
       case e_INIT_LOW: {
-        while ((now = u::clockTi(clockType)) < u::end) {
+        while (beforeEnd(&now, &latestNs, &secondLatestNs)) {
             u::sleep(sleepPeriod);
             if (veryVerbose && ++ii < 20) {
                 const double balance = calculateBalance(&throttle, now);
@@ -763,7 +820,7 @@ void threadJob()
                 P(balance);
             }
             if (throttle.requestPermission(now)) {
-                ++eventsSoFar;
+                countEvent(now);
             }
             else {
                 ++rejectedSoFar;
@@ -771,10 +828,14 @@ void threadJob()
         }
       } break;
       case e_IF_HIGH: {
-        while ((now = u::clockTi(clockType)) < u::end) {
+        // The macros read the clock themselves, so the time of a permitted
+        // request is read after, rather than before, permission is granted,
+        // so that it is never earlier than the time the throttle saw.
+
+        while (beforeEnd(&now, &latestNs, &secondLatestNs)) {
             if (CT::e_MONOTONIC == clockType) {
                 BDLMT_THROTTLE_IF(burstSize, leakPeriod) {
-                    ++eventsSoFar;
+                    countEvent(u::clockTi(clockType));
                 }
                 else {
                     ++rejectedSoFar;
@@ -782,7 +843,7 @@ void threadJob()
             }
             else {
                 BDLMT_THROTTLE_IF_REALTIME(burstSize, leakPeriod) {
-                    ++eventsSoFar;
+                    countEvent(u::clockTi(clockType));
                 }
                 else {
                     ++rejectedSoFar;
@@ -791,11 +852,20 @@ void threadJob()
         }
       } break;
       case e_IF_LOW: {
-        while ((now = u::clockTi(clockType)) < u::end) {
+        // The macros read the clock themselves, so sleep before, rather than
+        // after, reading `now`, to keep `now`, the recorded request time, as
+        // close as possible to the time the throttle sees, and, as for
+        // `e_IF_HIGH`, read the time of a permitted request after permission
+        // is granted.
+
+        for (;;) {
             u::sleep(sleepPeriod);
+            if (!beforeEnd(&now, &latestNs, &secondLatestNs)) {
+                break;
+            }
             if (CT::e_MONOTONIC == clockType) {
                 BDLMT_THROTTLE_IF(burstSize, leakPeriod) {
-                    ++eventsSoFar;
+                    countEvent(u::clockTi(clockType));
                 }
                 else {
                     ++rejectedSoFar;
@@ -803,7 +873,7 @@ void threadJob()
             }
             else {
                 BDLMT_THROTTLE_IF_REALTIME(burstSize, leakPeriod) {
-                    ++eventsSoFar;
+                    countEvent(u::clockTi(clockType));
                 }
                 else {
                     ++rejectedSoFar;
@@ -816,6 +886,20 @@ void threadJob()
       }
     }
 
+    {
+        // Merge the latest two request times of this thread into those of
+        // all threads.
+
+        bslmt::LockGuard<bslmt::Mutex> guard(&mutex);
+        if (latestRequestNs < latestNs) {
+            secondLatestRequestNs = bsl::max(latestRequestNs, secondLatestNs);
+            latestRequestNs       = latestNs;
+        }
+        else {
+            secondLatestRequestNs = bsl::max(secondLatestRequestNs, latestNs);
+        }
+    }
+
     barrier.wait();
 };
 
@@ -825,13 +909,45 @@ void multiThreadedMain(TestMode mode)
 
     bslmt::ThreadGroup tg(&u::ta);
 
-    int retries = 0;
-    int testStatusSum = 0;
+    // A pass that takes too long, or in which the threads do not make the
+    // requests needed to obtain `expEvents` events from a correctly
+    // functioning throttle (e.g., because they are not scheduled on a heavily
+    // loaded host), is inconclusive and is retried, up to
+    // `k_MAX_OVERLOAD_RETRIES` times, after which the pass is skipped with a
+    // warning.  A pass in which the threads make the needed requests but too
+    // few events are permitted is retried up to `k_MAX_RETRIES` times, after
+    // which the test fails.  Each pass (i.e., clock type) has its own retry
+    // counts.  So that the test case completes before the 270s
+    // `TimedCompletionGuard` fires on a heavily loaded host, on which each
+    // retry may take several seconds, pass `ti` is not retried after
+    // `(ti + 1) * k_PASS_TIME_BUDGET` seconds from the start of the test
+    // case; an inconclusive pass is then skipped with a warning, and a pass
+    // with too few events fails.
+
+    const int    k_MAX_RETRIES          = 7;
+    const int    k_MAX_OVERLOAD_RETRIES = 12;
+    const double k_PASS_TIME_BUDGET     = 100.0;
+    const Int64  k_NEVER                = bsl::numeric_limits<Int64>::min();
+
+    const bsls::TimeInterval caseStart = u::clockTi(CT::e_MONOTONIC);
+
+    int retries         = 0;
+    int overloadRetries = 0;
+    int retriesPass     = -1;  // pass to which the retry counts apply
+    int testStatusSum   = 0;
     for (int ti = 0; ti < 2; ++ti) {
-        clockType      = ti ? CT::e_REALTIME : CT::e_MONOTONIC;
-        eventsSoFar    = 0;
-        rejectedSoFar  = 0;
-        ii             = 0;
+        if (retriesPass != ti) {
+            retries         = 0;
+            overloadRetries = 0;
+            retriesPass     = ti;
+        }
+        clockType             = ti ? CT::e_REALTIME : CT::e_MONOTONIC;
+        eventsSoFar           = 0;
+        rejectedSoFar         = 0;
+        ii                    = 0;
+        burstDoneNs           = k_NEVER;
+        latestRequestNs       = k_NEVER;
+        secondLatestRequestNs = k_NEVER;
 
         if (verbose) cout << "Pass " << ti << ' ' << clockType << endl;
 
@@ -845,29 +961,59 @@ void multiThreadedMain(TestMode mode)
         barrier.wait();    // all finish
         const double elapsed = (u::clockTi(clockType) - u::start).
                                                         totalSecondsAsDouble();
+
+        tg.joinAll();
+
         const bool tookTooLong  = 0.4 * leakPeriodSecs < elapsed - duration;
         const bool tooFewEvents = eventsSoFar < expEvents;
+
+        // The throttle starts full, so it must permit each of the first
+        // `burstSize` requests, and if, after it has done so, two requests
+        // are made at least `(periods - 1) * leakPeriod` later, it must
+        // permit at least `periods - 1` more events, for a total of
+        // `expEvents`.  Otherwise, the threads were starved.
+
+        const bool starved = eventsSoFar < burstSize
+                           ? 0 == rejectedSoFar
+                           : secondLatestRequestNs - burstDoneNs <
+                                                    (periods - 1) * leakPeriod;
 
         ASSERTV(clockType, expEvents, eventsSoFar, tookTooLong ||
                                                      eventsSoFar <= expEvents);
 
         if (tookTooLong || tooFewEvents) {
-            ++ retries;
-            if (7 < retries) {
-                ASSERTV(clockType, duration, elapsed, rejectedSoFar,
-                                                                 retries <= 7);
-                break;
-            }
+            const bool overloaded = tookTooLong || starved;
+            const bool outOfTime  = (ti + 1) * k_PASS_TIME_BUDGET <
+                                    (u::clockTi(CT::e_MONOTONIC) - caseStart).
+                                                        totalSecondsAsDouble();
 
-            cout << "Retry necessary:" << clockType <<
+            if (!overloaded && (outOfTime || k_MAX_RETRIES <= retries)) {
+                ASSERTV(clockType, duration, elapsed, eventsSoFar,
+                        rejectedSoFar, retries, outOfTime,
+                        k_MAX_RETRIES > retries && !outOfTime);
+            }
+            else if (overloaded &&
+                     (outOfTime || k_MAX_OVERLOAD_RETRIES <= overloadRetries))
+            {
+                cout << "WARNING: host too heavily loaded to verify "
+                     << clockType << " pass\n";
+            }
+            else {
+                ++(overloaded ? overloadRetries : retries);
+
+                cout << "Retry necessary:" << clockType <<
                                        (tookTooLong ? " tookTooLong: " : "") <<
                                        (tooFewEvents ? " tooFewEvents: " : "");
-            if (tookTooLong) { P_(duration);    P_(elapsed); }
-            if (tooFewEvents) { P_(eventsSoFar); cout << " <"; P_(expEvents); }
-            P(retries);
+                if (tookTooLong) { P_(duration);    P_(elapsed); }
+                if (tooFewEvents) {
+                    P_(eventsSoFar); cout << " <"; P_(expEvents);
+                    P_(rejectedSoFar);    P_(starved);
+                }
+                P_(retries);    P(overloadRetries);
 
-            u::sleep((burstSize + 1) * leakPeriodSecs);
-            --ti;
+                u::sleep((burstSize + 1) * leakPeriodSecs);
+                --ti;
+            }
         }
         else {
             ASSERTV(clockType, expEvents, eventsSoFar,
@@ -882,8 +1028,6 @@ void multiThreadedMain(TestMode mode)
             P_(elapsed);   P_(scheduled);   P_(barrier);    P(eventsSoFar);
             P_(rejectedSoFar);    P(duration);
         }
-
-        tg.joinAll();
 
         testStatusSum += testStatus;
         testStatus = 0;

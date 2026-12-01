@@ -1351,14 +1351,21 @@ namespace TIMER_EVENT_SCHEDULER_TEST_CASE_14
             SLEEP_MICROSECONDS = 100*1000
         };
         static const double SLEEP_SECONDS;
-        dateTimeList d_timeList;
+        dateTimeList                d_timeList;
+        bsls::SystemClockType::Enum d_clockType;
+
+        explicit Slowfunctor(bsls::SystemClockType::Enum clockType =
+                                           bsls::SystemClockType::e_REALTIME)
+        : d_clockType(clockType)
+        {
+        }
         dateTimeList& timeList()
         {
             return d_timeList;
         }
-        static double timeofday()
+        double timeofday() const
         {
-            return dnow();
+            return bsls::SystemTime::now(d_clockType).totalSecondsAsDouble();
         }
         void callback()
         {
@@ -2330,6 +2337,16 @@ void test3_b()
     myMicroSleep(T3, 0);
     x.start();
     myMicroSleep(T3, 0);
+
+    // Both events are put onto the pending list before the first one is
+    // executed, so wait until the first event has started (the dispatcher
+    // thread may be slow to run on heavily loaded hosts).
+
+    for (int i = 0; 0 == testObj1.numStarted() && i < 1000; ++i) {
+        myMicroSleep(T10 / 100, 0);
+    }
+    ASSERT(0 < testObj1.numStarted());
+
     ASSERT( 0 != x.cancelEvent(h2) );
 
     if (dnow() - now.totalSecondsAsDouble() < 1.29) {
@@ -4826,12 +4843,25 @@ int main(int argc, char *argv[])
         bool hostTooSlow = false;
         enum { MAX_LOOP = 4 };
         for (ii = 0; ii <= MAX_LOOP; ++ii) {
-            bdlmt::TimerEventScheduler scheduler(&ta);
+            // Use the monotonic clock, so that adjustments to the system
+            // clock cannot make clock events appear to be early.
+
+            const bsls::SystemClockType::Enum k_CLOCK_TYPE =
+                                            bsls::SystemClockType::e_MONOTONIC;
+
+            bdlmt::TimerEventScheduler scheduler(k_CLOCK_TYPE, &ta);
             scheduler.start();
-            Slowfunctor sf;
+            Slowfunctor sf(k_CLOCK_TYPE);
             const double CLOCKTIME1 = 0.3;
             const double TOLERANCE_BEHIND = 0.25;
             const double TOLERANCE_AHEAD  = 0.03;
+
+            // The clock's first event is scheduled `CLOCKTIME1` after it is
+            // started, and later events at multiples of `CLOCKTIME1` after
+            // that, so measure each event against this fixed schedule rather
+            // than against the (possibly late) first event.
+
+            const double clockStartTime = sf.timeofday();
 
             scheduler.startClock(
                           bsls::TimeInterval(CLOCKTIME1),
@@ -4853,17 +4883,17 @@ int main(int argc, char *argv[])
             ASSERT(!(slowfunctorSize & 1)); // should not be odd element
             slowfunctorSize &= ~1;          // ignore odd element if there
 
-            // Too few clock events, or clock events that are too late or too
-            // early, may mean that the host was too heavily loaded for the
-            // dispatcher thread to keep up, which is not a defect of the
-            // component, but it is also the symptom of accumulated lag.
-            // Retry, and if this persists warn, but do not fail the test, only
-            // if there is independent evidence that the host is overloaded:
-            // either at least half of the 100ms sleeps in the clock callback
-            // overshot by at least `k_OVERSHOOT`, or a load probe finds the
-            // host overloaded.  Fewer than `k_MIN_LOADED_SIZE / 2` clock
-            // events, which load cannot explain, or too many events (the clock
-            // queue grew), is a defect.
+            // Too few clock events, or clock events that are too late, may
+            // mean that the host was too heavily loaded for the dispatcher
+            // thread to keep up, which is not a defect of the component, but
+            // it is also the symptom of accumulated lag.  Retry, and if this
+            // persists warn, but do not fail the test, only if there is
+            // independent evidence that the host is overloaded: either at
+            // least half of the 100ms sleeps in the clock callback overshot by
+            // at least `k_OVERSHOOT`, or a load probe finds the host
+            // overloaded.  Fewer than `k_MIN_LOADED_SIZE / 2` clock events,
+            // which load cannot explain, too many events (the clock queue
+            // grew), or clock events that are too early, is a defect.
 
             const double k_OVERSHOOT       = 0.075;
             const int    k_MIN_LOADED_SIZE = 3*2;
@@ -4904,13 +4934,15 @@ int main(int argc, char *argv[])
             }
 
             Slowfunctor::dateTimeList::iterator it = sf.timeList().begin();
-            double start_time = *it;
 
-            // go through even elements - they should be right on time
+            // Go through even elements - they should be right on time; load
+            // can make them late, but cannot make them early
+
             bool startOver = false;
+            bool tooEarly  = false;
             for (int i = 0;  i+2 <= slowfunctorSize;  ++it, ++it, i += 2) {
-                double diff = *it - start_time;
-                double offBy = diff - (i/2)*CLOCKTIME1;
+                double diff = *it - clockStartTime;
+                double offBy = diff - (i/2 + 1)*CLOCKTIME1;
                 if (veryVerbose) { P_(i); P(offBy); }
                 if (TOLERANCE_BEHIND <= offBy || TOLERANCE_AHEAD <= -offBy) {
                     if (verbose || ii == MAX_LOOP) {
@@ -4919,13 +4951,15 @@ int main(int argc, char *argv[])
                         P(offBy);
                     }
                     startOver = true;
+                    tooEarly  = tooEarly || TOLERANCE_AHEAD <= -offBy;
                 }
             }
             if (startOver) {
                 if (verbose || ii == MAX_LOOP) { P_(L_); P(numOvershoots); }
                 if (ii == MAX_LOOP) {
-                    hostTooSlow = callbacksOverslept ||
-                                  u::isHostOverloaded(ALLOWABLE_DIFFERENCE);
+                    hostTooSlow = !tooEarly &&
+                                  (callbacksOverslept ||
+                                   u::isHostOverloaded(ALLOWABLE_DIFFERENCE));
                 }
                 continue;
             }

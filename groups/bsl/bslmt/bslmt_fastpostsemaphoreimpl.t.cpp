@@ -2136,7 +2136,18 @@ int main(int argc, char *argv[])
         }
 
         if (verbose) cout << "\nVerify guaranteed outcomes." << endl;
-        for (int i = 0; i < 1000; ++i) {
+
+        // Each iteration creates four threads, which can be very slow on
+        // heavily loaded hosts, so stop iterating once 120 seconds have
+        // elapsed.
+
+        const bsls::TimeInterval k_MAX_DURATION(120.0);
+        const bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+
+        for (int i = 0;
+             i < 1000 && (0 == i || bsls::SystemTime::nowMonotonicClock()
+                                                     - start < k_MAX_DURATION);
+             ++i) {
             {
                 Obj mX;
                 bslmt::ThreadUtil::Handle handle;

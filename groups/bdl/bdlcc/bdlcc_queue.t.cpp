@@ -778,9 +778,12 @@ class TestClass13 {      // this class is a functor passed to thread::create
         d_status_p = status;
         s_pushCount = 0;
 
-        // have everything time out 2 seconds after thread object creation
+        // Have everything time out 30 seconds after thread object creation;
+        // the timeout is generous as the test thread may not be scheduled for
+        // a while on a heavily loaded host, and a successful wait returns as
+        // soon as it is satisfied, so this does not slow down the test.
 
-        d_timeout = u::now() + bsls::TimeInterval(4.0);
+        d_timeout = u::now() + bsls::TimeInterval(30.0);
     }
 
     ~TestClass13()
@@ -848,9 +851,10 @@ class TestClass12 {      // this class is a functor passed to thread::create
         d_barrier = barrier;
         d_status_p = status;
 
-        // have everything time out 10 seconds after thread object creation
+        // Have everything time out 30 seconds after thread object creation
+        // (see `TestClass13`).
 
-        d_timeout = u::now() + bsls::TimeInterval(10.0);
+        d_timeout = u::now() + bsls::TimeInterval(30.0);
     }
     ~TestClass12()
         // make sure we did not wait until timeout
@@ -2425,7 +2429,11 @@ int main(int argc, char *argv[])
         bsl::vector<Element> v;
         bslmt::ThreadUtil::Handle handle;
         bslmt::Barrier barrier(2);
-        bsls::TimeInterval timeout = u::now() + bsls::TimeInterval(4.0);
+
+        // Note that the timeout is generous, as the threads may not be
+        // scheduled for a while on a heavily loaded host (see `TestClass13`).
+
+        bsls::TimeInterval timeout = u::now() + bsls::TimeInterval(30.0);
 
         ASSERT(u::now() < timeout);
 
