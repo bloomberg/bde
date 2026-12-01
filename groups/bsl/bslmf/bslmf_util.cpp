@@ -4,6 +4,10 @@
 #include <bsls_ident.h>
 BSLS_IDENT("$Id$ $CSID$")
 
+#include <bslmf_issame.h>       // for testing only
+#include <bslmf_isvolatile.h>   // for testing only
+#include <bslmf_removeconst.h>  // for testing only
+
 // ----------------------------------------------------------------------------
 // Copyright 2016 Bloomberg Finance L.P.
 //

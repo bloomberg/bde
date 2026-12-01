@@ -1,19 +1,24 @@
 // bslmf_util.t.cpp                                                   -*-C++-*-
 #include <bslmf_util.h>
 
+#include <bslmf_isconst.h>
+#include <bslmf_islvaluereference.h>
 #include <bslmf_issame.h>
+#include <bslmf_isvolatile.h>
+#include <bslmf_movableref.h>
 #include <bslmf_removeconst.h>
 #include <bslmf_removereference.h>
 
-#include <bsls_objectbuffer.h>
 #include <bsls_bsltestutil.h>
+#include <bsls_compilerfeatures.h>
 #include <bsls_nameof.h>
-#include <bsls_util.h>     // 'forward<T>(V)' for C++11
+#include <bsls_objectbuffer.h>
 
-#include <stdio.h>
-#include <stdlib.h>
+#include <stdio.h>   // `printf`, `puts`
+#include <stdlib.h>  // `atoi`
 
 #include <new>             // required to support use of "placement new"
+#include <utility>         // `std::forward`, `std::move`
 
 using namespace BloombergLP;
 
@@ -25,20 +30,20 @@ using namespace BloombergLP;
 // any function whose test case relies upon it.
 //-----------------------------------------------------------------------------
 // CLASS METHODS
-// [ ] add_rvalue_reference<T>::type declval();                // C++11
+// [ ] add_rvalue_reference_t<T> declval();                    // C++11
 // [ ] add_lvalue_reference<T>::type declval();                // C++03
-// [ ] T&& forward(remove_reference<T>::type& t);              // C++11
-// [ ] T&& forward(remove_reference<T>::type&& t);             // C++11
+// [ ] T&& forward(remove_reference_t<T>& t);                  // C++11
+// [ ] T&& forward(remove_reference_t<T>&& t);                 // C++11
 // [ ] const T& forward(const T& t);                           // C++03
 // [ ] MovableRef<T> forward(MovableRef<T> t);                 // C++03
 // [2] forward_like<MODEL>(T&& t);                             // C++11
 // [2] forward_like<MODEL>(T& t);                              // C++03
 // [2] forward_like<MODEL>(MovableRef<T> t);                   // C++03
-// [ ] T&& forwardAsReference(remove_reference<T>::type& t);   // C++11
-// [ ] T&& forwardAsReference(remove_reference<T>::type&& t);  // C++11
+// [ ] T&& forwardAsReference(remove_reference_t<T>& t);       // C++11
+// [ ] T&& forwardAsReference(remove_reference_t<T>&& t);      // C++11
 // [ ] const T& forwardAsReference(const T& t);                // C++03
 // [ ] const T& forwardAsReference(MovableRef<T> t);           // C++03
-// [ ] remove_reference<T>::type&& moveIfSupported(T&& t);     // C++11
+// [ ] remove_reference_t<T>&& moveIfSupported(T&& t);         // C++11
 // [ ] remove_reference<T>::type& moveIfSupported(T& t);       // C++03
 //-----------------------------------------------------------------------------
 // [1] BREATHING TEST
@@ -90,26 +95,16 @@ void aSsErT(bool condition, const char *message, int line)
 #define L_           BSLS_BSLTESTUTIL_L_  // current Line number
 
 //=============================================================================
-//                  GLOBAL TYPEDEFS/CONSTANTS FOR TESTING
-//-----------------------------------------------------------------------------
-
-#if defined(BSLS_COMPILERFEATURES_SUPPORT_DECLTYPE) &&                        \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES)
-#define DECLTYPE_AND_RVALUE_REFERENCES_ARE_SUPPORTED
-#endif
-
-//=============================================================================
 //                  GLOBAL HELPER FUNCTIONS FOR TESTING
 //-----------------------------------------------------------------------------
 
-#ifndef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#if !BSLS_COMPILERFEATURES_FULL_CPP11
 #   define BSLMF_UTIL_FORWARD_REF(T) const T&
 #   define BSLMF_UTIL_FORWARD(T,V) \
         ::BloombergLP::bslmf::Util::forward(V)
 #else
 #   define BSLMF_UTIL_FORWARD_REF(T) T&&
-#   define BSLMF_UTIL_FORWARD(T,V)       \
-        ::BloombergLP::bsls::Util::forward<T>(V)
+#   define BSLMF_UTIL_FORWARD(T,V) std::forward<T>(V)
 #endif
 
 struct CUtil {
@@ -165,7 +160,7 @@ class Obj {
     : d_type(e_CONST_LVALUE_REF)
     {
     }
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#if BSLS_COMPILERFEATURES_FULL_CPP11
     Obj(Obj&&)
     : d_type(e_RVALUE_REF)
     {
@@ -178,7 +173,7 @@ class Obj {
 #endif
 
     // ACCESSORS
-    ParameterTypes type()  const
+    ParameterTypes type() const
     {
         return d_type;
     }
@@ -206,7 +201,7 @@ struct TestDriver {
     /// `forward_like`, the `t_ARG` is the second one that deduced from the
     /// type of the passed argument and the (template parameter) `t_RESULT`
     /// is the type deduced from the returned value.
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#if BSLS_COMPILERFEATURES_FULL_CPP11
     template <class t_MODEL, class t_ARG, class t_RESULT>
     static void testSingleCase(const volatile void *expectedAddress,
                                t_RESULT&&           result);
@@ -238,7 +233,7 @@ struct TestDriver {
                                // -----------------
 
 // PRIVATE CLASS METHODS
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#if BSLS_COMPILERFEATURES_FULL_CPP11
 template <class t_TYPE>
 template <class t_MODEL, class t_ARG, class t_RESULT>
 void TestDriver<t_TYPE>::testSingleCase(const volatile void *expectedAddress,
@@ -246,12 +241,12 @@ void TestDriver<t_TYPE>::testSingleCase(const volatile void *expectedAddress,
 {
     using bsls::NameOf;
 
-    typedef typename bsl::remove_reference<t_MODEL>::type     UnRefModelType;
-    typedef typename bsl::remove_reference<t_ARG>::type       UnRefArgType;
-    typedef typename bsl::remove_reference<t_RESULT>::type    UnRefResultType;
+    using UnRefModelType   = bsl::remove_reference_t<t_MODEL>;
+    using UnRefArgType     = bsl::remove_reference_t<t_ARG>;
+    using UnRefResultType  = bsl::remove_reference_t<t_RESULT>;
 
-    typedef typename bsl::remove_const<UnRefArgType>::type    UnCRefArgType;
-    typedef typename bsl::remove_const<UnRefResultType>::type UnCRefResultType;
+    using UnCRefArgType    = bsl::remove_const_t<UnRefArgType>;
+    using UnCRefResultType = bsl::remove_const_t<UnRefResultType>;
 
     // Check that the reference, returned by the `forward_like` points to the
     // same object that has been passed as a parameter to this function.
@@ -289,10 +284,10 @@ void TestDriver<t_TYPE>::testSingleCase(const volatile void *expectedAddress,
             expectedVolatile == bsl::is_volatile<UnRefResultType>::value);
 }
 #else
-template <class TYPE>
+template <class t_TYPE>
 template <class t_MODEL, class t_ARG, class t_RESULT>
-void TestDriver<TYPE>::testSingleCase(const volatile void *expectedAddress,
-                                      t_RESULT&            result)
+void TestDriver<t_TYPE>::testSingleCase(const volatile void *expectedAddress,
+                                        t_RESULT&            result)
 {
     using bsls::NameOf;
 
@@ -341,9 +336,9 @@ void TestDriver<TYPE>::testSingleCase(const volatile void *expectedAddress,
             expectedVolatile == bsl::is_volatile<UnRefResultType>::value);
 }
 
-template <class TYPE>
+template <class t_TYPE>
 template <class t_MODEL, class t_ARG, class t_RESULT>
-void TestDriver<TYPE>::testSingleCase(
+void TestDriver<t_TYPE>::testSingleCase(
                                   const volatile void         *expectedAddress,
                                   bslmf::MovableRef<t_RESULT>  result)
 {
@@ -393,15 +388,15 @@ void TestDriver<TYPE>::testSingleCase(
             NameOf<UnRefResultType>(), expectedVolatile,
             expectedVolatile == bsl::is_volatile<UnRefResultType>::value);
 }
-#endif  // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#endif  // BSLS_COMPILERFEATURES_FULL_CPP11
 
 template <class t_TYPE>
 template <class t_MODEL>
 void TestDriver<t_TYPE>::testSingleModelType()
 {
     typedef bslmf::Util                     U;
+#if !BSLS_COMPILERFEATURES_FULL_CPP11
     typedef bslmf::MovableRefUtil           MU;
-#ifndef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
     typedef bslmf::MovableRef<t_TYPE>       MovableRef;
     typedef bslmf::MovableRef<const t_TYPE> MovableRefConst;
 #endif
@@ -425,13 +420,14 @@ void TestDriver<t_TYPE>::testSingleModelType()
                     &obj,
                     U::forward_like<t_MODEL>(static_cast<const t_TYPE&>(obj)));
 
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
-    testSingleCase<t_MODEL, t_TYPE&&>(&obj,
-                                      U::forward_like<t_MODEL>(MU::move(obj)));
+#if BSLS_COMPILERFEATURES_FULL_CPP11
+    testSingleCase<t_MODEL, t_TYPE&&>(
+                                     &obj,
+                                     U::forward_like<t_MODEL>(std::move(obj)));
 
     testSingleCase<t_MODEL, const t_TYPE&&>(
-          &obj,
-          U::forward_like<t_MODEL>(MU::move(static_cast<const t_TYPE&>(obj))));
+         &obj,
+         U::forward_like<t_MODEL>(std::move(static_cast<const t_TYPE&>(obj))));
 #else
     testSingleCase<t_MODEL, MovableRef>(
                                       &obj,
@@ -460,26 +456,26 @@ void TestDriver<t_TYPE>::testSingleModelType()
 }
 
 // TEST CASES
-template <class TYPE>
-void TestDriver<TYPE>::testCase2()
+template <class t_TYPE>
+void TestDriver<t_TYPE>::testCase2()
 {
-    testSingleModelType<                        TYPE  >();
-    testSingleModelType<                        TYPE& >();
-    testSingleModelType<                  const TYPE  >();
-    testSingleModelType<                  const TYPE& >();
-    testSingleModelType<                        TYPE *>();
-    testSingleModelType<                  const TYPE *>();
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
-    testSingleModelType<                        TYPE&&>();
-    testSingleModelType<                  const TYPE&&>();
+    testSingleModelType<                        t_TYPE  >();
+    testSingleModelType<                        t_TYPE& >();
+    testSingleModelType<                  const t_TYPE  >();
+    testSingleModelType<                  const t_TYPE& >();
+    testSingleModelType<                        t_TYPE *>();
+    testSingleModelType<                  const t_TYPE *>();
+#if BSLS_COMPILERFEATURES_FULL_CPP11
+    testSingleModelType<                        t_TYPE&&>();
+    testSingleModelType<                  const t_TYPE&&>();
 #else
-    testSingleModelType<bslmf::MovableRef<      TYPE> >();
-    testSingleModelType<bslmf::MovableRef<const TYPE> >();
+    testSingleModelType<bslmf::MovableRef<      t_TYPE> >();
+    testSingleModelType<bslmf::MovableRef<const t_TYPE> >();
 #endif
-    testSingleModelType<         volatile       TYPE  >();
-    testSingleModelType<         volatile       TYPE& >();
-    testSingleModelType<         volatile const TYPE  >();
-    testSingleModelType<         volatile const TYPE& >();
+    testSingleModelType<         volatile       t_TYPE  >();
+    testSingleModelType<         volatile       t_TYPE& >();
+    testSingleModelType<         volatile const t_TYPE  >();
+    testSingleModelType<         volatile const t_TYPE& >();
 }
 
 }  // close unnamed namespace
@@ -526,7 +522,7 @@ void TestDriver<TYPE>::testCase2()
     struct S {
         S();
         S(const S&);
-    #ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+    #if BSLS_COMPILERFEATURES_FULL_CPP11
         S(S&&);
     #endif
     };
@@ -538,7 +534,7 @@ void TestDriver<TYPE>::testCase2()
         printf("S copy c'tor\n");
     }
 
-    #ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+    #if BSLS_COMPILERFEATURES_FULL_CPP11
     S::S(S&&)
     {
         printf("S move c'tor\n");
@@ -548,7 +544,7 @@ void TestDriver<TYPE>::testCase2()
     void doThis2(S s)
     {
         // ...
-(void) s;
+        (void)s;
     }
 
     void doThat2(bslmf::MovableRef<S> value)
@@ -568,7 +564,7 @@ void TestDriver<TYPE>::testCase2()
         printf("doSomething lvalue-ref\n");
     }
 
-    #ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+    #if BSLS_COMPILERFEATURES_FULL_CPP11
     void doSomething(S&&)
     {
         printf("doSomething rvalue-ref\n");
@@ -587,13 +583,17 @@ void TestDriver<TYPE>::testCase2()
 
 int main(int argc, char *argv[])
 {
-    int             test = argc > 1 ? atoi(argv[1]) : 0;
-    bool         verbose = argc > 2;
-    bool     veryVerbose = argc > 3;
-    bool veryVeryVerbose = argc > 4;
+    const int                 test = argc > 1 ? atoi(argv[1]) : 0;
+    const bool             verbose = argc > 2;
+    const bool         veryVerbose = argc > 3;
+    const bool     veryVeryVerbose = argc > 4;
+    const bool veryVeryVeryVerbose = argc > 5;
 
-    (void)veryVerbose;
-    (void)veryVeryVerbose;
+    (void)veryVerbose;          // suppress warning
+    (void)veryVeryVerbose;      // suppress warning
+    (void)veryVeryVeryVerbose;  // suppress warning
+
+    setbuf(stdout, NULL);       // Use unbuffered output
 
     printf("TEST " __FILE__ " CASE %d\n", test);
 
@@ -614,8 +614,8 @@ int main(int argc, char *argv[])
         //   USAGE EXAMPLE
         // --------------------------------------------------------------------
 
-        if (verbose) printf("USAGE EXAMPLE\n"
-                            "=============\n");
+        if (verbose) puts("\nUSAGE EXAMPLE"
+                          "\n=============");
 
 // Then, in `main`:
 // ```
@@ -693,8 +693,8 @@ int main(int argc, char *argv[])
         //   forward_like<MODEL>(MovableRef<T> t);                   // C++03
         // --------------------------------------------------------------------
 
-        if (verbose) printf("\nTESTING `forward_like`"
-                            "\n======================\n");
+        if (verbose) puts("\nTESTING `forward_like`"
+                          "\n======================");
 
         TestDriver<int   >::testCase2();
         TestDriver<int  *>::testCase2();
@@ -721,12 +721,10 @@ int main(int argc, char *argv[])
         //   BREATHING TEST
         // --------------------------------------------------------------------
 
-        if (verbose) printf("\nBREATHING TEST"
-                            "\n==============\n");
+        if (verbose) puts("\nBREATHING TEST"
+                          "\n==============");
 
-        if (verbose) {
-            printf("\tTest Util::forward\n");
-        }
+        if (verbose) puts("\tTest Util::forward");
         {
             Obj        mA;
             const Obj& A = mA;
@@ -746,17 +744,13 @@ int main(int argc, char *argv[])
             ASSERT(e_RVALUE_REF == X.type());
         }
 
-        if (verbose) {
-            printf("\tTest Util::declval\n");
-        }
+        if (verbose) puts("\tTest Util::declval");
         {
             ASSERT(sizeof(ParameterTypes) ==
                    sizeof(bslmf::Util::declval<Obj>().type()));
         }
 
-        if (verbose) {
-            printf("\tTest Util::forwardAsRef\n");
-        }
+        if (verbose) puts("\tTest Util::forwardAsReference");
         {
             Obj        mA;
             const Obj& A = mA;
@@ -769,7 +763,7 @@ int main(int argc, char *argv[])
             CUtil::construct(buf.address(),
                              bslmf::Util::forwardAsReference<Obj>(mA));
 
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#if BSLS_COMPILERFEATURES_FULL_CPP11
             ASSERT(e_RVALUE_REF == X.type());
 #else
             ASSERT(e_CONST_LVALUE_REF  == X.type());
@@ -779,21 +773,19 @@ int main(int argc, char *argv[])
                              bslmf::Util::forwardAsReference<Obj>(
                                  bslmf::MovableRefUtil::move(mA)));
 
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#if BSLS_COMPILERFEATURES_FULL_CPP11
             ASSERT(e_RVALUE_REF == X.type());
 #else
             ASSERT(e_CONST_LVALUE_REF  == X.type());
 #endif
         }
 
-        if (verbose) {
-            printf("\tTest Util::moveIfSupported\n");
-        }
+        if (verbose) puts("\tTest Util::moveIfSupported");
         {
             Obj movedFrom;
             Obj movedTo(bslmf::Util::moveIfSupported(movedFrom));
 
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#if BSLS_COMPILERFEATURES_FULL_CPP11
             ASSERT(e_RVALUE_REF == movedTo.type());
 #else
             ASSERT(e_CONST_LVALUE_REF  == movedTo.type());

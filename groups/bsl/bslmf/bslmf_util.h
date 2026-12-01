@@ -106,7 +106,7 @@ BSLS_IDENT("$Id: $")
 // struct S {
 //     S();
 //     S(const S&);
-// #ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+// #if BSLS_COMPILERFEATURES_FULL_CPP11
 //     S(S&&);
 // #endif
 // };
@@ -118,7 +118,7 @@ BSLS_IDENT("$Id: $")
 //     printf("S copy c'tor\n");
 // }
 //
-// #ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+// #if BSLS_COMPILERFEATURES_FULL_CPP11
 // S::S(S&&)
 // {
 //     printf("S move c'tor\n");
@@ -147,7 +147,7 @@ BSLS_IDENT("$Id: $")
 //     printf("doSomething lvalue-ref\n");
 // }
 //
-// #ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+// #if BSLS_COMPILERFEATURES_FULL_CPP11
 // void doSomething(S&&)
 // {
 //     printf("doSomething rvalue-ref\n");
@@ -164,14 +164,19 @@ BSLS_IDENT("$Id: $")
 
 #include <bslmf_addlvaluereference.h>
 #include <bslmf_addrvaluereference.h>
+#include <bslmf_enableif.h>
+#include <bslmf_isconst.h>
+#include <bslmf_islvaluereference.h>
 #include <bslmf_movableref.h>
 #include <bslmf_removereference.h>
 
 #include <bsla_nodiscard.h>
 
 #include <bsls_compilerfeatures.h>
+
+#ifndef BDE_DONT_ALLOW_TRANSITIVE_INCLUDES
 #include <bsls_cpp11.h>
-#include <bsls_keyword.h>
+#endif // BDE_DONT_ALLOW_TRANSITIVE_INCLUDES
 
 namespace BloombergLP {
 
@@ -190,23 +195,36 @@ struct Util {
 
     // CLASS METHODS
 
-    /// Correctly forward the specified `t` argument based on the current
-    /// compilation environment.
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+    /// This function has no implementation.  It exists to allow for the
+    /// appearance of a temporary object of the specified (template parameter)
+    /// `t_TYPE` that can be used in unevaluated contexts.  Note that when
+    /// using a C++03 compiler an lvalue reference (rather than an rvalue
+    /// reference) to `t_TYPE` is returned.
+#if BSLS_COMPILERFEATURES_FULL_CPP11
     template <class t_TYPE>
-    BSLS_KEYWORD_CONSTEXPR static t_TYPE&& forward(
-        typename bsl::remove_reference<t_TYPE>::type& t) BSLS_KEYWORD_NOEXCEPT;
-    template <class t_TYPE>
-    BSLS_KEYWORD_CONSTEXPR static t_TYPE&& forward(
-       typename bsl::remove_reference<t_TYPE>::type&& t) BSLS_KEYWORD_NOEXCEPT;
+    static constexpr bsl::add_rvalue_reference_t<t_TYPE> declval() noexcept;
 #else
     template <class t_TYPE>
-    BSLS_KEYWORD_CONSTEXPR static const t_TYPE& forward(
-                                        const t_TYPE& t) BSLS_KEYWORD_NOEXCEPT;
+    static typename bsl::add_lvalue_reference<t_TYPE>::type declval();
+#endif // BSLS_COMPILERFEATURES_FULL_CPP11
+
+    /// Correctly forward the specified `t` argument based on the current
+    /// compilation environment.
+#if BSLS_COMPILERFEATURES_FULL_CPP11
     template <class t_TYPE>
-    BSLS_KEYWORD_CONSTEXPR static MovableRef<t_TYPE> forward(
-                                   MovableRef<t_TYPE> t) BSLS_KEYWORD_NOEXCEPT;
-#endif // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+    BSLA_NODISCARD static constexpr
+    t_TYPE&& forward(bsl::remove_reference_t<t_TYPE>&  t) noexcept;
+    template <class t_TYPE>
+    BSLA_NODISCARD static constexpr
+    t_TYPE&& forward(bsl::remove_reference_t<t_TYPE>&& t) noexcept;
+#else
+    template <class t_TYPE>
+    BSLA_NODISCARD static
+    const t_TYPE& forward(const t_TYPE&      t);
+    template <class t_TYPE>
+    BSLA_NODISCARD static
+    MovableRef<t_TYPE> forward(MovableRef<t_TYPE> t);
+#endif // BSLS_COMPILERFEATURES_FULL_CPP11
 
     /// Return an lvalue reference to the specified `t` if the (template
     /// parameter) `t_MODEL` is an lvalue reference; otherwise, return
@@ -214,158 +232,126 @@ struct Util {
     /// `t`, depending on the current compilation environment.  The `const`
     /// type qualifier is added to the result referenced type if `t_MODEL`
     /// is a `const`-qualified type or reference thereof.
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#ifdef BSLS_COMPILERFEATURES_SUPPORT_CONCEPTS
     template <class t_MODEL, class t_TYPE>
-    BSLA_NODISCARD
-    static BSLS_KEYWORD_CONSTEXPR
-    const typename bsl::remove_reference<t_TYPE>::type&
-    forward_like(
-        t_TYPE&& t,
-        typename bsl::enable_if<
-          bsl::is_lvalue_reference<t_MODEL>::value &&
-          bsl::is_const<
-            typename bsl::remove_reference<t_MODEL>::type>::value>::type * = 0)
-                                                         BSLS_KEYWORD_NOEXCEPT;
+    BSLA_NODISCARD static constexpr
+    const bsl::remove_reference_t<t_TYPE>& forward_like(t_TYPE&& t) noexcept
+        requires bsl::is_lvalue_reference_v<t_MODEL>
+              && bsl::is_const_v<bsl::remove_reference_t<t_MODEL>>;
     template <class t_MODEL, class t_TYPE>
-    BSLA_NODISCARD
-    static BSLS_KEYWORD_CONSTEXPR
-    t_TYPE&
-    forward_like(
-        t_TYPE&& t,
-        typename bsl::enable_if<
-          bsl::is_lvalue_reference<t_MODEL>::value &&
-          !bsl::is_const<
-            typename bsl::remove_reference<t_MODEL>::type>::value>::type * = 0)
-                                                         BSLS_KEYWORD_NOEXCEPT;
+    BSLA_NODISCARD static constexpr
+    t_TYPE& forward_like(t_TYPE&& t) noexcept
+        requires bsl::is_lvalue_reference_v<t_MODEL>
+              && (!bsl::is_const_v<bsl::remove_reference_t<t_MODEL>>);
     template <class t_MODEL, class t_TYPE>
-    BSLA_NODISCARD
-    static BSLS_KEYWORD_CONSTEXPR
-    const typename bsl::remove_reference<t_TYPE>::type&&
-    forward_like(
-        t_TYPE&& t,
-        typename bsl::enable_if<
-          !bsl::is_lvalue_reference<t_MODEL>::value &&
-          bsl::is_const<
-            typename bsl::remove_reference<t_MODEL>::type>::value>::type * = 0)
-                                                         BSLS_KEYWORD_NOEXCEPT;
+    BSLA_NODISCARD static constexpr
+    const bsl::remove_reference_t<t_TYPE>&& forward_like(t_TYPE&& t) noexcept
+        requires (!bsl::is_lvalue_reference_v<t_MODEL>)
+              && bsl::is_const_v<bsl::remove_reference_t<t_MODEL>>;
     template <class t_MODEL, class t_TYPE>
-    BSLA_NODISCARD
-    static BSLS_KEYWORD_CONSTEXPR
-    typename bsl::remove_reference<t_TYPE>::type&&
-    forward_like(
-        t_TYPE&& t,
-        typename bsl::enable_if<
-          !bsl::is_lvalue_reference<t_MODEL>::value &&
-          !bsl::is_const<
-            typename bsl::remove_reference<t_MODEL>::type>::value>::type * = 0)
-                                                         BSLS_KEYWORD_NOEXCEPT;
+    BSLA_NODISCARD static constexpr
+    bsl::remove_reference_t<t_TYPE>&& forward_like(t_TYPE&& t) noexcept
+        requires (!bsl::is_lvalue_reference_v<t_MODEL>)
+              && (!bsl::is_const_v<bsl::remove_reference_t<t_MODEL>>);
+#elif BSLS_COMPILERFEATURES_FULL_CPP11
+    template <class t_MODEL,
+              class t_TYPE,
+              bsl::enable_if_t<
+                    bsl::is_lvalue_reference<t_MODEL>()
+                 && bsl::is_const<bsl::remove_reference_t<t_MODEL>>(),
+                 int> = 0>
+    BSLA_NODISCARD static constexpr
+    const bsl::remove_reference_t<t_TYPE>& forward_like(t_TYPE&& t) noexcept;
+    template <class t_MODEL,
+              class t_TYPE,
+              bsl::enable_if_t<
+                    bsl::is_lvalue_reference<t_MODEL>()
+                 && !bsl::is_const<bsl::remove_reference_t<t_MODEL>>(),
+                 int> = 0>
+    BSLA_NODISCARD static constexpr
+    t_TYPE& forward_like(t_TYPE&& t) noexcept;
+    template <class t_MODEL,
+              class t_TYPE,
+              bsl::enable_if_t<
+                    !bsl::is_lvalue_reference<t_MODEL>()
+                 && bsl::is_const<bsl::remove_reference_t<t_MODEL>>(),
+                 int> = 0>
+    BSLA_NODISCARD static constexpr
+    const bsl::remove_reference_t<t_TYPE>&& forward_like(t_TYPE&& t) noexcept;
+    template <class t_MODEL,
+              class t_TYPE,
+              bsl::enable_if_t<
+                    !bsl::is_lvalue_reference<t_MODEL>()
+                 && !bsl::is_const<bsl::remove_reference_t<t_MODEL>>(),
+                 int> = 0>
+    BSLA_NODISCARD static constexpr
+    bsl::remove_reference_t<t_TYPE>&& forward_like(t_TYPE&& t) noexcept;
 #else
     template <class t_MODEL, class t_TYPE>
-    BSLA_NODISCARD
-    static BSLS_KEYWORD_CONSTEXPR
-    const t_TYPE&
-    forward_like(
+    BSLA_NODISCARD static
+    const t_TYPE& forward_like(
         bslmf::MovableRef<t_TYPE> t,
         typename bsl::enable_if<
             bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
             bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                           t_MODEL>::type>::value>::type * = 0)
-                                                         BSLS_KEYWORD_NOEXCEPT;
+                                          t_MODEL>::type>::value>::type * = 0);
     template <class t_MODEL, class t_TYPE>
-    BSLA_NODISCARD
-    static BSLS_KEYWORD_CONSTEXPR
-    const t_TYPE&
-    forward_like(
+    BSLA_NODISCARD static
+    const t_TYPE& forward_like(
         t_TYPE& t,
         typename bsl::enable_if<
             bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
             bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                           t_MODEL>::type>::value>::type * = 0)
-                                                         BSLS_KEYWORD_NOEXCEPT;
+                                          t_MODEL>::type>::value>::type * = 0);
     template <class t_MODEL, class t_TYPE>
-    BSLA_NODISCARD
-    static BSLS_KEYWORD_CONSTEXPR
-    t_TYPE&
-    forward_like(
+    BSLA_NODISCARD static
+    t_TYPE& forward_like(
         bslmf::MovableRef<t_TYPE> t,
         typename bsl::enable_if<
             bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
             !bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                           t_MODEL>::type>::value>::type * = 0)
-                                                         BSLS_KEYWORD_NOEXCEPT;
+                                          t_MODEL>::type>::value>::type * = 0);
     template <class t_MODEL, class t_TYPE>
-    BSLA_NODISCARD
-    static BSLS_KEYWORD_CONSTEXPR
-    t_TYPE&
-    forward_like(
+    BSLA_NODISCARD static
+    t_TYPE& forward_like(
         t_TYPE& t,
         typename bsl::enable_if<
             bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
             !bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                           t_MODEL>::type>::value>::type * = 0)
-                                                         BSLS_KEYWORD_NOEXCEPT;
+                                          t_MODEL>::type>::value>::type * = 0);
     template <class t_MODEL, class t_TYPE>
-    BSLA_NODISCARD
-    static BSLS_KEYWORD_CONSTEXPR
-    MovableRef<const t_TYPE>
-    forward_like(
+    BSLA_NODISCARD static
+    bslmf::MovableRef<const t_TYPE> forward_like(
         bslmf::MovableRef<t_TYPE> t,
         typename bsl::enable_if<
             !bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
             bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                           t_MODEL>::type>::value>::type * = 0)
-                                                         BSLS_KEYWORD_NOEXCEPT;
+                                          t_MODEL>::type>::value>::type * = 0);
     template <class t_MODEL, class t_TYPE>
-    BSLA_NODISCARD
-    static BSLS_KEYWORD_CONSTEXPR
-    MovableRef<const t_TYPE>
-    forward_like(
+    BSLA_NODISCARD static
+    bslmf::MovableRef<const t_TYPE> forward_like(
         t_TYPE& t,
         typename bsl::enable_if<
             !bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
             bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                           t_MODEL>::type>::value>::type * = 0)
-                                                         BSLS_KEYWORD_NOEXCEPT;
+                                          t_MODEL>::type>::value>::type * = 0);
     template <class t_MODEL, class t_TYPE>
-    BSLA_NODISCARD
-    static BSLS_KEYWORD_CONSTEXPR
-    MovableRef<t_TYPE>
-    forward_like(
+    BSLA_NODISCARD static
+    bslmf::MovableRef<t_TYPE> forward_like(
         bslmf::MovableRef<t_TYPE> t,
         typename bsl::enable_if<
             !bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
             !bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                           t_MODEL>::type>::value>::type * = 0)
-                                                         BSLS_KEYWORD_NOEXCEPT;
+                                          t_MODEL>::type>::value>::type * = 0);
     template <class t_MODEL, class t_TYPE>
-    BSLA_NODISCARD
-    static BSLS_KEYWORD_CONSTEXPR
-    MovableRef<t_TYPE>
-    forward_like(
+    BSLA_NODISCARD static
+    bslmf::MovableRef<t_TYPE> forward_like(
         t_TYPE& t,
         typename bsl::enable_if<
             !bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
             !bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                           t_MODEL>::type>::value>::type * = 0)
-                                                         BSLS_KEYWORD_NOEXCEPT;
-#endif // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
-
-    /// This function has no implementation.  It exists to allow for the
-    /// appearance of a temporary object of the specified (template parameter)
-    /// `t_TYPE` that can be used in unevaluated contexts.  Note that when
-    /// using a C++03 compiler an lvalue reference (rather than an rvalue
-    /// reference) to `t_TYPE` is returned.
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
-    template <class t_TYPE>
-    BSLS_KEYWORD_CONSTEXPR static
-        typename bsl::add_rvalue_reference<t_TYPE>::type
-        declval() BSLS_KEYWORD_NOEXCEPT;
-#else
-    template <class t_TYPE>
-    BSLS_KEYWORD_CONSTEXPR static
-        typename bsl::add_lvalue_reference<t_TYPE>::type
-        declval() BSLS_KEYWORD_NOEXCEPT;
-#endif // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+                                          t_MODEL>::type>::value>::type * = 0);
+#endif // BSLS_COMPILERFEATURES_FULL_CPP11
 
     /// Correctly forward the specified `t` argument as a reference type based
     /// on the current compilation environment.  Note that this function
@@ -374,34 +360,33 @@ struct Util {
     /// `MovableRef<T>`), which is important when forwarding to a facility
     /// (e.g., `bdlf::BindUtil::bind`) which does not support
     /// `bslmf::MovableRef`.
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#if BSLS_COMPILERFEATURES_FULL_CPP11
     template <class t_TYPE>
-    BSLS_KEYWORD_CONSTEXPR static t_TYPE&& forwardAsReference(
-        typename bsl::remove_reference<t_TYPE>::type& t) BSLS_KEYWORD_NOEXCEPT;
+    BSLA_NODISCARD static constexpr
+    t_TYPE&& forwardAsReference(bsl::remove_reference_t<t_TYPE>&  t) noexcept;
     template <class t_TYPE>
-    BSLS_KEYWORD_CONSTEXPR static t_TYPE&& forwardAsReference(
-       typename bsl::remove_reference<t_TYPE>::type&& t) BSLS_KEYWORD_NOEXCEPT;
+    BSLA_NODISCARD static constexpr
+    t_TYPE&& forwardAsReference(bsl::remove_reference_t<t_TYPE>&& t) noexcept;
 #else
     template <class t_TYPE>
-    BSLS_KEYWORD_CONSTEXPR static const t_TYPE& forwardAsReference(
-                                        const t_TYPE& t) BSLS_KEYWORD_NOEXCEPT;
+    BSLA_NODISCARD static
+    const t_TYPE& forwardAsReference(const t_TYPE&      t);
     template <class t_TYPE>
-    BSLS_KEYWORD_CONSTEXPR static const t_TYPE& forwardAsReference(
-                                   MovableRef<t_TYPE> t) BSLS_KEYWORD_NOEXCEPT;
-#endif  // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+    BSLA_NODISCARD static
+    const t_TYPE& forwardAsReference(MovableRef<t_TYPE> t);
+#endif // BSLS_COMPILERFEATURES_FULL_CPP11
 
     /// Return an rvalue reference to the specified `t` argument.  If rvalue
     /// references are not supported, return an lvalue reference.
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#if BSLS_COMPILERFEATURES_FULL_CPP11
     template <class t_TYPE>
-    BSLS_KEYWORD_CONSTEXPR static
-        typename bsl::remove_reference<t_TYPE>::type&&
-        moveIfSupported(t_TYPE&& t) BSLS_KEYWORD_NOEXCEPT;
+    BSLA_NODISCARD static constexpr
+    bsl::remove_reference_t<t_TYPE>&& moveIfSupported(t_TYPE&& t) noexcept;
 #else
     template <class t_TYPE>
-    BSLS_KEYWORD_CONSTEXPR static typename bsl::remove_reference<t_TYPE>::type&
-    moveIfSupported(t_TYPE& t) BSLS_KEYWORD_NOEXCEPT;
-#endif // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+    BSLA_NODISCARD static
+    typename bsl::remove_reference<t_TYPE>::type& moveIfSupported(t_TYPE& t);
+#endif // BSLS_COMPILERFEATURES_FULL_CPP11
 };
 
 // ============================================================================
@@ -412,19 +397,17 @@ struct Util {
                       // struct Util
                       // -----------
 // CLASS METHODS
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#if BSLS_COMPILERFEATURES_FULL_CPP11
 template <class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-t_TYPE&& Util::forward(
-         typename bsl::remove_reference<t_TYPE>::type& t) BSLS_KEYWORD_NOEXCEPT
+constexpr
+t_TYPE&& Util::forward(bsl::remove_reference_t<t_TYPE>&  t) noexcept
 {
     return static_cast<t_TYPE&&>(t);
 }
 
 template <class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-t_TYPE&& Util::forward(
-        typename bsl::remove_reference<t_TYPE>::type&& t) BSLS_KEYWORD_NOEXCEPT
+constexpr
+t_TYPE&& Util::forward(bsl::remove_reference_t<t_TYPE>&& t) noexcept
 {
     return static_cast<t_TYPE&&>(t);
 }
@@ -432,205 +415,204 @@ t_TYPE&& Util::forward(
 #else
 
 template <class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-const t_TYPE& Util::forward(const t_TYPE& t) BSLS_KEYWORD_NOEXCEPT
+inline
+const t_TYPE& Util::forward(const t_TYPE& t)
 {
     return t;
 }
 
 template <class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-bslmf::MovableRef<t_TYPE> Util::forward(
-                             bslmf::MovableRef<t_TYPE> t) BSLS_KEYWORD_NOEXCEPT
+inline
+bslmf::MovableRef<t_TYPE> Util::forward(bslmf::MovableRef<t_TYPE> t)
 {
     return t;
 }
-#endif // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#endif // BSLS_COMPILERFEATURES_FULL_CPP11
 
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#ifdef BSLS_COMPILERFEATURES_SUPPORT_CONCEPTS
 template <class t_MODEL, class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-const typename bsl::remove_reference<t_TYPE>::type&
-Util::forward_like(
-    t_TYPE&& t,
-    typename bsl::enable_if<
-        bsl::is_lvalue_reference<t_MODEL>::value &&
-        bsl::is_const<
-            typename bsl::remove_reference<t_MODEL>::type>::value>::type *)
-                                                          BSLS_KEYWORD_NOEXCEPT
+constexpr const bsl::remove_reference_t<t_TYPE>&
+Util::forward_like(t_TYPE&& t) noexcept
+    requires bsl::is_lvalue_reference_v<t_MODEL>
+          && bsl::is_const_v<bsl::remove_reference_t<t_MODEL>>
 {
     return t;
 }
 
 template <class t_MODEL, class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-t_TYPE&
-Util::forward_like(
-    t_TYPE&& t,
-    typename bsl::enable_if<
-        bsl::is_lvalue_reference<t_MODEL>::value &&
-        !bsl::is_const<
-            typename bsl::remove_reference<t_MODEL>::type>::value>::type *)
-                                                          BSLS_KEYWORD_NOEXCEPT
+constexpr t_TYPE& Util::forward_like(t_TYPE&& t) noexcept
+    requires bsl::is_lvalue_reference_v<t_MODEL>
+          && (!bsl::is_const_v<bsl::remove_reference_t<t_MODEL>>)
 {
     return static_cast<t_TYPE&>(t);
 }
 
 template <class t_MODEL, class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-const typename bsl::remove_reference<t_TYPE>::type&&
-Util::forward_like(
-    t_TYPE&& t,
-    typename bsl::enable_if<
-       !bsl::is_lvalue_reference<t_MODEL>::value &&
-       bsl::is_const<
-           typename bsl::remove_reference<t_MODEL>::type>::value>::type *)
-                                                          BSLS_KEYWORD_NOEXCEPT
+constexpr const bsl::remove_reference_t<t_TYPE>&&
+Util::forward_like(t_TYPE&& t) noexcept
+    requires (!bsl::is_lvalue_reference_v<t_MODEL>)
+          && bsl::is_const_v<bsl::remove_reference_t<t_MODEL>>
 {
-    return static_cast<typename bsl::remove_reference<t_TYPE>::type&&>(t);
+    return static_cast<bsl::remove_reference_t<t_TYPE>&&>(t);
 }
 
 template <class t_MODEL, class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-typename bsl::remove_reference<t_TYPE>::type&&
-Util::forward_like(
-    t_TYPE&& t,
-    typename bsl::enable_if<
-        !bsl::is_lvalue_reference<t_MODEL>::value &&
-        !bsl::is_const<
-            typename bsl::remove_reference<t_MODEL>::type>::value>::type *)
-                                                          BSLS_KEYWORD_NOEXCEPT
+constexpr bsl::remove_reference_t<t_TYPE>&&
+Util::forward_like(t_TYPE&& t) noexcept
+    requires (!bsl::is_lvalue_reference_v<t_MODEL>)
+          && (!bsl::is_const_v<bsl::remove_reference_t<t_MODEL>>)
 {
-    return static_cast<typename bsl::remove_reference<t_TYPE>::type&&>(t);
+    return static_cast<bsl::remove_reference_t<t_TYPE>&&>(t);
+}
+#elif BSLS_COMPILERFEATURES_FULL_CPP11
+template <class t_MODEL,
+          class t_TYPE,
+          bsl::enable_if_t<
+                bsl::is_lvalue_reference<t_MODEL>()
+             && bsl::is_const<bsl::remove_reference_t<t_MODEL>>(),
+             int> >
+constexpr const bsl::remove_reference_t<t_TYPE>&
+Util::forward_like(t_TYPE&& t) noexcept
+{
+    return t;
+}
+
+template <class t_MODEL,
+          class t_TYPE,
+          bsl::enable_if_t<
+                bsl::is_lvalue_reference<t_MODEL>()
+             && !bsl::is_const<bsl::remove_reference_t<t_MODEL>>(),
+             int> >
+constexpr t_TYPE& Util::forward_like(t_TYPE&& t) noexcept
+{
+    return static_cast<t_TYPE&>(t);
+}
+
+template <class t_MODEL,
+          class t_TYPE,
+          bsl::enable_if_t<
+                !bsl::is_lvalue_reference<t_MODEL>()
+             && bsl::is_const<bsl::remove_reference_t<t_MODEL>>(),
+             int> >
+constexpr const bsl::remove_reference_t<t_TYPE>&&
+Util::forward_like(t_TYPE&& t) noexcept
+{
+    return static_cast<bsl::remove_reference_t<t_TYPE>&&>(t);
+}
+
+template <class t_MODEL,
+          class t_TYPE,
+          bsl::enable_if_t<
+                !bsl::is_lvalue_reference<t_MODEL>()
+             && !bsl::is_const<bsl::remove_reference_t<t_MODEL>>(),
+             int> >
+constexpr bsl::remove_reference_t<t_TYPE>&&
+Util::forward_like(t_TYPE&& t) noexcept
+{
+    return static_cast<bsl::remove_reference_t<t_TYPE>&&>(t);
 }
 #else
 template <class t_MODEL, class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-const t_TYPE&
-Util::forward_like(
+inline const t_TYPE& Util::forward_like(
     bslmf::MovableRef<t_TYPE> t,
     typename bsl::enable_if<
         bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
         bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                               t_MODEL>::type>::value>::type *)
-                                                          BSLS_KEYWORD_NOEXCEPT
+                                              t_MODEL>::type>::value>::type *)
 {
     return static_cast<const t_TYPE&>(t);
 }
 
 template <class t_MODEL, class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-const t_TYPE&
-Util::forward_like(
+inline const t_TYPE& Util::forward_like(
     t_TYPE& t,
     typename bsl::enable_if<
         bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
         bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                               t_MODEL>::type>::value>::type *)
-                                                          BSLS_KEYWORD_NOEXCEPT
+                                              t_MODEL>::type>::value>::type *)
 {
     return static_cast<const t_TYPE&>(t);
 }
 
 template <class t_MODEL, class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-t_TYPE&
-Util::forward_like(
+inline t_TYPE& Util::forward_like(
     bslmf::MovableRef<t_TYPE> t,
     typename bsl::enable_if<
         bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
         !bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                               t_MODEL>::type>::value>::type *)
-                                                          BSLS_KEYWORD_NOEXCEPT
+                                              t_MODEL>::type>::value>::type *)
 {
     return static_cast<t_TYPE&>(t);
 }
 
 template <class t_MODEL, class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-t_TYPE&
-Util::forward_like(
+inline t_TYPE& Util::forward_like(
     t_TYPE& t,
     typename bsl::enable_if<
         bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
         !bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                               t_MODEL>::type>::value>::type *)
-                                                          BSLS_KEYWORD_NOEXCEPT
+                                              t_MODEL>::type>::value>::type *)
 {
     return t;
 }
 
 template <class t_MODEL, class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-MovableRef<const t_TYPE>
-Util::forward_like(
+inline bslmf::MovableRef<const t_TYPE> Util::forward_like(
     bslmf::MovableRef<t_TYPE> t,
     typename bsl::enable_if<
         !bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
         bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                               t_MODEL>::type>::value>::type *)
-                                                          BSLS_KEYWORD_NOEXCEPT
+                                              t_MODEL>::type>::value>::type *)
 {
     return bslmf::MovableRefUtil::move(static_cast<const t_TYPE&>(t));
 }
 
 template <class t_MODEL, class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-MovableRef<const t_TYPE>
-Util::forward_like(
+inline bslmf::MovableRef<const t_TYPE> Util::forward_like(
     t_TYPE& t,
     typename bsl::enable_if<
         !bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
         bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                               t_MODEL>::type>::value>::type *)
-                                                          BSLS_KEYWORD_NOEXCEPT
+                                              t_MODEL>::type>::value>::type *)
 {
     return bslmf::MovableRefUtil::move(static_cast<const t_TYPE&>(t));
 }
 
 template <class t_MODEL, class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-MovableRef<t_TYPE>
-Util::forward_like(
+inline bslmf::MovableRef<t_TYPE> Util::forward_like(
     bslmf::MovableRef<t_TYPE> t,
     typename bsl::enable_if<
         !bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
         !bsl::is_const<
             typename bslmf::MovableRefUtil::RemoveReference<
-                                               t_MODEL>::type>::value>::type *)
-                                                          BSLS_KEYWORD_NOEXCEPT
+                                              t_MODEL>::type>::value>::type *)
 {
     return t;
 }
 
 template <class t_MODEL, class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-MovableRef<t_TYPE>
-Util::forward_like(
+inline bslmf::MovableRef<t_TYPE> Util::forward_like(
     t_TYPE& t,
     typename bsl::enable_if<
         !bslmf::MovableRefUtil::IsLvalueReference<t_MODEL>::value &&
         !bsl::is_const<typename bslmf::MovableRefUtil::RemoveReference<
-                                               t_MODEL>::type>::value>::type *)
-                                                          BSLS_KEYWORD_NOEXCEPT
+                                              t_MODEL>::type>::value>::type *)
 {
     return bslmf::MovableRefUtil::move(t);
 }
-#endif // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#endif // BSLS_COMPILERFEATURES_FULL_CPP11
 
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#if BSLS_COMPILERFEATURES_FULL_CPP11
 template <class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-t_TYPE&& Util::forwardAsReference(
-         typename bsl::remove_reference<t_TYPE>::type& t) BSLS_KEYWORD_NOEXCEPT
+constexpr
+t_TYPE&& Util::forwardAsReference(bsl::remove_reference_t<t_TYPE>&  t) noexcept
 {
     return static_cast<t_TYPE&&>(t);
 }
 
 template <class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-t_TYPE&& Util::forwardAsReference(
-        typename bsl::remove_reference<t_TYPE>::type&& t) BSLS_KEYWORD_NOEXCEPT
+constexpr
+t_TYPE&& Util::forwardAsReference(bsl::remove_reference_t<t_TYPE>&& t) noexcept
 {
     return static_cast<t_TYPE&&>(t);
 }
@@ -638,40 +620,37 @@ t_TYPE&& Util::forwardAsReference(
 #else
 
 template <class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-const t_TYPE& Util::forwardAsReference(const t_TYPE& t) BSLS_KEYWORD_NOEXCEPT
+inline
+const t_TYPE& Util::forwardAsReference(const t_TYPE& t)
 {
     return t;
 }
 
 template <class t_TYPE>
-BSLS_KEYWORD_CONSTEXPR inline
-const t_TYPE& Util::forwardAsReference(
-                             bslmf::MovableRef<t_TYPE> t) BSLS_KEYWORD_NOEXCEPT
+inline
+const t_TYPE& Util::forwardAsReference(bslmf::MovableRef<t_TYPE> t)
 {
     return bslmf::MovableRefUtil::access(t);
 }
-#endif // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#endif // BSLS_COMPILERFEATURES_FULL_CPP11
 
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
-template <class t_T>
-BSLS_KEYWORD_CONSTEXPR inline
-typename bsl::remove_reference<t_T>::type&& Util::moveIfSupported(
-                                                 t_T&& t) BSLS_KEYWORD_NOEXCEPT
+#if BSLS_COMPILERFEATURES_FULL_CPP11
+template <class t_TYPE>
+constexpr
+bsl::remove_reference_t<t_TYPE>&& Util::moveIfSupported(t_TYPE&& t) noexcept
 {
-    return static_cast<typename bsl::remove_reference<t_T>::type&&>(t);
+    return static_cast<bsl::remove_reference_t<t_TYPE>&&>(t);
 }
 
 #else
 
-template <class t_T>
-BSLS_KEYWORD_CONSTEXPR inline
-typename bsl::remove_reference<t_T>::type& Util::moveIfSupported(
-                                                  t_T& t) BSLS_KEYWORD_NOEXCEPT
+template <class t_TYPE>
+inline
+typename bsl::remove_reference<t_TYPE>::type& Util::moveIfSupported(t_TYPE& t)
 {
-    return static_cast<typename bsl::remove_reference<t_T>::type&>(t);
+    return static_cast<typename bsl::remove_reference<t_TYPE>::type&>(t);
 }
-#endif // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
+#endif // BSLS_COMPILERFEATURES_FULL_CPP11
 
 }  // close package namespace
 }  // close enterprise namespace
