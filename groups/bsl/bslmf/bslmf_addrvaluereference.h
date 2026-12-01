@@ -35,15 +35,16 @@ BSLS_IDENT("$Id: $")
 // types, and use the `bsl::is_same` metafunction to assert the `type` member
 // of each instantiation:
 // ```
-// #if defined(BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES)
-//   assert(true  ==
-//       (bsl::is_same<bsl::add_rvalue_reference<int>::type,   int&&>::value));
-//   assert(false ==
-//       (bsl::is_same<bsl::add_rvalue_reference<int>::type,   int  >::value));
-//   assert(true  ==
-//       (bsl::is_same<bsl::add_rvalue_reference<int&>::type,  int& >::value));
-//   assert(true  ==
-//       (bsl::is_same<bsl::add_rvalue_reference<int&&>::type, int&&>::value));
+// #if defined(BSLS_COMPILERFEATURES_FULL_CPP11)
+// assert(true  ==
+//      (bsl::is_same<bsl::add_rvalue_reference<int>::type,   int&&>::value));
+// assert(false ==
+//      (bsl::is_same<bsl::add_rvalue_reference<int>::type,   int  >::value));
+// assert(true  ==
+//      (bsl::is_same<bsl::add_rvalue_reference<int&>::type,  int& >::value));
+// assert(true  ==
+//      (bsl::is_same<bsl::add_rvalue_reference<int&&>::type, int&&>::value));
+// #endif
 // ```
 // Notice that, as a consequence of reference collapsing [dcl.ref], an lvalue
 // reference type is not transformed.
@@ -52,16 +53,15 @@ BSLS_IDENT("$Id: $")
 // the same set of types, and use the `bsl::is_same` metafunction to assert the
 // resultant type of each instantiation:
 // ```
-// #ifdef BSLS_COMPILERFEATURES_SUPPORT_ALIAS_TEMPLATES
-//   assert(true  ==
-//           (bsl::is_same<bsl::add_rvalue_reference_t<int>,   int&&>::value));
-//   assert(false ==
-//           (bsl::is_same<bsl::add_rvalue_reference_t<int>,   int  >::value));
-//   assert(true  ==
-//           (bsl::is_same<bsl::add_rvalue_reference_t<int&>,  int& >::value));
-//   assert(true ==
-//           (bsl::is_same<bsl::add_rvalue_reference_t<int&&>, int&&>::value));
-// #endif
+// #if defined(BSLS_COMPILERFEATURES_FULL_CPP11)
+// assert(true  ==
+//      (bsl::is_same<bsl::add_rvalue_reference_t<int>,   int&&>::value));
+// assert(false ==
+//      (bsl::is_same<bsl::add_rvalue_reference_t<int>,   int  >::value));
+// assert(true  ==
+//      (bsl::is_same<bsl::add_rvalue_reference_t<int&>,  int& >::value));
+// assert(true  ==
+//      (bsl::is_same<bsl::add_rvalue_reference_t<int&&>, int&&>::value));
 // #endif
 // ```
 // Note that rvalue references were introduced in C++11, and so this component
@@ -75,9 +75,13 @@ BSLS_IDENT("$Id: $")
 
 #include <bsls_compilerfeatures.h>
 
+#if BSLS_COMPILERFEATURES_FULL_CPP11
+
 namespace bsl {
 
-#if defined(BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES)
+                         // ===========================
+                         // struct add_rvalue_reference
+                         // ===========================
 
 /// This `struct` template implements the `add_rvalue_reference` metafunction
 /// defined in the C++11 Standard [meta.trans.ref], providing an alias, `type`,
@@ -87,9 +91,7 @@ template <class t_TYPE>
 struct add_rvalue_reference {
 
     // PUBLIC TYPES
-
-    /// This `typedef` is an alias to the return type of this metafunction.
-    typedef t_TYPE&& type;
+    using type = t_TYPE&&;
 };
 
 /// This explicit specialization of `add_rvalue_reference` provides a `type`
@@ -98,9 +100,7 @@ template <>
 struct add_rvalue_reference<void> {
 
     // PUBLIC TYPES
-
-    /// This `typedef` is an alias to the return type of this metafunction.
-    typedef void type;
+    using type = void;
 };
 
 /// This explicit specialization of `add_rvalue_reference` provides a `type`
@@ -110,9 +110,7 @@ template <>
 struct add_rvalue_reference<void const> {
 
     // PUBLIC TYPES
-
-    /// This `typedef` is an alias to the return type of this metafunction.
-    typedef void const type;
+    using type = void const;
 };
 
 /// This explicit specialization of `add_rvalue_reference` provides a `type`
@@ -122,9 +120,7 @@ template <>
 struct add_rvalue_reference<void volatile> {
 
     // PUBLIC TYPES
-
-    /// This `typedef` is an alias to the return type of this metafunction.
-    typedef void volatile type;
+    using type = void volatile;
 };
 
 /// This explicit specialization of `add_rvalue_reference` provides a `type`
@@ -134,12 +130,8 @@ template <>
 struct add_rvalue_reference<void const volatile> {
 
     // PUBLIC TYPES
-
-    /// This `typedef` is an alias to the return type of this metafunction.
-    typedef void const volatile type;
+    using type = void const volatile;
 };
-
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_ALIAS_TEMPLATES
 
 // ALIASES
 
@@ -150,10 +142,9 @@ struct add_rvalue_reference<void const volatile> {
 template <class t_TYPE>
 using add_rvalue_reference_t = typename add_rvalue_reference<t_TYPE>::type;
 
-#endif  // BSLS_COMPILERFEATURES_SUPPORT_ALIAS_TEMPLATES
-#endif  // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
-
 }  // close namespace bsl
+
+#endif  // BSLS_COMPILERFEATURES_FULL_CPP11
 
 #endif
 

@@ -36,14 +36,14 @@ BSLS_IDENT("$Id: $")
 // types, and use the `bsl::is_same` metafunction to assert the `type` member
 // of each instantiation:
 // ```
-// assert(true ==
+// assert(true  ==
 //       (bsl::is_same<bsl::add_lvalue_reference<int>::type,   int&>::value));
 // assert(false ==
 //       (bsl::is_same<bsl::add_lvalue_reference<int>::type,   int >::value));
-// assert(true ==
+// assert(true  ==
 //       (bsl::is_same<bsl::add_lvalue_reference<int&>::type,  int&>::value));
-// #if defined(BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES)
-// assert(true ==
+// #if defined(BSLS_COMPILERFEATURES_FULL_CPP11)
+// assert(true  ==
 //       (bsl::is_same<bsl::add_lvalue_reference<int&&>::type, int&>::value));
 // #endif
 // ```
@@ -52,17 +52,15 @@ BSLS_IDENT("$Id: $")
 // use the `bsl::is_same` metafunction to assert the resultant type of each
 // instantiation:
 // ```
-// #ifdef BSLS_COMPILERFEATURES_SUPPORT_ALIAS_TEMPLATES
-//   assert(true  ==
-//           (bsl::is_same<bsl::add_lvalue_reference_t<int>,   int&>::value));
-//   assert(false ==
-//           (bsl::is_same<bsl::add_lvalue_reference_t<int>,   int >::value));
-//   assert(true  ==
-//           (bsl::is_same<bsl::add_lvalue_reference_t<int&>,  int&>::value));
-// #if defined(BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES)
-//   assert(true ==
-//           (bsl::is_same<bsl::add_lvalue_reference_t<int&&>, int&>::value));
-// #endif
+// #ifdef BSLS_COMPILERFEATURES_FULL_CPP11
+// assert(true  ==
+//       (bsl::is_same<bsl::add_lvalue_reference_t<int>,   int&>::value));
+// assert(false ==
+//       (bsl::is_same<bsl::add_lvalue_reference_t<int>,   int >::value));
+// assert(true  ==
+//       (bsl::is_same<bsl::add_lvalue_reference_t<int&>,  int&>::value));
+// assert(true  ==
+//       (bsl::is_same<bsl::add_lvalue_reference_t<int&&>, int&>::value));
 // #endif
 // ```
 // Note that use of the `bsl::add_lvalue_reference_t` alias avoids the need for
@@ -74,6 +72,7 @@ BSLS_IDENT("$Id: $")
 #include <bsls_compilerfeatures.h>
 
 namespace bsl {
+
                          // ===========================
                          // struct add_lvalue_reference
                          // ===========================
@@ -85,12 +84,11 @@ namespace bsl {
 template <class t_TYPE>
 struct add_lvalue_reference {
 
-    /// This `typedef` defines the return type of this metafunction.
+    // PUBLIC TYPES
     typedef t_TYPE& type;
 };
 
-#if !defined(BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES)
-
+#if !BSLS_COMPILERFEATURES_FULL_CPP11
 /// This partial specialization, for when the template argument is an lvalue
 /// reference type, `t_TYPE&`, provides a `type` that is that same lvalue
 /// reference type.  Note that it is required in C++03, where no reference to
@@ -98,18 +96,17 @@ struct add_lvalue_reference {
 template <class t_TYPE>
 struct add_lvalue_reference<t_TYPE&> {
 
-    /// This `typedef` defines the return type of this metafunction.
+    // PUBLIC TYPES
     typedef t_TYPE& type;
 };
-
-#endif
+#endif  // !BSLS_COMPILERFEATURES_FULL_CPP11
 
 /// This explicit specialization of `add_lvalue_reference` provides a `type`
 /// that is `void`, unchanged, as no reference to `void` can be formed.
 template <>
 struct add_lvalue_reference<void> {
 
-    /// This `typedef` defines the return type of this metafunction.
+    // PUBLIC TYPES
     typedef void type;
 };
 
@@ -119,7 +116,7 @@ struct add_lvalue_reference<void> {
 template <>
 struct add_lvalue_reference<void const> {
 
-    /// This `typedef` defines the return type of this metafunction.
+    // PUBLIC TYPES
     typedef void const type;
 };
 
@@ -129,7 +126,7 @@ struct add_lvalue_reference<void const> {
 template <>
 struct add_lvalue_reference<void volatile> {
 
-    /// This `typedef` defines the return type of this metafunction.
+    // PUBLIC TYPES
     typedef void volatile type;
 };
 
@@ -139,11 +136,14 @@ struct add_lvalue_reference<void volatile> {
 template <>
 struct add_lvalue_reference<void const volatile> {
 
-    /// This `typedef` defines the return type of this metafunction.
+    // PUBLIC TYPES
     typedef void const volatile type;
 };
 
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_ALIAS_TEMPLATES
+}  // close namespace bsl
+
+#if BSLS_COMPILERFEATURES_FULL_CPP11
+namespace bsl {
 
 // ALIASES
 
@@ -154,9 +154,8 @@ struct add_lvalue_reference<void const volatile> {
 template <class t_TYPE>
 using add_lvalue_reference_t = typename add_lvalue_reference<t_TYPE>::type;
 
-#endif  // BSLS_COMPILERFEATURES_SUPPORT_ALIAS_TEMPLATES
-
 }  // close namespace bsl
+#endif  // BSLS_COMPILERFEATURES_FULL_CPP11
 
 #endif
 
