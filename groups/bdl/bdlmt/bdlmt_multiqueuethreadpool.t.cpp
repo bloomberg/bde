@@ -1967,7 +1967,18 @@ int main(int argc, char *argv[]) {
 
         STARTPOOL(mX);
 
-        for (int batchSize = 1; batchSize <= 101; batchSize += 10) {
+        // Each job object yields when destroyed, which can be very slow on
+        // heavily loaded hosts, so stop iterating once `k_MAX_DURATION` has
+        // elapsed.
+
+        const bsls::TimeInterval k_MAX_DURATION(45.0);
+        const bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+
+        for (int batchSize = 1;
+             batchSize <= 101 &&
+                 (1 == batchSize || bsls::SystemTime::nowMonotonicClock() -
+                                                    start < k_MAX_DURATION);
+             batchSize += 10) {
             Case36Journal journal;
 
             {

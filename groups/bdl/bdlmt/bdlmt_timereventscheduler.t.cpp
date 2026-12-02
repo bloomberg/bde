@@ -1621,18 +1621,22 @@ void *workerThread10(void *arg)
                   cout << "\t\tAdded event: "; P_(id); P_(i); P_(h); P(handle);
                   printMutex.unlock();
               }
-              if (   0 != pX->cancelEvent(h)
-                  && !testTimingFailure.loadRelaxed()) {
-                  // We tried and the `cancelEvent` failed, but we do not want
-                  // to generate an error unless we can *guarantee* that the
-                  // `cancelEvent` should have succeeded.
+              const int rc = pX->cancelEvent(h);
 
-                  bsls::TimeInterval elapsed =
+              if (0 != rc) {
+                  // The `cancelEvent` failed, but we do not want to generate
+                  // an error unless we can *guarantee* that it should have
+                  // succeeded: if this thread was delayed for `T6` or longer,
+                  // the event may have been dispatched before `cancelEvent`
+                  // was called.
+
+                  const bsls::TimeInterval elapsed =
                                     bsls::SystemTime::nowRealtimeClock() - now;
-                  ASSERTV(id, i, h, elapsed < T6);
-
                   if (elapsed >= T6) {
                       testTimingFailure.storeRelaxed(true);
+                  }
+                  else {
+                      ASSERTV(id, i, h, rc, 0 == rc);
                   }
               }
           }
@@ -1659,23 +1663,24 @@ void *workerThread10(void *arg)
                   cout << "\t\tAdded clock: "; P_(id); P_(i); P_(h); P(handle);
                   printMutex.unlock();
               }
-              if (   0 != pX->cancelClock(h)
-                  && !testTimingFailure.loadRelaxed()) {
-                  // We tried and the `cancelClock` failed, but we do not want
-                  // to generate an error unless we can *guarantee* that the
-                  // `cancelClock` should have succeeded.
+              const int rc = pX->cancelClock(h);
 
-                  bsls::TimeInterval elapsed =
-                                    bsls::SystemTime::nowRealtimeClock() - now;
-                  ASSERTV(
-                      id,
+              // A clock remains registered until it is cancelled, so
+              // `cancelClock` must succeed.  However, it succeeds even if the
+              // clock has already fired, which can happen if this thread was
+              // delayed for `T6` or longer, so we must then excuse the
+              // callback having been executed.
+
+              ASSERTV(id,
                       i,
                       reinterpret_cast<void *>(static_cast<bsl::uintptr_t>(h)),
-                      elapsed < T6);
+                      rc,
+                      0 == rc);
 
-                  if (elapsed >= T6) {
-                      testTimingFailure.storeRelaxed(true);
-                  }
+              const bsls::TimeInterval elapsed =
+                                    bsls::SystemTime::nowRealtimeClock() - now;
+              if (elapsed >= T6) {
+                  testTimingFailure.storeRelaxed(true);
               }
           }
       }
@@ -2613,12 +2618,17 @@ bool testCallbacks(int                  *failures,
     x.start();
     double delta = .5;
     myMicroSleep((int) ((totalTime + delta) * DECI_SEC_IN_MICRO_SEC), 0);
+
+    // `myMicroSleep` often oversleeps (by a lot), so measure the actual times
+    // (in deci-seconds since `now`) at which the scheduler is asked to stop,
+    // and at which it has stopped.  Clock executions due before `stopTime`,
+    // less the lateness tolerated by `TestClass::callback`, must have
+    // happened, and those due after `finishTime` cannot have.
+
+    const double stopTime = (dnow() - now.totalSecondsAsDouble()) * 10;
     x.stop();
-    double finishTime = dnow();
-    finishTime = (finishTime - now.totalSecondsAsDouble()) * 10 - delta;
-    // if the `microSleep` function slept for exactly how long we asked it to,
-    // `finishTime` should equal totalTime, but myMicroSleep often lags.  By a
-    // lot.
+    const double finishTime = (dnow() - now.totalSecondsAsDouble()) * 10;
+    const double tolerance = ALLOWABLE_DIFFERENCE.totalSecondsAsDouble() * 10;
 
     bool result = true;
     for (int i = 0; i < NUM_DATA; ++i) {
@@ -2645,13 +2655,19 @@ bool testCallbacks(int                  *failures,
         }
         if (ISCLOCK) {
             if (!testObjects[i]->delayed()) {
-                // this formula is bogus in general but works for the data
-                // and relies on totalTime being a float
-                int n1 = (int) ((finishTime-STARTTIME) / PERIODICINTERVAL) + 1;
+                // `n1` and `n3` are the number of executions due before
+                // `stopTime - tolerance` and `finishTime`, respectively.
+
+                const double minTime = stopTime - tolerance;
+                int n1 = minTime < STARTTIME
+                       ? 0
+                       : (int) ((minTime - STARTTIME) / PERIODICINTERVAL) + 1;
                 int n2 = testObjects[i]->numExecuted();
+                int n3 = (int) ((finishTime - STARTTIME) / PERIODICINTERVAL)
+                       + 1;
                 if (assertOnFailure) {
-                    ASSERTV(LINE, n1, n2, n1 == n2);
-                } else if (n1 != n2) {
+                    ASSERTV(LINE, n1, n2, n3, n1 <= n2 && n2 <= n3);
+                } else if (n2 < n1 || n3 < n2) {
                     result = false;
                     *failures += 10000; // idem
                 }
@@ -6390,6 +6406,12 @@ int main(int argc, char *argv[])
                       << "TESTING `scheduleEvent` and `startClock`" << endl
                       << "========================================" << endl;
 
+        // Each of up to 10 runs of the first table takes over 5 seconds, so
+        // allow more time than the default on heavily loaded hosts.
+
+        ASSERT(0 == completionGuard.guard(bsls::TimeInterval(270, 0),
+                                          bsl::format("case {}", test)));
+
         const int ATTEMPTS = 9;
         const int SUCCESS_THRESHOLD = 1;
         const int ALLOWED_DEVIATIONS = 1;
@@ -6434,7 +6456,9 @@ int main(int argc, char *argv[])
                 { L_,         49,   false,        0,            0,   false }
             };
             const int NUM_DATA = sizeof DATA / sizeof *DATA;
-            const float TOTAL_TIME =  29.;
+            // Stop late enough for all events to run within the tolerance.
+
+            const float TOTAL_TIME =  55.;
             TestClass *testObjects[NUM_DATA];
 
             int passed = 0, failed = 0, deviations = 0;

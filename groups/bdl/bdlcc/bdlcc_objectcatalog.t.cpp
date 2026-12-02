@@ -2348,8 +2348,15 @@ void *testAddFindReplaceRemove(void *arg)
         v = -1; // reset
         ASSERTV(i, catalog.remove(h, &v) == 0);
         ASSERTV(i, v == -id-1);
-        int findVal = catalog.find(h);
-        ASSERTV(i, findVal == -1);
+
+        // A handle has only 8 generation bits, so if this thread is
+        // descheduled here while the other threads reuse the node just freed
+        // 256 times, `h` becomes valid again, for an object of another
+        // thread.  Verify only that our object is not found.
+
+        v = k_NUM_THREADS;  // no thread adds this value
+        int findVal = catalog.find(h, &v);
+        ASSERTV(i, findVal, v, findVal == -1 || (v != id && v != -id-1));
     }
     return NULL;
 }

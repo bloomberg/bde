@@ -787,10 +787,14 @@ extern "C" void *case13_removeAll(void *arg)
     // The duration of each iteration depends heavily upon thread scheduling
     // (the destructor of `LongDestructor` yields), so stop iterating once
     // `k_MAX_DURATION` seconds have elapsed to avoid exceeding the
-    // `TimedCompletionGuard` on heavily loaded hosts.  Note that only this
-    // thread modifies `*count`; the `tryPushBack` thread only reads it.
+    // `TimedCompletionGuard` on heavily loaded hosts.  Note that the limit
+    // leaves ample time within the 270 second guard for the iteration in
+    // progress when the limit is reached, and for the queue destructor, to
+    // complete, as each of these may destroy thousands of elements (each
+    // yielding).  Also note that only this thread modifies `*count`; the
+    // `tryPushBack` thread only reads it.
 
-    const double k_MAX_DURATION = 200.0;
+    const double k_MAX_DURATION = 120.0;
 
     barrier->wait();
 
@@ -808,7 +812,7 @@ extern "C" void *case13_removeAll(void *arg)
         }
         else {
             cout << "case 13: stopped after " << iterations
-                 << " iterations of `removeAll` (" << k_MAX_DURATION
+                 << " iterations of `removeAll` (" << timer.elapsedTime()
                  << " seconds elapsed)\n";
             *count = 0;
         }

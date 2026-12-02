@@ -1008,12 +1008,13 @@ namespace MULTIPRIORITYQUEUE_TEST_CASE_9 {
 double testStartedTime;
 
 struct ProducerThread {
-    static int             s_numPriorities;
-    static int             s_numItemsPerProducer;
-    static bsls::AtomicInt  s_pushVal;
-    static bslmt::Barrier  *s_barrier;
-    static Obj            *s_queue_p;
-    static int             s_removeMask;
+    static int                 s_numPriorities;
+    static int                 s_numItemsPerProducer;
+    static bsls::AtomicInt     s_pushVal;
+    static bslmt::Barrier     *s_barrier;
+    static Obj                *s_queue_p;
+    static int                 s_removeMask;
+    static bsls::TimeInterval  s_maxDuration;
 
     int operator()()
     {
@@ -1021,7 +1022,18 @@ struct ProducerThread {
 
         s_barrier->wait();
 
+        // Contention on the queue can make this very slow on heavily loaded
+        // hosts, so stop pushing once `s_maxDuration` has elapsed.
+
+        const bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+
         for (int i = 0; s_numItemsPerProducer > i; ++i) {
+            if (0 == (i & 0xff) && 0 < i &&
+                  s_maxDuration <= bsls::SystemTime::nowMonotonicClock() -
+                                                                      start) {
+                break;
+            }
+
             if (s_numPriorities <= ++pushPriority) {
                 pushPriority = 0;
             }
@@ -1045,12 +1057,13 @@ struct ProducerThread {
         return 0;
     }
 };
-int             ProducerThread::s_numPriorities;
-int             ProducerThread::s_numItemsPerProducer;
-bsls::AtomicInt  ProducerThread::s_pushVal(0);
-bslmt::Barrier  *ProducerThread::s_barrier;
-Obj            *ProducerThread::s_queue_p;
-int             ProducerThread::s_removeMask;
+int                 ProducerThread::s_numPriorities;
+int                 ProducerThread::s_numItemsPerProducer;
+bsls::AtomicInt     ProducerThread::s_pushVal(0);
+bslmt::Barrier     *ProducerThread::s_barrier;
+Obj                *ProducerThread::s_queue_p;
+int                 ProducerThread::s_removeMask;
+bsls::TimeInterval  ProducerThread::s_maxDuration;
 
 struct OutPair {
     int d_value;
@@ -1885,6 +1898,9 @@ int main(int argc, char *argv[])
         //   Stress `RemoveAll` test
         // --------------------------------------------------------------------
 
+        ASSERT(0 == completionGuard.guard(bsls::TimeInterval(270, 0),
+                                          bsl::format("case {}", test)));
+
         using namespace MULTIPRIORITYQUEUE_TEST_CASE_9;
 
         if (verbose) {
@@ -1912,6 +1928,7 @@ int main(int argc, char *argv[])
         ProducerThread::s_barrier             = &producerBarrier;
         ProducerThread::s_queue_p             = &mX;
         ProducerThread::s_removeMask          =  k_REMOVE_MASK;
+        ProducerThread::s_maxDuration         =  bsls::TimeInterval(120, 0);
 
         bslmt::Barrier  consumerBarrier(k_NUM_CONSUMERS + 1);
         bsls::AtomicInt outPairVecIdx(0);

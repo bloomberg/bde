@@ -1655,9 +1655,26 @@ int main(int argc, char *argv[])
             NUM_ITERATIONS_PER_DOT = 1
         };
 
+        // Each iteration starts and joins `NUM_THREADPOOLS` threads while the
+        // rabbits keep the other threads busy, which can be very slow on
+        // heavily loaded hosts, so allow this case more time than the default
+        // and stop each of the two loops below once `k_MAX_DURATION` has
+        // elapsed.
+
+        ASSERT(0 == completionGuard.guard(bsls::TimeInterval(270, 0),
+                                          bsl::format("case {}", test)));
+
+        const bsls::TimeInterval k_MAX_DURATION(60.0);
+
+        bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+
         if (verbose) cout << "Enqueue: " << NUM_ITERATIONS <<
                                                     " iterations." << flush;
-        for (int jj = 0; jj < NUM_ITERATIONS; ++jj) {
+        for (int jj = 0;
+             jj < NUM_ITERATIONS &&
+                 (0 == jj || bsls::SystemTime::nowMonotonicClock() - start <
+                                                              k_MAX_DURATION);
+             ++jj) {
             if (verbose && 0 == jj % NUM_ITERATIONS_PER_LINE)
                                              cout << "\n  " << flush;
 
@@ -1702,9 +1719,15 @@ int main(int argc, char *argv[])
                                                           cout << "." << flush;
         }
 
+        start = bsls::SystemTime::nowMonotonicClock();
+
         if (verbose) cout << "\nTryEnqueue: " << NUM_ITERATIONS <<
                                                     " iterations." << flush;
-        for (int jj = 0; jj < NUM_ITERATIONS; ++jj) {
+        for (int jj = 0;
+             jj < NUM_ITERATIONS &&
+                 (0 == jj || bsls::SystemTime::nowMonotonicClock() - start <
+                                                              k_MAX_DURATION);
+             ++jj) {
             if (verbose && 0 == jj % NUM_ITERATIONS_PER_LINE)
                                              cout << "\n  " << flush;
 

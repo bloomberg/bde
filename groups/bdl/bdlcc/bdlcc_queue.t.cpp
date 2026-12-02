@@ -672,6 +672,13 @@ class TestPopFront {
                 d_maxVecSize = static_cast<int>(v.size());
                 d_maxVecSizeAt = expectedVal;
             }
+            if (sts && 0 == s) {
+                // Nothing was popped; yield so that this spinning thread does
+                // not starve the pushing thread of the queue's mutex, which,
+                // on a heavily loaded host, can make the test take minutes.
+
+                bslmt::ThreadUtil::yield();
+            }
         }
 
         if (verbose) {
@@ -739,6 +746,9 @@ class TestPopBack {
             if (s > d_maxVecSize) {
                 d_maxVecSize = static_cast<int>(v.size());
                 d_maxVecSizeAt = expectedVal;
+            }
+            if (sts && 0 == s) {
+                bslmt::ThreadUtil::yield();  // see `TestPopFront`
             }
         }
 

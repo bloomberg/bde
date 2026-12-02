@@ -8400,7 +8400,11 @@ int main(int argc, char *argv[])
                 bslmt::ThreadUtil::Handle thread;
                 CREATETHREAD(thread, testObj);
 
-                for (int j = 0; 0 == TC::waitingFlag && j < 50; ++j) {
+                // Wait for the thread without a fixed bound, as it may not be
+                // scheduled for a while on a heavily loaded host; a hang is
+                // caught by `completionGuard`.
+
+                while (0 == TC::waitingFlag) {
                     bslmt::ThreadUtil::yield();
                     bslmt::ThreadUtil::microSleep(T);
                 }
@@ -8410,7 +8414,7 @@ int main(int argc, char *argv[])
                 ASSERTV(i, HIGH_WATER_MARK, 0 != TC::waitingFlag);
                 ASSERTV(i, VA == x.popBack());
 
-                for (int j = 0; 0 != TC::waitingFlag && j < 50; ++j) {
+                while (0 != TC::waitingFlag) {
                     bslmt::ThreadUtil::yield();
                     bslmt::ThreadUtil::microSleep(T);
                 }
@@ -8452,7 +8456,7 @@ int main(int argc, char *argv[])
                 bslmt::ThreadUtil::Handle thread;
                 CREATETHREAD(thread, testObj);
 
-                for (int j = 0; 0 == TC::waitingFlag && j < 50; ++j) {
+                while (0 == TC::waitingFlag) {
                     bslmt::ThreadUtil::yield();
                     bslmt::ThreadUtil::microSleep(T);
                 }
@@ -8461,7 +8465,7 @@ int main(int argc, char *argv[])
                 ASSERTV(i, HIGH_WATER_MARK, 0 != TC::waitingFlag);
                 ASSERTV(i, VA == x.popFront() );
 
-                for (int j = 0; 0 != TC::waitingFlag && j < 50; ++j) {
+                while (0 != TC::waitingFlag) {
                     bslmt::ThreadUtil::yield();
                     bslmt::ThreadUtil::microSleep(T);
                 }

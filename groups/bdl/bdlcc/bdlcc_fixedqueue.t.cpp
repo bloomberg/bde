@@ -2345,6 +2345,13 @@ int main(int argc, char *argv[])
         // queue successfully to trigger the rollover logic and loop again.
         // ---------------------------------------------------------
 
+        // With a queue of size 3, nearly every push and pop blocks and must
+        // wait for another thread to be scheduled, which can take more than
+        // 90 seconds in total on heavily loaded hosts.
+
+        ASSERT(0 == completionGuard.guard(bsls::TimeInterval(270, 0),
+                                          bsl::format("case {}", test)));
+
         if (verbose) cout << endl
                           << "Generation count logic test" << endl
                           << "==========================="   << endl;

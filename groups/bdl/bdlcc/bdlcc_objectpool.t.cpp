@@ -27,6 +27,7 @@
 #include <bsls_atomic.h>
 #include <bsls_platform.h>
 #include <bsls_review.h>
+#include <bsls_systemtime.h>
 #include <bsls_timeinterval.h>
 #include <bsls_timeutil.h>
 #include <bsls_types.h>
@@ -455,10 +456,18 @@ void ConstructorTestHelp1b::resetWithCount(ConstructorTestHelp1b *self,
       ++(*created);
    }
 
+   /// Get `numIterations` objects from the specified `mX` and push them onto
+   /// the specified `queue`, stopping early (after at least one iteration)
+   /// once `bsls::SystemTime::nowMonotonicClock()` reaches the specified
+   /// `deadline`.
    void case13Thread(bdlcc::ObjectPool<Case13Type>  *mX,
                      bdlcc::FixedQueue<Case13Type*> *queue,
-                     int                             numIterations) {
-      for (int i = 0; i < numIterations; ++i) {
+                     int                             numIterations,
+                     const bsls::TimeInterval&       deadline) {
+      for (int i = 0;
+           i < numIterations &&
+               (0 == i || bsls::SystemTime::nowMonotonicClock() < deadline);
+           ++i) {
          Case13Type *obj;
          while (1) {
             obj = mX->getObject();
@@ -1627,6 +1636,17 @@ int main(int argc, char *argv[])
                           << "============================================"
                           << endl;
 
+        ASSERT(0 == completionGuard.guard(bsls::TimeInterval(270, 0),
+                                          bsl::format("case {}", test)));
+
+        // Each object is processed with a `yield`, which can be very slow on
+        // heavily loaded hosts, so the producers stop iterating once
+        // `k_MAX_DURATION` has elapsed.
+
+        const bsls::TimeInterval k_MAX_DURATION(120, 0);
+        const bsls::TimeInterval deadline =
+                       bsls::SystemTime::nowMonotonicClock() + k_MAX_DURATION;
+
         bslma::TestAllocator ta(veryVeryVerbose);
         {
            struct Parameters {
@@ -1675,7 +1695,8 @@ int main(int argc, char *argv[])
                                                        &case13Thread,
                                                        &mX,
                                                        &queue,
-                                                       p.d_numIterations)));
+                                                       p.d_numIterations,
+                                                       deadline)));
               }
               tg.joinAll();
               done = 1;

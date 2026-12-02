@@ -554,7 +554,11 @@ int main(int argc, char *argv[])
 
         double const delayTime     = 2;    //  2 seconds
         double const precision     = 1e-3; //  1 milliseconds
+#ifdef BDE_BUILD_TARGET_TSAN
+        double const finePrecision = 1e-4; // 100 microseconds
+#else
         double const finePrecision = 1e-5; // 10 microseconds
+#endif
 
         // Note that the `finePrecision` value is a heuristic meant to be
         // greater than the expected cumulative cost of: `Stopwatch::start`,
@@ -574,6 +578,12 @@ int main(int argc, char *argv[])
         // microsecond-level resource usages, `finePrecision` has been
         // increased to express the expected cost of the operations.  Even so,
         // this test is fundamentally brittle.
+        //
+        // In TSan builds, the instrumentation (and the CPU time consumed by
+        // the sanitizer's background thread, which is included in the
+        // process's resource usage) makes these operations considerably more
+        // expensive (over 10us has been observed), so a coarser
+        // `finePrecision` is used.
 
         bsls::Stopwatch pt;
 

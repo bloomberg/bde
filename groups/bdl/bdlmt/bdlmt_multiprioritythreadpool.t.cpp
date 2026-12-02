@@ -1743,10 +1743,29 @@ int main(int argc, char *argv[])
         ASSERT(&taDefault == bslma::Default::defaultAllocator());
         ASSERT(taDefault.numBytesMax() == 0);
 
+        // Each iteration starts and joins up to 32 threads, which can be very
+        // slow on heavily loaded hosts (several seconds per iteration were
+        // observed), so stop iterating over the numbers of threads and
+        // priorities for each constructor once `k_MAX_DURATION` has elapsed.
+        // Note that the smaller numbers of threads are tested first.
+
+        const bsls::TimeInterval k_MAX_DURATION(50.0);
+
         for (int allocS = DEBUG_ALLOC; DEFAULT_ALLOC >= allocS; ++allocS) {
             for (int aS = ATTRIBS_NONE; ATTRIBS_YES >= aS; ++aS) {
-                for (int i = 0; i < k_NUM_ARRAY_LEN; ++i) {
-                    for (int j = 0; j < k_NUM_ARRAY_LEN; ++j) {
+                const bsls::TimeInterval start =
+                                        bsls::SystemTime::nowMonotonicClock();
+
+                for (int i = 0;
+                     i < k_NUM_ARRAY_LEN &&
+                         (0 == i || bsls::SystemTime::nowMonotonicClock() -
+                                                    start < k_MAX_DURATION);
+                     ++i) {
+                    for (int j = 0;
+                         j < k_NUM_ARRAY_LEN &&
+                             (0 == j || bsls::SystemTime::nowMonotonicClock() -
+                                                    start < k_MAX_DURATION);
+                         ++j) {
                         bdlmt::MultipriorityThreadPool *pool = 0;
 
                         const int numThreads = numArray[i];

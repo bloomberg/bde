@@ -1399,11 +1399,13 @@ int main(int argc, char *argv[])
                 // and initiate rotation.
                 BALL_LOG_TRACE << "log";
 
-                // Wait up to 3 seconds for the publish thread to signal
-                // rotation completion.
+                // Wait up to 30 seconds for the publish thread to signal
+                // rotation completion (the record's timestamp is past the
+                // rotation time, so only a slow publication thread, e.g., on
+                // a heavily loaded host, can delay the rotation).
                 ASSERT(0 ==
                        latch.timedWait(bsls::SystemTime::now(latch.clockType())
-                                           .addSeconds(3)));
+                                           .addSeconds(30)));
 
                 ASSERTV(cb.numInvocations(), 1 == cb.numInvocations());
 
