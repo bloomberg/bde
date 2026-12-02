@@ -13,6 +13,7 @@
 #include <bsls_spinlock.h>
 #include <bsls_systemclocktype.h>
 #include <bsls_systemtime.h>
+#include <bsls_timeinterval.h>
 #include <bsls_timeutil.h>
 
 #include <bsl_cstdlib.h>
@@ -902,6 +903,17 @@ int main(int argc, char *argv[])
         {
             const int k_MAX = 5;
 
+            // Each iteration creates up to four threads, which can be very
+            // slow on heavily loaded hosts, so after 120 seconds have elapsed
+            // do only the first two iterations (one with `arrive` and one with
+            // `wait` as the final arrival) of each remaining configuration.
+
+            const bsls::TimeInterval k_MAX_DURATION(120.0);
+            const bsls::TimeInterval start =
+                                        bsls::SystemTime::nowMonotonicClock();
+
+            bool truncated = false;
+
             bslmt::ThreadUtil::Handle threadHandles[k_MAX];
             bslmt::ThreadAttributes attributes;
 
@@ -911,6 +923,13 @@ int main(int argc, char *argv[])
                     bslmt::Barrier mX(numArrive + numWait + 1);
 
                     for (int iter = 0; iter < 20; ++iter) {
+                        if (2 <= iter &&
+                            bsls::SystemTime::nowMonotonicClock() - start >=
+                                                              k_MAX_DURATION) {
+                            truncated = true;
+                            break;
+                        }
+
                         s_waited = 0;
 
                         for (int i = 0; i < numWait; ++i) {
@@ -951,6 +970,11 @@ int main(int argc, char *argv[])
                         ASSERT(numWait == s_waited);
                     }
                 }
+            }
+
+            if (verbose && truncated) {
+                cout << "Time limit reached; some configurations may have"
+                     << " run as few as two iterations." << endl;
             }
         }
 

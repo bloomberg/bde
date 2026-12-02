@@ -382,7 +382,11 @@ extern "C" void *thread5Post(void *arg)
     for (int i = 0; i < t.d_numIterations; ++i) {
         t.d_sem->post();
         if (i % 5 == 0) {
-            bslmt::ThreadUtil::microSleep(10);
+            // Yield rather than sleep, as on Windows a sleep lasts at least
+            // one timer tick (up to about 16ms), which makes this loop very
+            // slow.
+
+            bslmt::ThreadUtil::yield();
         }
     }
     return 0;
@@ -403,6 +407,9 @@ extern "C" void *thread5Wait(void * arg)
     t->d_barrier->wait();
     for (int i = 0; i < t->d_numIterations; ++i) {
         if (t->d_sem->tryWait() != 0) {
+            // Yield so that the posting threads are not starved.
+
+            bslmt::ThreadUtil::yield();
             --i;
         }
     }
@@ -423,7 +430,11 @@ extern "C" void *thread4Post(void *arg)
     for (int i = 0; i <  (t.d_numWaitThreads * t.d_numIterations / 4); ++i) {
         t.d_sem->post(4);
         if (i % 5 == 0) {
-            bslmt::ThreadUtil::microSleep(10);
+            // Yield rather than sleep, as on Windows a sleep lasts at least
+            // one timer tick (up to about 16ms), which makes this loop very
+            // slow.
+
+            bslmt::ThreadUtil::yield();
         }
     }
     return 0;
@@ -449,6 +460,9 @@ struct ThreadInfo3 {
 
 extern "C" void *thread3Post(void *arg) {
     const ThreadInfo3& t = *(ThreadInfo3 *) arg;
+
+    // Sleep, rather than yield, so that the semaphore sometimes runs dry and
+    // some of the 20ms `timedWait` calls in `thread3Wait` time out.
 
     t.d_barrier->wait();
     for (int i = 0; i < t.d_numIterations; ++i) {
@@ -529,7 +543,11 @@ extern "C" void *thread2Post(void *arg) {
     for (int i = 0; i < t.d_numIterations; ++i) {
         t.d_sem->post();
         if (i % 5 == 0) {
-            bslmt::ThreadUtil::microSleep(10);
+            // Yield rather than sleep, as on Windows a sleep lasts at least
+            // one timer tick (up to about 16ms), which makes this loop very
+            // slow.
+
+            bslmt::ThreadUtil::yield();
         }
     }
     return 0;

@@ -167,8 +167,9 @@ BSLS_IDENT("$Id: $")
 // ```
 // We construct a `SingletonInitializer` instance, effectively "binding" the
 // argument `s` so that it may be used in a function invoked by `callOnce`,
-// which takes only a no-argument functor (or function).  The first thread (and
-// only the first thread) entering this section of code will set `theSingleton`.
+// which takes only a no-argument functor (or function).  The first thread
+// (and only the first thread) entering this section of code will set
+// `theSingleton`.
 // ```
 //     once.callOnce(SingletonInitializer(s));
 //     return *theSingletonPtr;

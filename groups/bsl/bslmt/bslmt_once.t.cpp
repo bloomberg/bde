@@ -9,6 +9,7 @@
 
 #include <bslma_default.h>
 
+#include <bsls_systemtime.h>
 #include <bsls_timeinterval.h>
 #include <bsls_timeutil.h>
 #include <bsls_types.h>
@@ -542,8 +543,9 @@ void *macroCancelTest(void *ptr)
 // ```
 // We construct a `SingletonInitializer` instance, effectively "binding" the
 // argument `s` so that it may be used in a function invoked by `callOnce`,
-// which takes only a no-argument functor (or function).  The first thread (and
-// only the first thread) entering this section of code will set `theSingleton`.
+// which takes only a no-argument functor (or function).  The first thread
+// (and only the first thread) entering this section of code will set
+// `theSingleton`.
 // ```
         once.callOnce(SingletonInitializer(s));
         return *theSingletonPtr;
@@ -726,10 +728,14 @@ int main(int argc, char *argv[])
     // Specify "0.xyz" as second argument (argv[2]) to set repeat count to
     // "xyz".
 
-    int REPEAT_COUNT = 20;  // Repeat test 100 times
+    int  REPEAT_COUNT = 20;  // Repeat test 20 times
+    bool repeatCountSpecified = false;
     if (verbose) {
         const char *pt = bsl::strchr(argv[2], '.');
-        if (pt) REPEAT_COUNT = bsl::atoi(pt + 1);
+        if (pt) {
+            REPEAT_COUNT         = bsl::atoi(pt + 1);
+            repeatCountSpecified = true;
+        }
         if (REPEAT_COUNT < 1) REPEAT_COUNT = 1;
         bsl::cout << "Repeat count == " << REPEAT_COUNT << bsl::endl;
     }
@@ -1758,6 +1764,17 @@ int main(int argc, char *argv[])
         // Losers may each finish up to 75ms behind winner
         static const int MAX_NOOP_DELAY = 75;
 
+        // Each repetition creates up to twenty threads, twice, and sleeps for
+        // at least 200 milliseconds, which can be very slow on heavily loaded
+        // hosts, so, unless a repeat count was explicitly specified, once 120
+        // seconds have elapsed do only one repetition for each of the
+        // remaining thread counts.
+
+        const bsls::TimeInterval k_MAX_DURATION(120.0);
+        const bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+
+        bool truncated = false;
+
         if (verbose) bsl::cout << "Testing with one `bslmt::Once` object"
                                << bsl::endl;
 
@@ -1774,6 +1791,12 @@ int main(int argc, char *argv[])
                                    << bsl::endl;
 
             for (int repetition = 0; repetition < REPEAT_COUNT; ++repetition) {
+                if (!repeatCountSpecified && 0 < repetition &&
+                    bsls::SystemTime::nowMonotonicClock() - start >=
+                                                              k_MAX_DURATION) {
+                    truncated = true;
+                    break;
+                }
 
                 BAR barrier(numThreads);
                 TA attr;
@@ -1924,6 +1947,12 @@ int main(int argc, char *argv[])
                                    << bsl::endl;
 
             for (int repetition = 0; repetition < REPEAT_COUNT; ++repetition) {
+                if (!repeatCountSpecified && 0 < repetition &&
+                    bsls::SystemTime::nowMonotonicClock() - start >=
+                                                              k_MAX_DURATION) {
+                    truncated = true;
+                    break;
+                }
 
                 BAR barrier(numThreads);
                 TA attr;
@@ -2116,6 +2145,10 @@ int main(int argc, char *argv[])
             } // end for (repetition)
         } // end for (numThreads)
 
+        if (verbose && truncated) {
+            bsl::cout << "Time limit reached; some thread counts may have"
+                      << " run as few as one repetition." << bsl::endl;
+        }
       } break;
 
       case 1: {

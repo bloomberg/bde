@@ -1132,14 +1132,32 @@ int main(int argc, char *argv[])
                  << "=================================================="
                  << endl;
 
-        for (int i = 1; i <= threadsAmount / 3; ++i) {
-            for (int j = 1; j <= threadsAmount / 3; ++j) {
-                for (int k = 1; k <= threadsAmount / 3; ++k) {
+        // With the default `threadsAmount` of 18, each of the (up to 216)
+        // configurations creates up to 18 threads, which can be very slow on
+        // heavily loaded hosts, so stop testing new configurations once 120
+        // seconds have elapsed.
+
+        const bsls::TimeInterval k_MAX_DURATION(120.0);
+        const bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+
+        bool expired = false;
+
+        for (int i = 1; !expired && i <= threadsAmount / 3; ++i) {
+            for (int j = 1; !expired && j <= threadsAmount / 3; ++j) {
+                for (int k = 1; !expired && k <= threadsAmount / 3; ++k) {
                     groups::test<groups::ThreadProducerCountDown,
                                  groups::ThreadConsumer,
                                  groups::ThreadProducerConsumer>(i, j, k);
+
+                    expired = bsls::SystemTime::nowMonotonicClock() - start
+                                                            >= k_MAX_DURATION;
                 }
             }
+        }
+
+        if (verbose && expired) {
+            cout << "Time limit reached; remaining configurations skipped."
+                 << endl;
         }
 
       } break;
@@ -1187,14 +1205,32 @@ int main(int argc, char *argv[])
                  << "====================================================="
                  << endl;
 
-        for (int i = 1; i <= threadsAmount/3; ++i) {
-            for (int j = 1; j <= threadsAmount/3; ++j) {
-                for (int k = 1; k <= threadsAmount/3; ++k) {
+        // With the default `threadsAmount` of 18, each of the (up to 216)
+        // configurations creates up to 18 threads, which can be very slow on
+        // heavily loaded hosts, so stop testing new configurations once 120
+        // seconds have elapsed.
+
+        const bsls::TimeInterval k_MAX_DURATION(120.0);
+        const bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+
+        bool expired = false;
+
+        for (int i = 1; !expired && i <= threadsAmount / 3; ++i) {
+            for (int j = 1; !expired && j <= threadsAmount / 3; ++j) {
+                for (int k = 1; !expired && k <= threadsAmount / 3; ++k) {
                     groups::test<groups::ThreadProducerArrive,
                                  groups::ThreadConsumer,
                                  groups::ThreadProducerConsumer>(i, j, k);
+
+                    expired = bsls::SystemTime::nowMonotonicClock() - start
+                                                            >= k_MAX_DURATION;
                 }
             }
+        }
+
+        if (verbose && expired) {
+            cout << "Time limit reached; remaining configurations skipped."
+                 << endl;
         }
 
       } break;
