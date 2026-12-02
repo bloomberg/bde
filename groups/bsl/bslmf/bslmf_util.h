@@ -30,9 +30,8 @@ BSLS_IDENT("$Id: $")
 ///`bslmf::Util::forward`
 ///----------------------
 // The function `forward` emulates the C++ standard utility function
-// `std::forward` with the addition that on compilers that don't support rvalue
-// references (i.e., C++03) a `bslmf::MovableRef<T>` is forwarded as a
-// `bslmf::MovableRef<T>`.  This operation is typically used via
+// `std::forward` with the addition that in C++03 a `bslmf::MovableRef<T>` is
+// forwarded as a `bslmf::MovableRef<T>`.  This operation is typically used via
 // `BSLS_COMPILERFEATURES_FORWARD` (along with
 // `BSLS_COMPILERFEATURES_FORWARD_REF`) when forwarding arguments in a generic
 // context.  See {Usage}.
@@ -51,22 +50,20 @@ BSLS_IDENT("$Id: $")
 ///`bslmf::Util::forwardAsReference`
 ///---------------------------------
 // The function `forwardAsReference`, like `forward`, emulates the C++ standard
-// utility function `std::forward` with the difference that on compilers that
-// don't support rvalue references (C++03) a `bslmf::MovableRef<T>` is
-// forwarded as `const T&` (instead of `bslmf::MovableRef<T>`).  This operation
-// is intended to be used when forwarding a `MovableRef<T>` where that
-// `MovableRef` is being supplied to a function that does not support `move`
-// emulation, but will support true C++11 rvalue references (e.g.,
-// `bdlf::BindUtil::bind`).
+// utility function `std::forward` with the difference that in C++03 a
+// `bslmf::MovableRef<T>` is forwarded as `const T&` (instead of
+// `bslmf::MovableRef<T>`).  This operation is intended to be used when
+// forwarding a `MovableRef<T>` where that `MovableRef` is being supplied to a
+// function that does not support `move` emulation, but will support true C++11
+// rvalue references (e.g., `bdlf::BindUtil::bind`).
 //
 ///`bslmf::Util::moveIfSupported`
 ///------------------------------
 // The function `moveIfSupported` emulates the C++ standard utility function
-// `std::move` with the addition that on compilers that don't support rvalue
-// references (i.e., C++03) an lvalue reference is returned instead.  This
-// operation is intended to be used when moving an object to a function that
-// does not support `move` emulation, but will support true C++11 rvalue
-// references (e.g., `bdlf::BindUtil::bind`).
+// `std::move` with the addition that in C++03 an lvalue reference is returned
+// instead.  This operation is intended to be used when moving an object to a
+// function that does not support `move` emulation, but will support true C++11
+// rvalue references (e.g., `bdlf::BindUtil::bind`).
 //
 ///Usage
 ///-----
@@ -74,34 +71,38 @@ BSLS_IDENT("$Id: $")
 //
 ///Example 1: Using `bslmf::Util::forward`
 ///---------------------------------------
-// Clients should generally not use `bslmf::Util::forward` directly, instead it
+// Clients should generally not use `bslmf::Util::forward` directly; instead it
 // should be used via `BSLS_COMPILERFEATURES_FORWARD` in conjunction with
-// `BSLS_COMPILERFEATURES_FORWARD_REF`.  Here we show a simple function using
-// `BSLS_COMPILERFEATURES_FORWARD`:
+// `BSLS_COMPILERFEATURES_FORWARD_REF`.  Here we show a simple factory type
+// using `BSLS_COMPILERFEATURES_FORWARD`:
 // ```
 // template <class RESULT_TYPE>
-// struct FactoryUtil {
+// struct Factory {
 //
-//    template <class ARG_TYPE>
-//    RESULT_TYPE create(BSLS_COMPILERFEATURES_FORWARD_REF(ARG_TYPE) arg) {
-//      return RESULT_TYPE(BSLS_COMPILERFEATURES_FORWARD(ARG_TYPE, arg));
-//    }
+//     template <class ARG_TYPE>
+//     RESULT_TYPE create(BSLS_COMPILERFEATURES_FORWARD_REF(ARG_TYPE) arg) {
+//         return RESULT_TYPE(BSLS_COMPILERFEATURES_FORWARD(ARG_TYPE, arg));
+//     }
 // };
 // ```
 // Notice that `bslmf::Util::forward` is only used in conjunction with
 // `BSLS_COMPILERFEATURES_FORWARD_REF` because, in the example above, if the
-// `create` function's parameter type was `ARG_TYPE&&` then it is a
+// `create` function's parameter type were `ARG_TYPE&&` then it would be a
 // C++11-only(!) forwarding reference, and we would simply use the standard
-// `std::forward`.  Alternatively, if the parameter type was
-// `MovableRef<ARG_TYPE>` then `arg` is *not* a forwarding-reference to be
-// forwarded (certainly not in C++03).
+// `std::forward`.  Alternatively, if the parameter type were
+// `MovableRef<ARG_TYPE>` then `arg` would *not* be a forwarding reference to
+// be forwarded (certainly not in C++03).
 //
 ///Example 2: Using `bslmf::Util::forwardAsReference`
 ///--------------------------------------------------
-// Suppose we have a class `S` that has a regular copy constructor, and only if
-// the compiler supports rvalue references has a move constructor.  We want to
-// construct it with the move constructor if moves are supported and as a copy
-// otherwise.  Then we use `bslmf::Util::forwardAsReference`:
+// Suppose we have a class `S` that has a copy constructor and, if compiling
+// with C++11 or later, a move constructor.  We want to construct an `S` with
+// the move constructor where it exists, and with the copy constructor
+// otherwise.
+//
+// First we define `S` and a function, `doThat2`, that uses
+// `bslmf::Util::forwardAsReference` to pass its `MovableRef<S>` argument to a
+// function taking `S` by value:
 // ```
 // struct S {
 //     S();
@@ -135,22 +136,39 @@ BSLS_IDENT("$Id: $")
 //     doThis2(bslmf::Util::forwardAsReference<S>(value));
 // }
 // ```
+// Then, in `main`, we pass an `S` object to `doThat2`:
+// ```
+// S s;
+//
+// doThat2(bslmf::MovableRefUtil::move(s));
+// ```
+// The output in C++03 is:
+// ```
+// S copy c'tor
+// ```
+// and in C++11 is:
+// ```
+// S move c'tor
+// ```
 //
 ///Example 3: Using `bslmf::Util::moveIfSupported`
 ///-----------------------------------------------
-// Suppose we had a function that takes a non-const lvalue-ref, and only when
-// the compiler supports rvalue references also has an overload that takes
-// rvalue references:
+// Suppose we have a function, `doSomething`, that takes a non-`const` lvalue
+// reference to the class `S` from Example 2 and, if compiling with C++11 or
+// later, has an overload taking an rvalue reference.
+//
+// First we define `doSomething` and a function, `doSomethingElse`, that uses
+// `bslmf::Util::moveIfSupported` to pass its by-value parameter to it:
 // ```
 // void doSomething(S&)
 // {
-//     printf("doSomething lvalue-ref\n");
+//     printf("doSomething with an lvalue reference\n");
 // }
 //
 // #if BSLS_COMPILERFEATURES_FULL_CPP11
 // void doSomething(S&&)
 // {
-//     printf("doSomething rvalue-ref\n");
+//     printf("doSomething with an rvalue reference\n");
 // }
 // #endif
 //
@@ -158,6 +176,22 @@ BSLS_IDENT("$Id: $")
 // {
 //     doSomething(bslmf::Util::moveIfSupported(value));
 // }
+// ```
+// Then, in `main`, we pass an `S` object to `doSomethingElse`:
+// ```
+// S s;
+//
+// doSomethingElse(s);
+// ```
+// The output in C++03 is:
+// ```
+// S copy c'tor
+// doSomething with an lvalue reference
+// ```
+// and in C++11 is:
+// ```
+// S copy c'tor
+// doSomething with an rvalue reference
 // ```
 
 #include <bslscm_version.h>

@@ -47,7 +47,9 @@ using namespace BloombergLP;
 // [ ] remove_reference<T>::type& moveIfSupported(T& t);       // C++03
 //-----------------------------------------------------------------------------
 // [1] BREATHING TEST
-// [3] USAGE EXAMPLE
+// [3] USAGE EXAMPLE 1
+// [4] USAGE EXAMPLE 2
+// [5] USAGE EXAMPLE 3
 //-----------------------------------------------------------------------------
 
 // ============================================================================
@@ -490,34 +492,38 @@ void TestDriver<t_TYPE>::testCase2()
 //
 ///Example 1: Using `bslmf::Util::forward`
 ///---------------------------------------
-// Clients should generally not use `bslmf::Util::forward` directly, instead it
+// Clients should generally not use `bslmf::Util::forward` directly; instead it
 // should be used via `BSLS_COMPILERFEATURES_FORWARD` in conjunction with
-// `BSLS_COMPILERFEATURES_FORWARD_REF`.  Here we show a simple function using
-// `BSLS_COMPILERFEATURES_FORWARD`:
+// `BSLS_COMPILERFEATURES_FORWARD_REF`.  Here we show a simple factory type
+// using `BSLS_COMPILERFEATURES_FORWARD`:
 // ```
     template <class RESULT_TYPE>
-    struct FactoryUtil {
+    struct Factory {
 //
-       template <class ARG_TYPE>
-       RESULT_TYPE create(BSLS_COMPILERFEATURES_FORWARD_REF(ARG_TYPE) arg) {
-         return RESULT_TYPE(BSLS_COMPILERFEATURES_FORWARD(ARG_TYPE, arg));
-       }
+        template <class ARG_TYPE>
+        RESULT_TYPE create(BSLS_COMPILERFEATURES_FORWARD_REF(ARG_TYPE) arg) {
+            return RESULT_TYPE(BSLS_COMPILERFEATURES_FORWARD(ARG_TYPE, arg));
+        }
     };
 // ```
 // Notice that `bslmf::Util::forward` is only used in conjunction with
 // `BSLS_COMPILERFEATURES_FORWARD_REF` because, in the example above, if the
-// `create` function's parameter type was `ARG_TYPE&&` then it is a
+// `create` function's parameter type were `ARG_TYPE&&` then it would be a
 // C++11-only(!) forwarding reference, and we would simply use the standard
-// `std::forward`.  Alternatively, if the parameter type was
-// `MovableRef<ARG_TYPE>` then `arg` is *not* a forwarding-reference to be
-// forwarded (certainly not in C++03).
+// `std::forward`.  Alternatively, if the parameter type were
+// `MovableRef<ARG_TYPE>` then `arg` would *not* be a forwarding reference to
+// be forwarded (certainly not in C++03).
 //
 ///Example 2: Using `bslmf::Util::forwardAsReference`
 ///--------------------------------------------------
-// Suppose we have a class `S` that has a regular copy constructor, and only if
-// the compiler supports rvalue references has a move constructor.  We want to
-// construct it with the move constructor if moves are supported and as a copy
-// otherwise.  Then we use `bslmf::Util::forwardAsReference`:
+// Suppose we have a class `S` that has a copy constructor and, if compiling
+// with C++11 or later, a move constructor.  We want to construct an `S` with
+// the move constructor where it exists, and with the copy constructor
+// otherwise.
+//
+// First we define `S` and a function, `doThat2`, that uses
+// `bslmf::Util::forwardAsReference` to pass its `MovableRef<S>` argument to a
+// function taking `S` by value:
 // ```
     struct S {
         S();
@@ -555,19 +561,22 @@ void TestDriver<t_TYPE>::testCase2()
 //
 ///Example 3: Using `bslmf::Util::moveIfSupported`
 ///-----------------------------------------------
-// Suppose we had a function that takes a non-const lvalue-ref, and only when
-// the compiler supports rvalue references also has an overload that takes
-// rvalue references:
+// Suppose we have a function, `doSomething`, that takes a non-`const` lvalue
+// reference to the class `S` from Example 2 and, if compiling with C++11 or
+// later, has an overload taking an rvalue reference.
+//
+// First we define `doSomething` and a function, `doSomethingElse`, that uses
+// `bslmf::Util::moveIfSupported` to pass its by-value parameter to it:
 // ```
     void doSomething(S&)
     {
-        printf("doSomething lvalue-ref\n");
+        printf("doSomething with an lvalue reference\n");
     }
 
     #if BSLS_COMPILERFEATURES_FULL_CPP11
     void doSomething(S&&)
     {
-        printf("doSomething rvalue-ref\n");
+        printf("doSomething with an rvalue reference\n");
     }
     #endif
 
@@ -598,26 +607,66 @@ int main(int argc, char *argv[])
     printf("TEST " __FILE__ " CASE %d\n", test);
 
     switch (test) { case 0:  // Zero is always the leading case.
-      case 3: {
+      case 5: {
         // --------------------------------------------------------------------
-        // USAGE EXAMPLE
+        // USAGE EXAMPLE 3
         //
         // Concerns:
-        // 1. Demonstrate the usage of this component, and ensure that usage
-        //    examples in the header file are syntactically correct and work
-        //    properly, giving the output they are represented as giving.
+        // 1. Usage example 3 in the component header file compiles, links,
+        //    and runs as shown, giving the output it is represented as
+        //    giving.
         //
         // Plan:
-        // 1. Reproduce the code in the usage examples.
+        // 1. Incorporate usage example 3 from the header into the test
+        //    driver, removing leading comment characters.  (C-1)
         //
         // Testing:
-        //   USAGE EXAMPLE
+        //   USAGE EXAMPLE 3
         // --------------------------------------------------------------------
 
-        if (verbose) puts("\nUSAGE EXAMPLE"
-                          "\n=============");
+        if (verbose) puts("\nUSAGE EXAMPLE 3"
+                          "\n===============");
 
-// Then, in `main`:
+// Then, in `main`, we pass an `S` object to `doSomethingElse`:
+// ```
+{
+    S s;
+
+    doSomethingElse(s);
+}
+// ```
+// The output in C++03 is:
+// ```
+// S copy c'tor
+// doSomething with an lvalue reference
+// ```
+// and in C++11 is:
+// ```
+// S copy c'tor
+// doSomething with an rvalue reference
+// ```
+      } break;
+      case 4: {
+        // --------------------------------------------------------------------
+        // USAGE EXAMPLE 2
+        //
+        // Concerns:
+        // 1. Usage example 2 in the component header file compiles, links,
+        //    and runs as shown, giving the output it is represented as
+        //    giving.
+        //
+        // Plan:
+        // 1. Incorporate usage example 2 from the header into the test
+        //    driver, removing leading comment characters.  (C-1)
+        //
+        // Testing:
+        //   USAGE EXAMPLE 2
+        // --------------------------------------------------------------------
+
+        if (verbose) puts("\nUSAGE EXAMPLE 2"
+                          "\n===============");
+
+// Then, in `main`, we pass an `S` object to `doThat2`:
 // ```
 {
     S s;
@@ -625,32 +674,44 @@ int main(int argc, char *argv[])
     doThat2(bslmf::MovableRefUtil::move(s));
 }
 // ```
-// output in C++03:
+// The output in C++03 is:
 // ```
-//    S copy c'tor
+// S copy c'tor
 // ```
-// output in C++11:
+// and in C++11 is:
 // ```
-//    S move c'tor
+// S move c'tor
 // ```
+      } break;
+      case 3: {
+        // --------------------------------------------------------------------
+        // USAGE EXAMPLE 1
+        //
+        // Concerns:
+        // 1. Usage example 1 in the component header file compiles as shown.
+        //
+        // 2. `Factory::create`, which usage example 1 defines but does not
+        //    invoke, forwards its argument via `BSLS_COMPILERFEATURES_FORWARD`
+        //    to construct its result.
+        //
+        // Plan:
+        // 1. Incorporate usage example 1 from the header into the test
+        //    driver, removing leading comment characters.  (C-1)
+        //
+        // 2. Invoke `Factory::create` and verify its result, which also
+        //    compiles the use of `BSLS_COMPILERFEATURES_FORWARD` that usage
+        //    example 1 demonstrates.  (C-2)
+        //
+        // Testing:
+        //   USAGE EXAMPLE 1
+        // --------------------------------------------------------------------
 
-// Then, in `main`:
-{
-    S s;
+        if (verbose) puts("\nUSAGE EXAMPLE 1"
+                          "\n===============");
 
-    doSomethingElse(s);
-}
-// ```
-// output in C++03:
-// ```
-//    S copy c'tor
-//    doSomething lvalue-ref
-// ```
-// output in C++11:
-// ```
-//    S copy c'tor
-//    doSomething rvalue-ref
-// ```
+        Factory<double> factory;
+
+        ASSERT(5.0 == factory.create(5));
       } break;
       case 2: {
         // --------------------------------------------------------------------
@@ -673,7 +734,7 @@ int main(int argc, char *argv[])
         //
         // Plan:
         // 1. For several object types, invoke `forward_like` with `MODEL`
-        //    types that are plain, lvalue-reference, rvalue-reference (or
+        //    types that are plain, lvalue reference, rvalue reference (or
         //    `MovableRef` in C++03), `const`, `volatile`, and pointer types,
         //    passing cv-qualified lvalue and rvalue arguments, and verify
         //    that:
