@@ -234,6 +234,14 @@ class WaitTurnCallbackJob {
     }
 };
 
+/// Return the current time, in microseconds, according to the monotonic
+/// clock (which is the clock used by `bslmt::Turnstile`).
+static
+Int64 nowUs()
+{
+    return bsls::SystemTime::nowMonotonicClock().totalMicroseconds();
+}
+
 static
 void processorWithTurnstile(
         double  rate,
@@ -651,39 +659,78 @@ int main(int argc, char *argv[])
         const double            RATE = 1.0;
         const bsls::TimeInterval OFFSET(1.0); // turnstile reset offset (1 sec)
 
+        // `lagTime` is positive only if the current time is past the time at
+        // which the next turn is due, and `waitTurn` returns 0 if the turn it
+        // takes is due less than `minTimeToCallSleep` after the current time.
+        // On a heavily loaded host, the calling thread can be delayed (e.g.,
+        // descheduled, or woken late from the sleep in `waitTurn`) for longer
+        // than an interval, after which the "not lagging" and "incurs wait"
+        // checks below legitimately fail.  So, record the time, `start`, just
+        // before constructing or resetting `mX`.  The `n`th turn (counting
+        // from 0) after that is due no earlier than
+        // `start + offset + n * INTERVAL`, so excuse a failed check only if
+        // at least that much time (less `MIN_SLEEP` for `waitTurn`) has
+        // elapsed since `start`.
+
+        const Int64 INTERVAL  = k_USPS;  // turnstile interval at `RATE`
+        const Int64 MIN_SLEEP = 100;     // default `minTimeToCallSleep`
+        const Int64 OFFSET_US = OFFSET.totalMicroseconds();
+
+        Int64      start = nowUs();
         Obj        mX(RATE);
         const Obj& X = mX;
+        Int64      lt;
+        Int64      wt;
 
         ASSERT(0 <=  X.lagTime());   // (likely) lagging on the first turn
         ASSERT(0 == mX.waitTurn());  // first turn can be taken immediately
-        ASSERT(0 ==  X.lagTime());   // not lagging
-        ASSERT(0 <  mX.waitTurn());  // second turn incurs wait
-        ASSERT(0 ==  X.lagTime());   // not lagging
+        lt = X.lagTime();            // not lagging
+        ASSERTV(lt, 0 == lt || nowUs() - start >= INTERVAL);
+        wt = mX.waitTurn();          // second turn incurs wait
+        ASSERTV(wt, 0 < wt || nowUs() - start >= INTERVAL - MIN_SLEEP);
+        lt = X.lagTime();            // not lagging
+        ASSERTV(lt, 0 == lt || nowUs() - start >= 2 * INTERVAL);
 
+        start = nowUs();
         mX.reset(RATE);
         ASSERT(0 <=  X.lagTime());   // (likely) lagging after `reset`
         ASSERT(0 == mX.waitTurn());  // first turn can be taken immediately
-        ASSERT(0 ==  X.lagTime());   // not lagging
-        ASSERT(0 <  mX.waitTurn());  // second turn incurs wait
-        ASSERT(0 ==  X.lagTime());   // not lagging
+        lt = X.lagTime();            // not lagging
+        ASSERTV(lt, 0 == lt || nowUs() - start >= INTERVAL);
+        wt = mX.waitTurn();          // second turn incurs wait
+        ASSERTV(wt, 0 < wt || nowUs() - start >= INTERVAL - MIN_SLEEP);
+        lt = X.lagTime();            // not lagging
+        ASSERTV(lt, 0 == lt || nowUs() - start >= 2 * INTERVAL);
 
         bslmt::ThreadUtil::microSleep(3 * k_USPS);
         ASSERT(0 == mX.waitTurn());
         ASSERT(0 <   X.lagTime());   // lagging after sleep
 
+        start = nowUs();
         mX.reset(RATE);
         ASSERT(0 <=  X.lagTime());   // (likely) lagging after `reset`
         ASSERT(0 == mX.waitTurn());  // first turn can be taken immediately
-        ASSERT(0 ==  X.lagTime());   // not lagging
-        ASSERT(0 <  mX.waitTurn());  // second turn incurs wait
-        ASSERT(0 ==  X.lagTime());   // not lagging
+        lt = X.lagTime();            // not lagging
+        ASSERTV(lt, 0 == lt || nowUs() - start >= INTERVAL);
+        wt = mX.waitTurn();          // second turn incurs wait
+        ASSERTV(wt, 0 < wt || nowUs() - start >= INTERVAL - MIN_SLEEP);
+        lt = X.lagTime();            // not lagging
+        ASSERTV(lt, 0 == lt || nowUs() - start >= 2 * INTERVAL);
 
+        start = nowUs();
         mX.reset(RATE, OFFSET);
-        ASSERT(0 ==  X.lagTime());   // not lagging after `reset`
-        ASSERT(0 <  mX.waitTurn());  // first turn incurs wait
-        ASSERT(0 ==  X.lagTime());   // not lagging
-        ASSERT(0 <  mX.waitTurn());  // second turn incurs wait
-        ASSERT(0 ==  X.lagTime());   // not lagging
+        lt = X.lagTime();            // not lagging after `reset`
+        ASSERTV(lt, 0 == lt || nowUs() - start >= OFFSET_US);
+        wt = mX.waitTurn();          // first turn incurs wait
+        ASSERTV(wt, 0 < wt || nowUs() - start >= OFFSET_US - MIN_SLEEP);
+        lt = X.lagTime();            // not lagging
+        ASSERTV(lt, 0 == lt || nowUs() - start >= OFFSET_US + INTERVAL);
+        wt = mX.waitTurn();          // second turn incurs wait
+        ASSERTV(wt,
+                0 < wt
+             || nowUs() - start >= OFFSET_US + INTERVAL - MIN_SLEEP);
+        lt = X.lagTime();            // not lagging
+        ASSERTV(lt, 0 == lt || nowUs() - start >= OFFSET_US + 2 * INTERVAL);
       }  break;
       case 2: {
         // --------------------------------------------------------------------

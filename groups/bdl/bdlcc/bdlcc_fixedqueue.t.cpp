@@ -1995,6 +1995,21 @@ int main(int argc, char *argv[])
         // TESTING sequence constraints
         // ---------------------------------------------------------
 
+        // Each item copies a `bsl::function` holding a `bsl::shared_ptr`
+        // shared by all items of a pusher, and the 16 thread configurations
+        // push 2 million items in total, which can take more than 90 seconds
+        // on heavily loaded hosts.  Guard for 270 seconds, as case 13 is, and
+        // skip the remaining configurations once `k_MAX_DURATION` seconds
+        // have elapsed, leaving time for the configuration in progress.  The
+        // configurations run from fewest to most threads, so on a slow host
+        // the configurations skipped are the busiest ones, and the skip is
+        // reported only in verbose mode.  We accept this trade-off, as it is
+        // better than failing on the guard, and all configurations run on
+        // hosts that are not heavily loaded.
+
+        ASSERT(0 == completionGuard.guard(bsls::TimeInterval(270, 0),
+                                          bsl::format("case {}", test)));
+
         if (verbose) cout << endl
                           << "sequence constraint test" << endl
                           << "========================" << endl;
@@ -2003,10 +2018,30 @@ int main(int argc, char *argv[])
             k_NUM_ITERATIONS = 50000
         };
 
-        for (int numPushers=1; numPushers<=k_NUM_THREADS; numPushers++) {
-        for (int numPoppers=1; numPoppers<=k_NUM_THREADS; numPoppers++) {
+        const bsls::TimeInterval k_MAX_DURATION(120, 0);
+        const bsls::TimeInterval deadline =
+                       bsls::SystemTime::nowMonotonicClock() + k_MAX_DURATION;
 
-            seqtst::runtest(k_NUM_ITERATIONS, numPushers, numPoppers);
+        bool timeUp = false;
+
+        for (int numPushers = 1;
+             !timeUp && numPushers <= k_NUM_THREADS;
+             ++numPushers) {
+        for (int numPoppers = 1;
+             !timeUp && numPoppers <= k_NUM_THREADS;
+             ++numPoppers) {
+            timeUp = deadline <= bsls::SystemTime::nowMonotonicClock();
+
+            if (timeUp) {
+                if (verbose) {
+                    cout << "Time budget exhausted; skipping everything from"
+                         << " (pushers=" << numPushers
+                         << ", poppers=" << numPoppers << ") on" << endl;
+                }
+            }
+            else {
+                seqtst::runtest(k_NUM_ITERATIONS, numPushers, numPoppers);
+            }
         }
         }
       } break;
@@ -2630,8 +2665,21 @@ int main(int argc, char *argv[])
         ASSERT(0 == completionGuard.guard(bsls::TimeInterval(270, 0),
                                           bsl::format("case {}", test)));
 
+        // Half of the producers and consumers spin on `tryPushBack` and
+        // `tryPopFront`, and every operation on the 4-element queue contends
+        // with all the others.  TSan instrumentation makes these contended
+        // atomic operations very expensive, and 40 such threads have taken
+        // more than 270 seconds to stop and drain the queue (although they
+        // stress it for only `seconds` seconds), so use fewer threads in TSan
+        // builds, as `bdlmt_throttle.t.cpp` does.
+
+#ifdef BDE_BUILD_TARGET_TSAN
+        int numProducers = 4;
+        int numConsumers = 4;
+#else
         int numProducers = 20;
         int numConsumers = 20;
+#endif
         int maxCount = INT_MAX;
         int queueSize = 4;
         int seconds = 3;

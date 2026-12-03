@@ -5256,7 +5256,12 @@ int main(int argc, char *argv[])
             cout << "TIMING FAILURE ERROR IN CASE 11 - INCREASE DELAYS\n";
         }
 
-        // test if the scheduler is still in good state
+        // Test if the scheduler is still in good state.  The dispatcher
+        // thread can be delayed well past `T4` on heavily loaded hosts, so (as
+        // in case 10) keep polling for up to 10 more seconds for the event to
+        // be executed.
+
+        const int mT = DECI_SEC_IN_MICRO_SEC / 10; // 10ms
         const bsls::TimeInterval T(1 * DECI_SEC);
         const int T4 = 4 * DECI_SEC_IN_MICRO_SEC;
         TestClass1 testObj;
@@ -5264,6 +5269,7 @@ int main(int argc, char *argv[])
                         bdlf::MemFnUtil::memFn(&TestClass1::callback,
                                                &testObj));
         myMicroSleep(T4, 0);
+        makeSureTestObjectIsExecuted(testObj, mT, 1000);
         ASSERT( 1 == testObj.numExecuted() );
 
       } break;

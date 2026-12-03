@@ -5865,16 +5865,24 @@ int main(int argc, char *argv[])
             }
 
             SlowFunctor::DateTimeList::iterator it = sf.timeList().begin();
-            double start_time = it->first;
+
+            // The recurring event is due at `schedulerStart` plus multiples
+            // of `CLOCKTIME1` regardless of when the first callback actually
+            // ran, so measure each callback against its due time.  (Measuring
+            // against the time of the first callback reports every subsequent
+            // on-time callback as early when the first one was late.)
+
+            const double start_time = schedulerStart;
             {
                 double firstOffBy = it->first - schedulerStart;
 
                 if (verbose) P(firstOffBy);
                 ASSERT(ii < k_MAX_LOOP || firstOffBy > -TOLERANCE_AHEAD);
-                ASSERT(ii < k_MAX_LOOP || firstOffBy < CLOCKTIME1);
-                if (firstOffBy <= -TOLERANCE_AHEAD || firstOffBy > CLOCKTIME1){
+                ASSERT(ii < k_MAX_LOOP || firstOffBy < TOLERANCE_BEHIND);
+                if (firstOffBy <= -TOLERANCE_AHEAD
+                 || firstOffBy >= TOLERANCE_BEHIND) {
                     if (verbose || k_MAX_LOOP == ii) {
-                        P_(L_) P_(TOLERANCE_AHEAD) P_(CLOCKTIME1)
+                        P_(L_) P_(TOLERANCE_AHEAD) P_(TOLERANCE_BEHIND)
                         P(firstOffBy);
                     }
                     continue;
@@ -7495,11 +7503,11 @@ int main(int argc, char *argv[])
             if (verbose)
                 ET("\tCancel pending event (should succeed).");
             {
-            // Schedule 2 events at T and T2.  Let both be simultaneously put
-            // onto the pending list (this is done by sleeping enough time
-            // before starting the scheduler), invoke `cancelEvent(handle)` on
-            // the second event while it is still on pending list and verify
-            // that cancel fails.
+            // Schedule 2 events at T and T2.  Let both become due (this is
+            // done by sleeping enough time before starting the scheduler),
+            // invoke `cancelEvent(handle)` on the second event while the first
+            // is executing (so that the second is still in the queue) and
+            // verify that cancel succeeds.
 
                 x.stop();
 
@@ -7508,7 +7516,7 @@ int main(int argc, char *argv[])
                 const int TI  =      DECI_SEC_IN_MICRO_SEC;
                 const int T3  =  3 * DECI_SEC_IN_MICRO_SEC;
                 const int T10 = 10 * DECI_SEC_IN_MICRO_SEC;
-                const int T13 = 13 * DECI_SEC_IN_MICRO_SEC;
+                const bsls::TimeInterval T9(9 * DECI_SEC);
 
                 TestClass1 testObj1(T10);
                 TestClass1 testObj2, testObj3;
@@ -7525,14 +7533,22 @@ int main(int argc, char *argv[])
                      now + T2,
                      bdlf::MemFnUtil::memFn(&TestClass1::callback, &testObj2));
                 microSleep(T3, 0);
+                const bsls::TimeInterval startTime = u::now();
                 x.start();
                 microSleep(TI, 0);
 
-                ASSERT( 0 == x.cancelEvent(h2) );
+                int rc = x.cancelEvent(h2);
 
-                bsls::TimeInterval elapsed = u::now() - now;
-                if (elapsed < T13) {
-                    ASSERT( 0 == testObj2.numExecuted() );
+                // The second event cannot be dispatched until the first, which
+                // takes `T10` to execute, has completed, and the first cannot
+                // start before `startTime`.  So `cancelEvent` must succeed,
+                // unless this thread was delayed for about `T10` or longer
+                // since `startTime` (we allow `T9` for timer imprecision).
+
+                bsls::TimeInterval elapsed = u::now() - startTime;
+                if (elapsed < T9) {
+                    ASSERTV(elapsed, rc, 0 == rc);
+                    ASSERTV(elapsed, 0 == testObj2.numExecuted());
                 }
 
                 now = u::now();
@@ -7540,9 +7556,15 @@ int main(int argc, char *argv[])
                      &h2,
                      now + T2,
                      bdlf::MemFnUtil::memFn(&TestClass1::callback, &testObj3));
-                ASSERT(0 == x.cancelEvent(h2));
-                if (elapsed < T13) {
-                    ASSERT( 0 == testObj3.numExecuted() );
+                rc = x.cancelEvent(h2);
+
+                // Similarly, the third event is not due until `T2` after
+                // `now`.
+
+                elapsed = u::now() - now;
+                if (elapsed < T2) {
+                    ASSERTV(elapsed, rc, 0 == rc);
+                    ASSERTV(elapsed, 0 == testObj3.numExecuted());
                 }
                 x.cancelAllEventsAndWait();
             }

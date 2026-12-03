@@ -17,8 +17,6 @@
 
 #include <bslmf_nestedtraitdeclaration.h>
 
-#include <bslmt_threadutil.h>
-
 #include <bslim_testutil.h>
 
 #include <bsls_assert.h>
@@ -386,10 +384,15 @@ int main(int argc, char *argv[])
             createFile(baseName + "3");
             createFile(baseName + "4");
 
-            changeModificationTime(baseName + "1", -10);
-            changeModificationTime(baseName + "2", -22);  // <- important
-            changeModificationTime(baseName + "3", -30);
-            changeModificationTime(baseName + "4", -40);
+            // The files are aged so that each is at least 10 seconds from the
+            // 25 second cut-off of the cleanup, which is computed against the
+            // current time, so that the outcome does not depend on how long
+            // the setup takes (e.g., on a heavily loaded Windows host).
+
+            changeModificationTime(baseName + "1",  -5);
+            changeModificationTime(baseName + "2", -15);  // <- important
+            changeModificationTime(baseName + "3", -35);
+            changeModificationTime(baseName + "4", -45);
 
             ball::FileObserver2 observer;
             balb::FileCleanerConfiguration config((baseName + "*").c_str(),
@@ -406,7 +409,11 @@ int main(int argc, char *argv[])
             ASSERT(false == bdls::FilesystemUtil::exists(baseName + "3"));
             ASSERT(false == bdls::FilesystemUtil::exists(baseName + "4"));
 
-            bslmt::ThreadUtil::microSleep(0, 5);
+            // Age the 2nd file past the cut-off (by 10 seconds) rather than
+            // sleeping until it is, which would make the outcome depend on the
+            // duration of the sleep and the setup.
+
+            changeModificationTime(baseName + "2", -20);
             observer.forceRotation();
 
             // Forced rotation should call installed callback.
@@ -425,10 +432,15 @@ int main(int argc, char *argv[])
             createFile(baseName + "3");
             createFile(baseName + "4");
 
-            changeModificationTime(baseName + "1", -10);
-            changeModificationTime(baseName + "2", -22);  // <- important
-            changeModificationTime(baseName + "3", -30);
-            changeModificationTime(baseName + "4", -40);
+            // The files are aged so that each is at least 10 seconds from the
+            // 25 second cut-off of the cleanup, which is computed against the
+            // current time, so that the outcome does not depend on how long
+            // the setup takes (e.g., on a heavily loaded Windows host).
+
+            changeModificationTime(baseName + "1",  -5);
+            changeModificationTime(baseName + "2", -15);  // <- important
+            changeModificationTime(baseName + "3", -35);
+            changeModificationTime(baseName + "4", -45);
 
             ball::AsyncFileObserver observer;
             balb::FileCleanerConfiguration config((baseName + "*").c_str(),
@@ -445,7 +457,11 @@ int main(int argc, char *argv[])
             ASSERT(false == bdls::FilesystemUtil::exists(baseName + "3"));
             ASSERT(false == bdls::FilesystemUtil::exists(baseName + "4"));
 
-            bslmt::ThreadUtil::microSleep(0, 5);
+            // Age the 2nd file past the cut-off (by 10 seconds) rather than
+            // sleeping until it is, which would make the outcome depend on the
+            // duration of the sleep and the setup.
+
+            changeModificationTime(baseName + "2", -20);
             observer.forceRotation();
 
             // Forced rotation should call installed callback.

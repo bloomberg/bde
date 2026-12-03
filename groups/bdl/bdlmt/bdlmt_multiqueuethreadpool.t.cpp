@@ -1717,17 +1717,27 @@ void testDrainQueueAndDrain(bslma::TestAllocator *ta, int concurrency)
             ASSERTV(rc, 0 == rc);
         }
 
-        ASSERT(1 == Sleeper::s_finished);
+        // If the thread running the short sleeper was delayed (e.g., by a
+        // slow thread start on a heavily loaded host), the long sleepers may
+        // also have finished by the time `drainQueue` returns.  So, verify
+        // that the short sleeper is the only one to have finished only if
+        // `drainQueue` returned before the long sleepers could have finished,
+        // and otherwise retry.
+
+        const int numFinished = Sleeper::s_finished;
+        ASSERTV(numFinished, 1 <= numFinished);
 
         {
             time = now() - startTime;
             ASSERTV(time, time >= SLEEP_A_LITTLE_TIME - jumpTheGun);
             ASSERT(ii < k_MAX_LOOP || time <  SLEEP_A_LOT_TIME * 0.90);
             if (time >= SLEEP_A_LOT_TIME * 0.90) {
-                if (verbose) { P_(L_); P(time); }
+                if (verbose) { P_(L_); P_(time); P(numFinished); }
                 continue;
             }
         }
+
+        ASSERTV(numFinished, 1 == numFinished);
 
         int doneJobs, enqueuedJobs;
         X.numProcessed(&doneJobs, &enqueuedJobs);

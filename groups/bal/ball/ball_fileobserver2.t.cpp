@@ -44,6 +44,7 @@
 #include <bsls_timeinterval.h>
 #include <bsls_types.h>
 
+#include <bsl_algorithm.h>
 #include <bsl_climits.h>
 #include <bsl_cstddef.h>
 #include <bsl_cstdlib.h>
@@ -488,10 +489,13 @@ void ReentrantRotationCallback::operator()(int, const bsl::string& )
     d_observer_p->disableFileLogging();
 }
 
-/// Publish the specified `message` to the specified `observer` object.
-void publishRecord(Obj *observer, const char *message)
+/// Publish the specified `message`, with the specified `timestamp`, to the
+/// specified `observer` object.
+void publishRecord(Obj                   *observer,
+                   const char            *message,
+                   const bdlt::Datetime&  timestamp)
 {
-    ball::RecordAttributes attr(bdlt::CurrentTime::utc(),
+    ball::RecordAttributes attr(timestamp,
                                 1,
                                 2,
                                 3,
@@ -510,22 +514,38 @@ void publishRecord(Obj *observer, const char *message)
     observer->publish(record, context);
 }
 
+/// Publish the specified `message`, with the current time as its timestamp,
+/// to the specified `observer` object.
+void publishRecord(Obj *observer, const char *message)
+{
+    publishRecord(observer, message, bdlt::CurrentTime::utc());
+}
+
 
 /// Sleep until the specified `offset` seconds after the specified `t0`, then
-/// publish the specified `message` to the specified `observer` object.
-/// Return `true` if the record was published (i.e., its timestamp was taken)
-/// no later than the specified `slack` seconds after `t0 + offset`, and
-/// `false` otherwise (e.g., if this thread was not scheduled in time on a
-/// loaded test host).  Note that the time taken by any resulting rotation
-/// (e.g., to rename and open files) does not affect the result.
-bool publishRecordAt(Obj                   *observer,
+/// publish the specified `message` to the specified `observer` object, with
+/// the current time as the timestamp of the record.  Return `true` if that
+/// timestamp is no later than the specified `latestStart` seconds after `t0`
+/// and the publication, including any resulting rotation, finished no later
+/// than the specified `deadline` seconds after `t0`, and `false` otherwise
+/// (e.g., if this thread was not scheduled in time, or closing, renaming, or
+/// opening the log file was slow, on a loaded test host).  If the timestamp
+/// is later than `latestStart`, the record is not published.  Load into the
+/// specified `timestamp` the timestamp of the record, in seconds after `t0`.
+/// The behavior is undefined unless `offset <= latestStart <= deadline`.
+bool publishRecordAt(double                *timestamp,
+                     Obj                   *observer,
                      const bdlt::Datetime&  t0,
                      double                 offset,
-                     double                 slack,
+                     double                 latestStart,
+                     double                 deadline,
                      const char            *message)
 {
-    const bdlt::Datetime target   = t0 + bsls::TimeInterval(offset);
-    const bdlt::Datetime deadline = target + bsls::TimeInterval(slack);
+    BSLS_ASSERT(timestamp);
+    BSLS_ASSERT(offset <= latestStart);
+    BSLS_ASSERT(latestStart <= deadline);
+
+    const bdlt::Datetime target = t0 + bsls::TimeInterval(offset);
 
     bdlt::Datetime now = bdlt::CurrentTime::utc();
     while (now < target) {
@@ -535,13 +555,20 @@ bool publishRecordAt(Obj                   *observer,
         now = bdlt::CurrentTime::utc();
     }
 
-    // `publishRecord` takes the timestamp of the record immediately.
+    *timestamp = (now - t0).totalSecondsAsDouble();
 
-    const bool onTime = now <= deadline;
+    // Whether the observer rotates is determined by the timestamp of the
+    // record, so use `now`, which we know is no later than `latestStart`.
+    // Any rotation takes the timestamp of the new log file (from which the
+    // next rotation time is computed) before `publish` returns.
 
-    publishRecord(observer, message);
+    if (t0 + bsls::TimeInterval(latestStart) < now) {
+        return false;                                                 // RETURN
+    }
 
-    return onTime;
+    publishRecord(observer, message, now);
+
+    return bdlt::CurrentTime::utc() <= t0 + bsls::TimeInterval(deadline);
 }
 
 /// Return the number of lines in the file with the specified `fileName`.
@@ -1700,36 +1727,62 @@ int main(int argc, char *argv[])
         {
             // Rotate every 1s, starting (approximately) at `t0`.  Publish a
             // record only after both the 1st and 2nd scheduled rotation times,
-            // which delays the rotation until 2.6s, and verify that only one
-            // rotation occurs.  Then verify that the next rotation is at 3s
-            // (as scheduled), and not 1s after the delayed rotation (3.6s).
+            // which delays the rotation until about 2.4s, and verify that only
+            // one rotation occurs.  Then verify that the next rotation is at
+            // 3s (as scheduled), and not 1s after the delayed rotation.
             //
             // `t0` is taken before `rotateOnTimeInterval`, so the rotation
             // reference time (and the time the log file is opened) is between
             // `t0` and `t0 + k_MAX_SETUP`.  Each record is published at least
-            // 0.05s before, or 0.2s after, a scheduled rotation, so that the
-            // expected rotations do not depend on that difference.  If the
-            // setup takes longer than `k_MAX_SETUP` seconds, or a record is
-            // not published within `k_SLACK` seconds of its target time (e.g.,
-            // on a loaded test host), the outcome is not determined, so the
-            // test is restarted.
+            // 0.1s after the latest possible time of the preceding scheduled
+            // rotation, and must be completely published (including any
+            // rotation it triggers) by its deadline, 0.05s before the earliest
+            // possible time of the next scheduled rotation, so that the
+            // expected rotations do not depend on the setup time or on the
+            // publication latency.  The deadlines leave 0.35s to 0.6s for the
+            // publication, as closing, renaming, and opening the log file
+            // during a rotation can be slow on Windows.
+            //
+            // In addition, the record at 3.35s must be timestamped before the
+            // earliest time at which an implementation that wrongly schedules
+            // the next rotation 1s after the delayed rotation would rotate,
+            // as only such a record reliably detects that error.  The delayed
+            // rotation is triggered by the record at 2.4s (and the new log
+            // file is timestamped after that record), so the wrong rotation
+            // would be no sooner than 1s after the timestamp of that record.
+            // Hence the record at 3.35s must start no later than 0.01s before
+            // then (and no later than its deadline), which leaves at least
+            // 0.04s, and more if the record at 2.4s was late.  The other
+            // records must start no later than their deadlines.
+            //
+            // If the setup takes longer than `k_MAX_SETUP` seconds, or a
+            // record starts too late or misses its deadline (e.g., on a loaded
+            // test host), the outcome is not determined, so the test is
+            // restarted.
 
-            const double k_MAX_SETUP    = 0.1;
-            const double k_SLACK        = 0.2;
+            const double k_MAX_SETUP    = 0.25;
             const int    k_MAX_ATTEMPTS = 5;
+
+            const double k_BEFORE_WRONG_ROT = -1;  // 1s after the timestamp
+                                                   // of the delayed record,
+                                                   // less 0.01s
+            const int    k_DELAYED_REC      = 0;   // index into `DATA`
 
             const struct {
                 int         d_line;
                 double      d_offset;          // seconds after `t0`
+                double      d_latestStart;     // seconds after `t0`, or
+                                               // `k_BEFORE_WRONG_ROT`
+                double      d_deadline;        // seconds after `t0`
                 int         d_expRotations;    // after the publication
             } DATA[] = {
-                //LINE  OFFSET  EXP_ROTATIONS
-                //----  ------  -------------
-                { L_,     2.6,  1             },    // delayed rotation
-                { L_,     2.75, 1             },
-                { L_,     3.3,  2             },    // scheduled at 3s
-                { L_,     3.7,  2             },
-                { L_,     4.3,  3             },    // scheduled at 4s
+                //LINE  OFFSET  LATEST              DEADLINE  EXP_ROT
+                //----  ------  ------------------  --------  -------
+                { L_,   2.4,    2.95,               2.95,     1       },
+                { L_,   2.6,    2.95,               2.95,     1       },
+                { L_,   3.35,   k_BEFORE_WRONG_ROT, 3.95,     2       },
+                { L_,   3.6,    3.95,               3.95,     2       },
+                { L_,   4.35,   4.95,               4.95,     3       },
             };
             const int NUM_DATA = static_cast<int>(sizeof DATA / sizeof *DATA);
 
@@ -1757,6 +1810,8 @@ int main(int argc, char *argv[])
 
                 bool onTime = setupTime <= k_MAX_SETUP;
 
+                double delayedTimestamp = 0;  // seconds after `t0`
+
                 if (!onTime && veryVerbose) {
                     cout << "\tAttempt " << attempt << ": the setup took "
                          << setupTime << "s; retrying." << endl;
@@ -1764,13 +1819,26 @@ int main(int argc, char *argv[])
                 for (int ti = 0; onTime && ti < NUM_DATA; ++ti) {
                     const int    LINE          = DATA[ti].d_line;
                     const double OFFSET        = DATA[ti].d_offset;
+                    const double DEADLINE      = DATA[ti].d_deadline;
                     const int    EXP_ROTATIONS = DATA[ti].d_expRotations;
+                    const double LATEST_START  =
+                        k_BEFORE_WRONG_ROT == DATA[ti].d_latestStart
+                        ? bsl::min(DEADLINE, delayedTimestamp + 1.0 - 0.01)
+                        : DATA[ti].d_latestStart;
 
-                    onTime = publishRecordAt(&mX,
+                    double timestamp;
+
+                    onTime = publishRecordAt(&timestamp,
+                                             &mX,
                                              t0,
                                              OFFSET,
-                                             k_SLACK,
+                                             LATEST_START,
+                                             DEADLINE,
                                              "test message");
+
+                    if (k_DELAYED_REC == ti) {
+                        delayedTimestamp = timestamp;
+                    }
 
                     if (onTime) {
                         ASSERTV(attempt,
