@@ -483,9 +483,9 @@ struct FlatHashSet_EntryUtil
     /// not allocator aware.
     template <class... ARGS>
     static void construct(
-                        ENTRY                                       *entry,
-                        bslma::Allocator                            *allocator,
-                        ARGS&&...                                    args);
+                    ENTRY                                       *entry,
+                    bslma::Allocator                            *allocator,
+                    ARGS&&...                                    args);
 #endif
 
     /// Load into the specified `entry` the `ENTRY` value comprised of the
@@ -494,9 +494,9 @@ struct FlatHashSet_EntryUtil
     /// not allocator aware.
     template <class KEY_TYPE>
     static void constructFromKey(
-                        ENTRY                                       *entry,
-                        bslma::Allocator                            *allocator,
-                        BSLS_COMPILERFEATURES_FORWARD_REF(KEY_TYPE)  key);
+                    ENTRY                                       *entry,
+                    bslma::Allocator                            *allocator,
+                    BSLS_COMPILERFEATURES_FORWARD_REF(KEY_TYPE)  key);
 
     /// Return the specified `entry`.
     static const ENTRY& key(const ENTRY& entry);
@@ -758,9 +758,9 @@ class FlatHashSet {
 #if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES
     /// Remove from this set the element whose key is equivalent to the
     /// specified `key`, if it exists, and return 1; otherwise (there is no
-    /// element equivalent to `key` in this set), return 0 with no other effect.
-    /// This method invalidates all iterators and references to the removed
-    /// element.
+    /// element equivalent to `key` in this set), return 0 with no other
+    /// effect.  This method invalidates all iterators and references to the
+    /// removed element.
     template <class LOOKUP_KEY>
     typename bsl::enable_if<
             BloombergLP::bslmf::IsTransparentPredicate<HASH, LOOKUP_KEY>::value
@@ -822,11 +822,11 @@ class FlatHashSet {
 
 #if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES
     /// Insert the specified `key` into this set if a key equivalent to `k`
-    /// does not already exist in this set; otherwise, this method has no effect.
-    /// Return a pair containing an `iterator` referring to the newly inserted
-    /// element and `true` if a element was inserted.  Return a pair containing
-    /// an `iterator` to an existing element and `false` if the value already
-    /// existed in the set.
+    /// does not already exist in this set; otherwise, this method has no
+    /// effect.  Return a pair containing an `iterator` referring to the newly
+    /// inserted element and `true` if a element was inserted.  Return a pair
+    /// containing an `iterator` to an existing element and `false` if the
+    /// value already existed in the set.
     template <class LOOKUP_KEY>
     typename bsl::enable_if<
             BloombergLP::bslmf::IsTransparentPredicate<HASH, LOOKUP_KEY>::value
@@ -868,11 +868,12 @@ class FlatHashSet {
 
 #if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES
     /// Insert the specified `key` into this set if a key equivalent to `k`
-    /// does not already exist in this set; otherwise, this method has no effect.
-    /// Return a pair containing an `iterator` referring to the newly inserted
-    /// element and `true` if a element was inserted.  Return a pair containing
-    /// an `iterator` to an existing element and `false` if the value already
-    /// existed in the set.  The supplied `const_iterator` is ignored.
+    /// does not already exist in this set; otherwise, this method has no
+    /// effect.  Return a pair containing an `iterator` referring to the newly
+    /// inserted element and `true` if a element was inserted.  Return a pair
+    /// containing an `iterator` to an existing element and `false` if the
+    /// value already existed in the set.  The supplied `const_iterator` is
+    /// ignored.
     template <class LOOKUP_KEY>
     typename bsl::enable_if<
             BloombergLP::bslmf::IsTransparentPredicate<HASH, LOOKUP_KEY>::value

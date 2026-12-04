@@ -887,8 +887,8 @@ void testCaseInsertMove(int id, bool allocates, bool moveable, bool useHint)
 static unsigned int s_antiOptimization = 0;
 
 /// For the specified `set`, insert a large number of values and then invoke
-/// `find()` with values matching those inserted.  Return the duration of
-/// the `find()` invocations.
+/// `find()` with values matching those inserted.  Return the median, over
+/// all trials, of the duration of the `find()` invocations.
 template <class SET>
 bsls::TimeInterval performanceFindPresent(SET *set)
 {
@@ -901,26 +901,29 @@ bsls::TimeInterval performanceFindPresent(SET *set)
     }
 
     bsl::vector<bsls::TimeInterval> results;
+    results.reserve(NUM_TRIAL);
     for (int trial = 0; trial < NUM_TRIAL; ++trial) {
-        for (int iter = 0; iter < NUM_ITER; ++iter) {
-            bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+        bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
 
+        for (int iter = 0; iter < NUM_ITER; ++iter) {
             for (int i = 0; i < MAX; ++i) {
                 s_antiOptimization += *set->find((i * 7) & (MAX - 1));
             }
-
-            results.push_back(bsls::SystemTime::nowMonotonicClock() - start);
         }
+
+        results.push_back(bsls::TimeInterval().addNanoseconds(
+                          (bsls::SystemTime::nowMonotonicClock() - start)
+                                             .totalNanoseconds() / NUM_ITER));
     }
 
     bsl::sort(results.begin(), results.end());
 
-    return results[results.size() / 2];
+    return results[NUM_TRIAL / 2];
 }
 
 /// For the specified `set`, insert a large number of values and then invoke
-/// `find()` with values not matching those inserted.  Return the duration
-/// of the `find()` invocations.
+/// `find()` with values not matching those inserted.  Return the median,
+/// over all trials, of the duration of the `find()` invocations.
 template <class SET>
 bsls::TimeInterval performanceFindNotPresent(SET *set)
 {
@@ -933,23 +936,26 @@ bsls::TimeInterval performanceFindNotPresent(SET *set)
     }
 
     bsl::vector<bsls::TimeInterval> results;
+    results.reserve(NUM_TRIAL);
     for (int trial = 0; trial < NUM_TRIAL; ++trial) {
-        for (int iter = 0; iter < NUM_ITER; ++iter) {
-            bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+        bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
 
+        for (int iter = 0; iter < NUM_ITER; ++iter) {
             for (int i = 0; i < MAX; ++i) {
                 if (set->end() == set->find(((i * 7) & (MAX - 1)) * 2 + 1)) {
                     ++s_antiOptimization;
                 }
             }
-
-            results.push_back(bsls::SystemTime::nowMonotonicClock() - start);
         }
+
+        results.push_back(bsls::TimeInterval().addNanoseconds(
+                          (bsls::SystemTime::nowMonotonicClock() - start)
+                                             .totalNanoseconds() / NUM_ITER));
     }
 
     bsl::sort(results.begin(), results.end());
 
-    return results[results.size() / 2];
+    return results[NUM_TRIAL / 2];
 }
 
                     // =============================
@@ -1247,11 +1253,11 @@ void testTransparentComparatorMutable(const t_CONTAINER& container,
         ASSERT(size + 1 == c.size());
         ASSERT(nonExistingKey.value() == *nonExistingRet.first);
 
-        // Note: We always get a conversion here; if we don't have a transparent
-        // comparator, then the value gets converted, and when the lookup fails,
-        // it gets inserted into the map.  If we do have a transparent comparator,
-        // the lookup is done w/o conversion, but then the value gets converted
-        // in order to put it into the map.
+        // Note: We always get a conversion here; if we don't have a
+        // transparent comparator, then the value gets converted, and when the
+        // lookup fails, it gets inserted into the set.  If we do have a
+        // transparent comparator, the lookup is done w/o conversion, but then
+        // the value gets converted in order to put it into the set.
         ASSERTV(isTransparent,
                 1,   nonExistingKey.conversionCount(),
                 1 == nonExistingKey.conversionCount());
@@ -1277,11 +1283,11 @@ void testTransparentComparatorMutable(const t_CONTAINER& container,
         ASSERT(size + 1 == c.size());
         ASSERT(nonExistingKey.value() == *nonExistingIter);
 
-        // Note: We always get a conversion here; if we don't have a transparent
-        // comparator, then the value gets converted, and when the lookup fails,
-        // it gets inserted into the map.  If we do have a transparent comparator,
-        // the lookup is done w/o conversion, but then the value gets converted
-        // in order to put it into the map.
+        // Note: We always get a conversion here; if we don't have a
+        // transparent comparator, then the value gets converted, and when the
+        // lookup fails, it gets inserted into the set.  If we do have a
+        // transparent comparator, the lookup is done w/o conversion, but then
+        // the value gets converted in order to put it into the set.
         ASSERTV(isTransparent,
                 1,   nonExistingKey.conversionCount(),
                 1 == nonExistingKey.conversionCount());
@@ -4825,9 +4831,11 @@ cout << endl
         //    Compare `bdlc::FlatHashSet` with `bsl::unordered_set`.
         //
         // Concerns:
-        // 1. Lookup performance can be measured for values present in the set.
+        // 1. Lookup performance can be measured for values present in the
+        //    set.
         //
-        // 2. Lookup performance can be measured for values absent from the set.
+        // 2. Lookup performance can be measured for values absent from the
+        //    set.
         //
         // Plan:
         // 1. Perform a performance test for `find` with values in the set

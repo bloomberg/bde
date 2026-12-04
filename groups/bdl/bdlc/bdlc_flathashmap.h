@@ -344,9 +344,9 @@ struct FlatHashMap_EntryUtil
     /// not allocator aware.
     template <class... ARGS>
     static void construct(
-                        ENTRY                                       *entry,
-                        bslma::Allocator                            *allocator,
-                        ARGS&&...                                    args);
+                    ENTRY                                       *entry,
+                    bslma::Allocator                            *allocator,
+                    ARGS&&...                                    args);
 #endif
 
     /// Load into the specified `entry` the `ENTRY` value comprised of the
@@ -355,9 +355,9 @@ struct FlatHashMap_EntryUtil
     /// the (template parameter) type `ENTRY` is not allocator aware.
     template <class KEY_TYPE>
     static void constructFromKey(
-                        ENTRY                                       *entry,
-                        bslma::Allocator                            *allocator,
-                        BSLS_COMPILERFEATURES_FORWARD_REF(KEY_TYPE)  key);
+                    ENTRY                                       *entry,
+                    bslma::Allocator                            *allocator,
+                    BSLS_COMPILERFEATURES_FORWARD_REF(KEY_TYPE)  key);
 
     /// Return the key of the specified `entry`.
     static const KEY& key(const ENTRY& entry);
@@ -727,9 +727,9 @@ class FlatHashMap {
 #if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES
     /// Remove from this map the element whose key is equivalent to the
     /// specified `key`, if it exists, and return 1; otherwise (there is no
-    /// element equivalent to `key` in this map), return 0 with no other effect.
-    /// This method invalidates all iterators and references to the removed
-    /// element.
+    /// element equivalent to `key` in this map), return 0 with no other
+    /// effect.  This method invalidates all iterators and references to the
+    /// removed element.
     template <class LOOKUP_KEY>
     typename bsl::enable_if<
             BloombergLP::bslmf::IsTransparentPredicate<HASH, LOOKUP_KEY>::value
@@ -1011,8 +1011,10 @@ class FlatHashMap {
         return d_impl.try_emplace(
               BSLS_COMPILERFEATURES_FORWARD(LOOKUP_KEY, key),
               std::piecewise_construct,
-              std::forward_as_tuple(BSLS_COMPILERFEATURES_FORWARD(LOOKUP_KEY, key)),
-              std::forward_as_tuple(BSLS_COMPILERFEATURES_FORWARD(ARGS, args)...));
+              std::forward_as_tuple(
+                             BSLS_COMPILERFEATURES_FORWARD(LOOKUP_KEY, key)),
+              std::forward_as_tuple(
+                             BSLS_COMPILERFEATURES_FORWARD(ARGS, args)...));
     }
 
     /// If a key equivalent to the specified `key` already exists in this
@@ -1639,7 +1641,8 @@ VALUE& FlatHashMap<KEY, VALUE, HASH, EQUAL>::operator[](const KEY& key)
 
 template <class KEY, class VALUE, class HASH, class EQUAL>
 inline
-VALUE& FlatHashMap<KEY, VALUE, HASH, EQUAL>::operator[](bslmf::MovableRef<KEY> key)
+VALUE& FlatHashMap<KEY, VALUE, HASH, EQUAL>::operator[](
+                                                    bslmf::MovableRef<KEY> key)
 {
     return d_impl[BSLS_COMPILERFEATURES_FORWARD(KEY, key)].second;
 }

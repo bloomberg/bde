@@ -900,8 +900,8 @@ void testCaseInsertMove(int id, bool allocates, bool moveable, bool useHint)
 static unsigned int s_antiOptimization = 0;
 
 /// For the specified `map`, insert a large number of values and then invoke
-/// `find()` with values matching those inserted.  Return the duration of
-/// the `find()` invocations.
+/// `find()` with values matching those inserted.  Return the median, over
+/// all trials, of the duration of the `find()` invocations.
 template <class MAP>
 bsls::TimeInterval performanceFindPresent(MAP *map)
 {
@@ -914,27 +914,30 @@ bsls::TimeInterval performanceFindPresent(MAP *map)
     }
 
     bsl::vector<bsls::TimeInterval> results;
+    results.reserve(NUM_TRIAL);
     for (int trial = 0; trial < NUM_TRIAL; ++trial) {
-        for (int iter = 0; iter < NUM_ITER; ++iter) {
-            bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+        bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
 
+        for (int iter = 0; iter < NUM_ITER; ++iter) {
             for (short i = 0; i < MAX; ++i) {
                 s_antiOptimization +=
                      map->find(static_cast<short>((i * 7) & (MAX - 1)))->first;
             }
-
-            results.push_back(bsls::SystemTime::nowMonotonicClock() - start);
         }
+
+        results.push_back(bsls::TimeInterval().addNanoseconds(
+                          (bsls::SystemTime::nowMonotonicClock() - start)
+                                             .totalNanoseconds() / NUM_ITER));
     }
 
     bsl::sort(results.begin(), results.end());
 
-    return results[results.size() / 2];
+    return results[NUM_TRIAL / 2];
 }
 
 /// For the specified `map`, insert a large number of values and then invoke
-/// `find()` with values not matching those inserted.  Return the duration
-/// of the `find()` invocations.
+/// `find()` with values not matching those inserted.  Return the median,
+/// over all trials, of the duration of the `find()` invocations.
 template <class MAP>
 bsls::TimeInterval performanceFindNotPresent(MAP *map)
 {
@@ -948,24 +951,27 @@ bsls::TimeInterval performanceFindNotPresent(MAP *map)
     }
 
     bsl::vector<bsls::TimeInterval> results;
+    results.reserve(NUM_TRIAL);
     for (int trial = 0; trial < NUM_TRIAL; ++trial) {
-        for (int iter = 0; iter < NUM_ITER; ++iter) {
-            bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+        bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
 
+        for (int iter = 0; iter < NUM_ITER; ++iter) {
             for (short i = 0; i < MAX; ++i) {
                 if (map->end() == map->find(static_cast<short>(
                                              ((i * 7) & (MAX - 1)) * 2 + 1))) {
                     ++s_antiOptimization;
                 }
             }
-
-            results.push_back(bsls::SystemTime::nowMonotonicClock() - start);
         }
+
+        results.push_back(bsls::TimeInterval().addNanoseconds(
+                          (bsls::SystemTime::nowMonotonicClock() - start)
+                                             .totalNanoseconds() / NUM_ITER));
     }
 
     bsl::sort(results.begin(), results.end());
 
-    return results[results.size() / 2];
+    return results[NUM_TRIAL / 2];
 }
 
                     // =============================
@@ -1290,11 +1296,11 @@ void testTransparentComparatorMutable(const Container& container,
         ASSERT(size + 1 == c.size());
         ASSERT(nonExistingKey.value() == nonExistingRet.first->first);
 
-        // Note: We always get a conversion here; if we don't have a transparent
-        // comparator, then the value gets converted, and when the lookup fails,
-        // it gets inserted into the map.  If we do have a transparent comparator,
-        // the lookup is done w/o conversion, but then the value gets converted
-        // in order to put it into the map.
+        // Note: We always get a conversion here; if we don't have a
+        // transparent comparator, then the value gets converted, and when the
+        // lookup fails, it gets inserted into the map.  If we do have a
+        // transparent comparator, the lookup is done w/o conversion, but then
+        // the value gets converted in order to put it into the map.
         ASSERTV(isTransparent,
                 1,   nonExistingKey.conversionCount(),
                 1 == nonExistingKey.conversionCount());
@@ -1320,11 +1326,11 @@ void testTransparentComparatorMutable(const Container& container,
         ASSERT(size + 1 == c.size());
         ASSERT(nonExistingKey.value() == nonExistingIter->first);
 
-        // Note: We always get a conversion here; if we don't have a transparent
-        // comparator, then the value gets converted, and when the lookup fails,
-        // it gets inserted into the map.  If we do have a transparent comparator,
-        // the lookup is done w/o conversion, but then the value gets converted
-        // in order to put it into the map.
+        // Note: We always get a conversion here; if we don't have a
+        // transparent comparator, then the value gets converted, and when the
+        // lookup fails, it gets inserted into the map.  If we do have a
+        // transparent comparator, the lookup is done w/o conversion, but then
+        // the value gets converted in order to put it into the map.
         ASSERTV(isTransparent,
                 1,   nonExistingKey.conversionCount(),
                 1 == nonExistingKey.conversionCount());
@@ -1346,11 +1352,11 @@ void testTransparentComparatorMutable(const Container& container,
 
         // with a non-existing key
 
-        // Note: We always get a conversion here; if we don't have a transparent
-        // comparator, then the value gets converted, and when the lookup fails,
-        // it gets inserted into the map.  If we do have a transparent comparator,
-        // the lookup is done w/o conversion, but then the value gets converted
-        // in order to put it into the map.
+        // Note: We always get a conversion here; if we don't have a
+        // transparent comparator, then the value gets converted, and when the
+        // lookup fails, it gets inserted into the map.  If we do have a
+        // transparent comparator, the lookup is done w/o conversion, but then
+        // the value gets converted in order to put it into the map.
         (void) c[nonExistingKey];
         ASSERT(size + 1 == c.size());
         ASSERTV(isTransparent,
@@ -1382,12 +1388,13 @@ void testTransparentComparatorMutable(const Container& container,
 
         // with a non-existing key
 
-        // Note: We always get a conversion here; if we don't have a transparent
-        // comparator, then the value gets converted, and when the lookup fails,
-        // it gets inserted into the map.  If we do have a transparent comparator,
-        // the lookup is done w/o conversion, but then the value gets converted
-        // in order to put it into the map.
-        ReturnType nonExistingRet = c.insert_or_assign(nonExistingKey, newValue);
+        // Note: We always get a conversion here; if we don't have a
+        // transparent comparator, then the value gets converted, and when the
+        // lookup fails, it gets inserted into the map.  If we do have a
+        // transparent comparator, the lookup is done w/o conversion, but then
+        // the value gets converted in order to put it into the map.
+        ReturnType nonExistingRet = c.insert_or_assign(nonExistingKey,
+                                                       newValue);
         ASSERT( nonExistingRet.second);
         ASSERT(size + 1 == c.size());
         ASSERT(nonExistingKey.value() == nonExistingRet.first->first);
@@ -1407,7 +1414,9 @@ void testTransparentComparatorMutable(const Container& container,
         nonExistingKey.resetConversionCount();
 
         // with an existing key
-        Iterator existingRet = c.insert_or_assign(c.cbegin(), existingKey, newValue);
+        Iterator existingRet = c.insert_or_assign(c.cbegin(),
+                                                  existingKey,
+                                                  newValue);
         ASSERT(size == c.size());
         ASSERT(existingKey.value() == existingRet->first);
         ASSERT(newValue == existingRet->second);
@@ -1417,12 +1426,14 @@ void testTransparentComparatorMutable(const Container& container,
 
         // with a non-existing key
 
-        // Note: We always get a conversion here; if we don't have a transparent
-        // comparator, then the value gets converted, and when the lookup fails,
-        // it gets inserted into the map.  If we do have a transparent comparator,
-        // the lookup is done w/o conversion, but then the value gets converted
-        // in order to put it into the map.
-        Iterator nonExistingRet = c.insert_or_assign(c.cbegin(), nonExistingKey, newValue);
+        // Note: We always get a conversion here; if we don't have a
+        // transparent comparator, then the value gets converted, and when the
+        // lookup fails, it gets inserted into the map.  If we do have a
+        // transparent comparator, the lookup is done w/o conversion, but then
+        // the value gets converted in order to put it into the map.
+        Iterator nonExistingRet = c.insert_or_assign(c.cbegin(),
+                                                     nonExistingKey,
+                                                     newValue);
         ASSERT(size + 1 == c.size());
         ASSERT(nonExistingKey.value() == nonExistingRet->first);
         ASSERT(newValue == nonExistingRet->second);
@@ -5665,9 +5676,11 @@ int main(int argc, char *argv[])
         //    Compare `bdlc::FlatHashMap` with `bsl::unordered_map`.
         //
         // Concerns:
-        // 1. Lookup performance can be measured for values present in the map.
+        // 1. Lookup performance can be measured for values present in the
+        //    map.
         //
-        // 2. Lookup performance can be measured for values absent from the map.
+        // 2. Lookup performance can be measured for values absent from the
+        //    map.
         //
         // Plan:
         // 1. Perform a performance test for `find` with values in the map

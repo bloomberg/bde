@@ -122,8 +122,9 @@ BSLS_IDENT("$Id: $")
 // `BSLS_PLATFORM_CPU_NEON` macros are defined to 1 when the corresponding SIMD
 // instruction set extensions are enabled for the compiler's target.  These
 // macros describe the compilation target, without querying the processor at
-// run time.  NEON is available on both 32-bit and 64-bit ARM targets; clients
-// using AArch64-specific intrinsics must also check `BSLS_PLATFORM_CPU_64_BIT`.
+// run time.  NEON is available on both 32-bit and 64-bit ARM targets;
+// clients using AArch64-specific intrinsics must also check
+// `BSLS_PLATFORM_CPU_64_BIT`.
 //
 ///Aggressive Inlining
 ///-------------------
