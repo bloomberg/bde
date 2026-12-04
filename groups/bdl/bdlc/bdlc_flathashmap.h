@@ -21,8 +21,8 @@ BSLS_IDENT("$Id: $")
 // domain, or (even if there is a meaningful ordering) the value of ordering
 // the keys is outweighed by the higher performance provided by unordered maps
 // (compared to ordered maps).  On platforms that support relevant SIMD
-// instructions (e.g., SSE2), `bdlc::FlatHashMap` generally exhibits better
-// performance than `bsl::unordered_map`.
+// instructions (e.g., SSE2 or NEON), `bdlc::FlatHashMap` generally exhibits
+// better performance than `bsl::unordered_map`.
 //
 // An instantiation of `bdlc::FlatHashMap` is an allocator-aware,
 // value-semantic type whose salient attributes are the collection of
@@ -39,14 +39,12 @@ BSLS_IDENT("$Id: $")
 //
 ///Performance Caveats
 ///-------------------
-// `bdlc::FlatHashMap` is recommended for Intel platforms *only* (i.e., Linux
-// and Windows, and pre-ARM Macs); on platforms using other processors (i.e.,
-// Sun and AIX), `bdlc::FlatHashMap` may have slower performance than
+// SIMD optimization is available on platforms supporting SSE2 or ARM64 NEON.
+// On other platforms, `bdlc::FlatHashMap` may have slower performance than
 // `bsl::unordered_map`.  However, note that `bdlc::FlatHashMap` will use
 // significantly less memory than `bsl::unordered_map` on *all* platforms.
-// Given the Intel-only performance caveat, it is recommended to benchmark
-// before using `bdlc::FlatHashMap` -- particularly on non-Intel production
-// environments.
+// It is recommended to benchmark the intended workload before using
+// `bdlc::FlatHashMap`, particularly on platforms without SIMD optimization.
 //
 ///Interface Differences with `unordered_map`
 ///------------------------------------------

@@ -46,6 +46,7 @@ using namespace bsl;
 // [ 3] bool neverFull() const;
 // ----------------------------------------------------------------------------
 // [ 1] BREATHING TEST
+// [ 4] MASK BIT ORDER AND UNALIGNED LOADS
 // ----------------------------------------------------------------------------
 
 // ============================================================================
@@ -235,6 +236,68 @@ int main(int argc, char *argv[])
     ASSERT(0 == bslma::Default::setDefaultAllocator(&defaultAllocator));
 
     switch (test) { case 0:  // Zero is always the leading case.
+      case 4: {
+        // --------------------------------------------------------------------
+        // MASK BIT ORDER AND UNALIGNED LOADS
+        //
+        // Concerns:
+        // 1. Every hashlet matches exactly, in every byte position, including
+        //    positions in the upper half of a SIMD group.
+        //
+        // 2. The constructor accepts every alignment within a group.
+        //
+        // 3. Every combination of available and occupied bytes produces the
+        //    correct masks, without bits above `k_SIZE`.
+        //
+        // Plan:
+        // 1. For every alignment, hashlet, and byte position, check all
+        //    possible hashlet queries against a group containing that hashlet
+        //    and otherwise erased bytes.  (C-1,2)
+        //
+        // 2. Check every availability mask against the oracle, alternating
+        //    empty and erased bytes in available positions.  (C-3)
+        // --------------------------------------------------------------------
+
+        if (verbose) cout << endl
+                          << "MASK BIT ORDER AND UNALIGNED LOADS" << endl
+                          << "==================================" << endl;
+
+        bsl::uint8_t buffer[2 * Obj::k_SIZE];
+        for (bsl::size_t offset = 0; offset < Obj::k_SIZE; ++offset) {
+            bsl::uint8_t *data = buffer + offset;
+
+            for (int value = 0; value < 256; ++value) {
+                bsl::memset(data, value, Obj::k_SIZE);
+                verifyWithOracle(data);
+            }
+
+            bsl::memset(data, XX, Obj::k_SIZE);
+
+            for (int value = 0; value < 128; ++value) {
+                for (bsl::size_t i = 0; i < Obj::k_SIZE; ++i) {
+                    data[i] = static_cast<bsl::uint8_t>(value);
+                    const Obj X(data);
+                    verifyWithOracle(data);
+
+                    for (int query = 0; query < 128; ++query) {
+                        const bsl::uint32_t expected =
+                                          query == value ? (1U << i) : 0;
+                        ASSERTV(offset, value, i, query,
+                            expected == X.match(
+                                       static_cast<bsl::uint8_t>(query)));
+                    }
+                    data[i] = XX;
+                }
+            }
+        }
+
+        for (bsl::uint32_t mask = 0; mask < (1U << Obj::k_SIZE); ++mask) {
+            for (bsl::size_t i = 0; i < Obj::k_SIZE; ++i) {
+                buffer[i] = (mask & (1U << i)) ? (i % 2 ? XX : EE) : VA;
+            }
+            verifyWithOracle(buffer);
+        }
+      } break;
       case 3: {
         // --------------------------------------------------------------------
         // ACCESSORS

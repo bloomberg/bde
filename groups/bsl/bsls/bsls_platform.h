@@ -116,6 +116,15 @@ BSLS_IDENT("$Id: $")
 // operating system, processor, or compiler).  Note that supplying a minor
 // version number implies that the major version is also defined.
 //
+///Instruction Set Extensions
+///--------------------------
+// The `BSLS_PLATFORM_CPU_SSE*`, `BSLS_PLATFORM_CPU_AVX*`, and
+// `BSLS_PLATFORM_CPU_NEON` macros are defined to 1 when the corresponding SIMD
+// instruction set extensions are enabled for the compiler's target.  These
+// macros describe the compilation target, without querying the processor at
+// run time.  NEON is available on both 32-bit and 64-bit ARM targets; clients
+// using AArch64-specific intrinsics must also check `BSLS_PLATFORM_CPU_64_BIT`.
+//
 ///Aggressive Inlining
 ///-------------------
 // The aggressive inlining macro `BSLS_PLATFORM_AGGRESSIVE_INLINE` is defined
@@ -755,7 +764,12 @@ struct bsls_Platform_Assert;
 // are not available on some x86 platforms.
 //
 // Clang and GCC (as well as compilers with EDG front-ends) provide macros to
-// detect whether most x86 instruction set extensions are enabled.
+// detect whether most x86 instruction set extensions and ARM NEON are enabled.
+
+// '__ARM_NEON__' can remain defined when NEON is disabled on Apple Clang.
+#if defined(__ARM_NEON)
+    #define BSLS_PLATFORM_CPU_NEON                                            1
+#endif
 
 #if defined(_MSC_VER)
     #if !defined(BSLS_PLATFORM_CPU_ARM)

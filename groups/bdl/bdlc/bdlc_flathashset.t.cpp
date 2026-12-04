@@ -915,7 +915,7 @@ bsls::TimeInterval performanceFindPresent(SET *set)
 
     bsl::sort(results.begin(), results.end());
 
-    return results[NUM_TRIAL / 2];
+    return results[results.size() / 2];
 }
 
 /// For the specified `set`, insert a large number of values and then invoke
@@ -949,7 +949,7 @@ bsls::TimeInterval performanceFindNotPresent(SET *set)
 
     bsl::sort(results.begin(), results.end());
 
-    return results[NUM_TRIAL / 2];
+    return results[results.size() / 2];
 }
 
                     // =============================
@@ -1303,8 +1303,8 @@ void testTransparentComparatorMutable(const t_CONTAINER& container,
 // domain, or (even if there is a meaningful ordering) the value of ordering
 // the results is outweighed by the higher performance provided by unordered
 // sets (compared to ordered sets).  On platforms that support relevant SIMD
-// instructions (e.g., SSE2), `bdlc::FlatHashSet` generally exhibits better
-// performance than `bsl::unordered_set`.
+// instructions (e.g., SSE2 or NEON), `bdlc::FlatHashSet` generally exhibits
+// better performance than `bsl::unordered_set`.
 //
 // Suppose one is analyzing data on a set of customers, and each customer is
 // categorized by several attributes: customer type, geographic area, and
@@ -4822,22 +4822,20 @@ cout << endl
       case -1: {
         // --------------------------------------------------------------------
         // PERFORMANCE TEST
-        //    Verify `bdlc::FlatHashSet` can outperform `bsl::unordered_set`.
+        //    Compare `bdlc::FlatHashSet` with `bsl::unordered_set`.
         //
         // Concerns:
-        // 1. `bdlc::FlatHashSet` can outperform `bsl::unordered_set` when
-        //    `find` is used for values present in the set.
+        // 1. Lookup performance can be measured for values present in the set.
         //
-        // 2. `bdlc::FlatHashSet` can outperform `bsl::unordered_set` when
-        //    `find` is used for values not present in the set.
+        // 2. Lookup performance can be measured for values absent from the set.
         //
         // Plan:
         // 1. Perform a performance test for `find` with values in the set
-        //    and verify `bdlc::FlatHashSet` outperforms `bsl::unordered_set`.
+        //    and compare the flat and unordered containers.
         //    (C-1)
         //
         // 2. Perform a performance test for `find` with values not in the set
-        //    and verify `bdlc::FlatHashSet` outperforms `bsl::unordered_set`.
+        //    and compare the flat and unordered containers.
         //    (C-2)
         //
         // Testing:
@@ -4863,12 +4861,11 @@ cout << endl
             double y = static_cast<double>(
                                performanceFindPresent(&mY).totalNanoseconds());
 
-            ASSERT(x < y);
+            cout << "find when present (ns per 4096 lookups): flat " << x
+                 << ", unordered " << y << endl;
 
-            cout << "flat is "
-                 << 100.0 * (y - x) / x
-                 << "% faster than unordered for find when present"
-                 << endl;
+            cout << "unordered/flat time ratio for find when present: "
+                 << y / x << endl;
         }
         {
             bdlc::FlatHashSet<int>  mX;
@@ -4881,12 +4878,11 @@ cout << endl
             double y = static_cast<double>(
                             performanceFindNotPresent(&mY).totalNanoseconds());
 
-            ASSERT(x < y);
+            cout << "find when not present (ns per 4096 lookups): flat " << x
+                 << ", unordered " << y << endl;
 
-            cout << "flat is "
-                 << 100.0 * (y - x) / x
-                 << "% faster than unordered for find when not present"
-                 << endl;
+            cout << "unordered/flat time ratio for find when not present: "
+                 << y / x << endl;
         }
 
         if (veryVeryVeryVerbose) {

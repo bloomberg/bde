@@ -21,8 +21,8 @@ BSLS_IDENT("$Id: $")
 // domain, or (even if there is a meaningful ordering) the value of ordering
 // the results is outweighed by the higher performance provided by unordered
 // sets (compared to ordered sets).  On platforms that support relevant SIMD
-// instructions (e.g., SSE2), `bdlc::FlatHashSet` generally exhibits better
-// performance than `bsl::unordered_set`.
+// instructions (e.g., SSE2 or NEON), `bdlc::FlatHashSet` generally exhibits
+// better performance than `bsl::unordered_set`.
 //
 // An instantiation of `bdlc::FlatHashSet` is an allocator-aware,
 // value-semantic type whose salient attributes are the set of values
@@ -38,14 +38,12 @@ BSLS_IDENT("$Id: $")
 //
 ///Performance Caveats
 ///-------------------
-// `bdlc::FlatHashSet` is recommended for Intel platforms *only* (i.e., Linux
-// and Windows, and pre-ARM Macs); on platforms using other processors (i.e.,
-// Sun and AIX), `bdlc::FlatHashSet` may have slower performance than
+// SIMD optimization is available on platforms supporting SSE2 or ARM64 NEON.
+// On other platforms, `bdlc::FlatHashSet` may have slower performance than
 // `bsl::unordered_set`.  However, note that `bdlc::FlatHashSet` will use
 // significantly less memory than `bsl::unordered_set` on *all* platforms.
-// Given the Intel-only performance caveat, it is recommended to benchmark
-// before using `bdlc::FlatHashSet` -- particularly on non-Intel production
-// environments.
+// It is recommended to benchmark the intended workload before using
+// `bdlc::FlatHashSet`, particularly on platforms without SIMD optimization.
 //
 ///Interface Differences with `bsl::unordered_set`
 ///-----------------------------------------------

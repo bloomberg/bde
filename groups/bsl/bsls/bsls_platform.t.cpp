@@ -17,6 +17,10 @@
     #include <immintrin.h>
 #endif
 
+#if defined(BSLS_PLATFORM_CPU_NEON)
+    #include <arm_neon.h>
+#endif
+
 using namespace BloombergLP;
 
 // ============================================================================
@@ -43,6 +47,7 @@ using namespace BloombergLP;
 // [ 2] BSLS_PLATFORM_IS_BIG_ENDIAN
 // [ 3] BSLS_PLATFORM_NO_64_BIT_LITERALS
 // [ 5] BSLS_PLATFORM_CPU_SSE*, BSLS_PLATFORM_CPU_AVX*
+// [ 6] BSLS_PLATFORM_CPU_NEON
 // ============================================================================
 
 // ============================================================================
@@ -662,6 +667,12 @@ static void printFlags()
     D_MACRO(BSLS_PLATFORM_CPU_MIPS);
 #endif
 
+#if defined(BSLS_PLATFORM_CPU_NEON)
+    P_MACRO(BSLS_PLATFORM_CPU_NEON);
+#else
+    D_MACRO(BSLS_PLATFORM_CPU_NEON);
+#endif
+
 #if defined(BSLS_PLATFORM_CPU_POWERPC)
     P_MACRO(BSLS_PLATFORM_CPU_POWERPC);
 #else
@@ -1269,6 +1280,18 @@ static void printFlags()
     P_MACRO(__ARM_ARCH_7R__);
 #else
     D_MACRO(__ARM_ARCH_7R__);
+#endif
+
+#if defined(__ARM_NEON)
+    P_MACRO(__ARM_NEON);
+#else
+    D_MACRO(__ARM_NEON);
+#endif
+
+#if defined(__ARM_NEON__)
+    P_MACRO(__ARM_NEON__);
+#else
+    D_MACRO(__ARM_NEON__);
 #endif
 
 #if defined(__ATOM__)
@@ -2213,6 +2236,46 @@ int main(int argc, char *argv[])
     }
 
     switch (test) { case 0:
+      case 6: {
+        // --------------------------------------------------------------------
+        // TESTING NEON MACRO
+        //
+        // Concerns:
+        // 1. The NEON-detection macro is defined to 1 only on ARM targets
+        //    where NEON intrinsics can be compiled and executed.
+        //
+        // 2. The macro is defined when the compiler enables NEON.
+        //
+        // Plan:
+        // 1. When NEON is detected, check the macro's value and architecture,
+        //    and use NEON intrinsics to add to a vector of bytes.  (C-1)
+        //
+        // 2. Check compiler-provided NEON macros when NEON is not detected.
+        //    (C-2)
+        //
+        // Testing:
+        //   BSLS_PLATFORM_CPU_NEON
+        // --------------------------------------------------------------------
+
+        if (verbose) printf("\nTESTING NEON MACRO"
+                            "\n==================\n");
+
+#if defined(BSLS_PLATFORM_CPU_NEON)
+        ASSERT(1 == BSLS_PLATFORM_CPU_NEON);
+#if !defined(BSLS_PLATFORM_CPU_ARM)
+        ASSERT(false);
+#endif
+
+        unsigned char data[8] = { 0, 1, 2, 3, 127, 128, 254, 255 };
+        unsigned char result[8];
+        vst1_u8(result, vadd_u8(vld1_u8(data), vdup_n_u8(1)));
+        for (int i = 0; i < 8; ++i) {
+            ASSERT(result[i] == static_cast<unsigned char>(data[i] + 1));
+        }
+#elif defined(__ARM_NEON)
+        ASSERT(false);
+#endif
+      } break;
       case 5: {
         // --------------------------------------------------------------------
         // TESTING SSE MACROS

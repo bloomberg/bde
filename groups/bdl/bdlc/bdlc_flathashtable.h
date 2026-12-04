@@ -27,7 +27,7 @@ BSLS_IDENT("$Id: $")
 // implementation, the seven lowest-order bits of the hash) of used entries or
 // indicators of unused (empty or erased) entries.  This hashlet array permits
 // use of platform-specific instructions to optimize various methods (e.g.,
-// through use of SSE instructions).
+// through use of SSE2 or ARM64 NEON instructions).
 //
 // The implemented data structure is inspired by Google's `flat_hash_map`
 // CppCon presentations (available on YouTube).  The implementation draws from

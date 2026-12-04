@@ -38,6 +38,8 @@ BSLS_IDENT("$Id: $")
 #if defined(BSLS_PLATFORM_CPU_SSE2)
 #include <immintrin.h>
 #include <emmintrin.h>
+#elif defined(BSLS_PLATFORM_CPU_NEON) && defined(BSLS_PLATFORM_CPU_64_BIT)
+#include <arm_neon.h>
 #endif
 
 namespace BloombergLP {
@@ -55,11 +57,20 @@ class FlatHashTable_GroupControl
     // TYPES
 #if defined(BSLS_PLATFORM_CPU_SSE2)
     typedef __m128i       Storage;
+#elif defined(BSLS_PLATFORM_CPU_NEON) && defined(BSLS_PLATFORM_CPU_64_BIT)
+    typedef uint8x16_t    Storage;
 #else
     typedef bsl::uint64_t Storage;
 #endif
 
   private:
+    // PRIVATE CLASS METHODS
+#if defined(BSLS_PLATFORM_CPU_NEON) && defined(BSLS_PLATFORM_CPU_64_BIT)
+    /// Return a bit mask of the specified `value`, whose bytes are each
+    /// either 0x00 or 0xFF.  Bit `i` is set if byte `i` is 0xFF.
+    static bsl::uint32_t reduceMask(Storage value);
+#endif
+
     // CLASS DATA
     static const bsl::uint64_t k_MULT          = 0x0101010101010101ull;
     static const bsl::uint64_t k_DEFLATE       = 0x0002040810204081ull;
@@ -127,6 +138,26 @@ class FlatHashTable_GroupControl
                      // class FlatHashTable_GroupControl
                      // --------------------------------
 
+// PRIVATE CLASS METHODS
+#if defined(BSLS_PLATFORM_CPU_NEON) && defined(BSLS_PLATFORM_CPU_64_BIT)
+inline
+bsl::uint32_t FlatHashTable_GroupControl::reduceMask(Storage value)
+{
+    // Retain a different bit in each byte, then sum each half of the group.
+    // The sums fit in a byte and preserve the order of the control bytes.
+
+    const bsl::uint8_t bits[16] = { 1, 2, 4, 8, 16, 32, 64, 128,
+                                   1, 2, 4, 8, 16, 32, 64, 128 };
+    Storage mask = vandq_u8(value, vld1q_u8(bits));
+    mask = vpaddq_u8(mask, mask);
+    mask = vpaddq_u8(mask, mask);
+    mask = vpaddq_u8(mask, mask);
+
+    return BSLS_BYTEORDER_HOST_U16_TO_LE(
+                           vgetq_lane_u16(vreinterpretq_u16_u8(mask), 0));
+}
+#endif
+
 // PRIVATE ACCESSORS
 inline
 bsl::uint32_t FlatHashTable_GroupControl::matchRaw(bsl::uint8_t value) const
@@ -135,6 +166,8 @@ bsl::uint32_t FlatHashTable_GroupControl::matchRaw(bsl::uint8_t value) const
     return _mm_movemask_epi8(_mm_cmpeq_epi8(
                                        _mm_set1_epi8(static_cast<char>(value)),
                                        d_value));
+#elif defined(BSLS_PLATFORM_CPU_NEON) && defined(BSLS_PLATFORM_CPU_64_BIT)
+    return reduceMask(vceqq_u8(vdupq_n_u8(value), d_value));
 #else
     Storage t = d_value ^ (k_MULT * value);
 
@@ -155,6 +188,8 @@ FlatHashTable_GroupControl::FlatHashTable_GroupControl(
 #if defined(BSLS_PLATFORM_CPU_SSE2)
     d_value = _mm_loadu_si128(static_cast<const Storage *>(
                                              static_cast<const void *>(data)));
+#elif defined(BSLS_PLATFORM_CPU_NEON) && defined(BSLS_PLATFORM_CPU_64_BIT)
+    d_value = vld1q_u8(data);
 #else
     bsl::memcpy(&d_value, data, k_SIZE);
     d_value = BSLS_BYTEORDER_HOST_U64_TO_LE(d_value);
@@ -167,6 +202,8 @@ bsl::uint32_t FlatHashTable_GroupControl::available() const
 {
 #if defined(BSLS_PLATFORM_CPU_SSE2)
     return _mm_movemask_epi8(d_value);
+#elif defined(BSLS_PLATFORM_CPU_NEON) && defined(BSLS_PLATFORM_CPU_64_BIT)
+    return reduceMask(vcltq_s8(vreinterpretq_s8_u8(d_value), vdupq_n_s8(0)));
 #else
     return static_cast<bsl::uint32_t>(
                       ((d_value & k_MSB_MASK) * k_DEFLATE) >> k_DEFLATE_SHIFT);
@@ -176,11 +213,7 @@ bsl::uint32_t FlatHashTable_GroupControl::available() const
 inline
 bsl::uint32_t FlatHashTable_GroupControl::inUse() const
 {
-#if defined(BSLS_PLATFORM_CPU_SSE2)
-    return (~available()) & 0xFFFF;
-#else
-    return (~available()) & 0xFF;
-#endif
+    return (~available()) & ((1U << k_SIZE) - 1);
 }
 
 inline
@@ -194,7 +227,11 @@ bsl::uint32_t FlatHashTable_GroupControl::match(bsl::uint8_t value) const
 inline
 bool FlatHashTable_GroupControl::neverFull() const
 {
+#if defined(BSLS_PLATFORM_CPU_NEON) && defined(BSLS_PLATFORM_CPU_64_BIT)
+    return 0 != vmaxvq_u8(vceqq_u8(d_value, vdupq_n_u8(k_EMPTY)));
+#else
     return 0 != matchRaw(k_EMPTY);
+#endif
 }
 
 }  // close package namespace

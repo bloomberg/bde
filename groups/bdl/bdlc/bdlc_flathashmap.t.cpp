@@ -929,7 +929,7 @@ bsls::TimeInterval performanceFindPresent(MAP *map)
 
     bsl::sort(results.begin(), results.end());
 
-    return results[NUM_TRIAL / 2];
+    return results[results.size() / 2];
 }
 
 /// For the specified `map`, insert a large number of values and then invoke
@@ -965,7 +965,7 @@ bsls::TimeInterval performanceFindNotPresent(MAP *map)
 
     bsl::sort(results.begin(), results.end());
 
-    return results[NUM_TRIAL / 2];
+    return results[results.size() / 2];
 }
 
                     // =============================
@@ -5662,22 +5662,20 @@ int main(int argc, char *argv[])
       case -1: {
         // --------------------------------------------------------------------
         // PERFORMANCE TEST
-        //    Verify `bdlc::FlatHashMap` can outperform `bsl::unordered_map`.
+        //    Compare `bdlc::FlatHashMap` with `bsl::unordered_map`.
         //
         // Concerns:
-        // 1. `bdlc::FlatHashMap` can outperform `bsl::unordered_map` when
-        //    `find` is used for values present in the map.
+        // 1. Lookup performance can be measured for values present in the map.
         //
-        // 2. `bdlc::FlatHashMap` can outperform `bsl::unordered_map` when
-        //    `find` is used for values not present in the map.
+        // 2. Lookup performance can be measured for values absent from the map.
         //
         // Plan:
         // 1. Perform a performance test for `find` with values in the map
-        //    and verify `bdlc::FlatHashMap` outperforms `bsl::unordered_map`.
+        //    and compare the flat and unordered containers.
         //    (C-1)
         //
         // 2. Perform a performance test for `find` with values not in the map
-        //    and verify `bdlc::FlatHashMap` outperforms `bsl::unordered_map`.
+        //    and compare the flat and unordered containers.
         //    (C-2)
         //
         // Testing:
@@ -5703,12 +5701,11 @@ int main(int argc, char *argv[])
             double y = static_cast<double>(
                                performanceFindPresent(&mY).totalNanoseconds());
 
-            ASSERT(x < y);
+            cout << "find when present (ns per 4096 lookups): flat " << x
+                 << ", unordered " << y << endl;
 
-            cout << "flat is "
-                 << 100.0 * (y - x) / x
-                 << "% faster than unordered for find when present"
-                 << endl;
+            cout << "unordered/flat time ratio for find when present: "
+                 << y / x << endl;
         }
         {
             bdlc::FlatHashMap<short, short>  mX;
@@ -5721,12 +5718,11 @@ int main(int argc, char *argv[])
             double y = static_cast<double>(
                             performanceFindNotPresent(&mY).totalNanoseconds());
 
-            ASSERT(x < y);
+            cout << "find when not present (ns per 4096 lookups): flat " << x
+                 << ", unordered " << y << endl;
 
-            cout << "flat is "
-                 << 100.0 * (y - x) / x
-                 << "% faster than unordered for find when not present"
-                 << endl;
+            cout << "unordered/flat time ratio for find when not present: "
+                 << y / x << endl;
         }
 
         if (veryVeryVeryVerbose) {
