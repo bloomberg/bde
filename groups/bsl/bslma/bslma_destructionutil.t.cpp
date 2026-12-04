@@ -733,11 +733,18 @@ int main(int argc, char *argv[])
         // Concerns:
         //  1. The `destroy` acts as a uniform interface to destroy objects of
         //     different types as expected.
+        //  2. A bitwise-copyable object can be destroyed through a pointer to
+        //     any cv-qualification of its type, in every build mode; in a safe
+        //     build, the non-`const` forms scribble over its memory.
         //
         // Plan:
         //  1. Construct objects of types that have different type traits
         //     declared.  Call the `destroy` method on them and verify they
-        //     are destroyed as expected.
+        //     are destroyed as expected.  (C-1)
+        //  2. Call `destroy` on an `int`, a `const int`, a `volatile int`,
+        //     and a `const volatile int`.  In a safe build, the `int` and
+        //     `volatile int` cases compile the memory scribbling; the `const`
+        //     cases select the no-op `const TYPE *` overload.  (C-2)
         //
         // Testing:
         //   void destroy(T *dst);
@@ -753,6 +760,19 @@ int main(int argc, char *argv[])
 
         if (verbose) printf("\n\t...with BitwiseCopyableTestType.\n");
         testDestroy<BCT>(false);
+
+        if (verbose) printf("\n\t...with cv-qualified `int`.\n");
+        {
+            int                mA = 1;
+            const int          B  = 2;
+            volatile int       mC = 3;
+            const volatile int D  = 4;
+
+            Obj::destroy(&mA);
+            Obj::destroy(&B);
+            Obj::destroy(&mC);
+            Obj::destroy(&D);
+        }
 
         if(verbose) printf("\nNegative testing\n");
         {

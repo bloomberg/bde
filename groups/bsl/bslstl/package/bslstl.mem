@@ -1,6 +1,7 @@
 bslstl_algorithm
 bslstl_allocator
 bslstl_array
+bslstl_badexpectedaccess
 bslstl_badfunctioncall
 bslstl_badoptionalaccess
 bslstl_badvariantaccess
@@ -22,6 +23,8 @@ bslstl_equalto
 bslstl_errc
 bslstl_error
 bslstl_exception
+bslstl_expected
+bslstl_expected_cpp03
 bslstl_forwarditerator
 bslstl_function
 bslstl_function_cpp03
@@ -109,6 +112,8 @@ bslstl_treenode
 bslstl_treenodepool
 bslstl_treenodepool_cpp03
 bslstl_typeindex
+bslstl_unexpected
+bslstl_unexpected_cpp03
 bslstl_unorderedmap
 bslstl_unorderedmap_cpp03
 bslstl_unorderedmap_test

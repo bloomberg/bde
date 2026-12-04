@@ -161,7 +161,12 @@ inline
 void DestructionUtil::destroy(TYPE *address, bsl::true_type)
 {
 #ifdef BSLS_ASSERT_SAFE_IS_ACTIVE
-    scribbleOverMemory(address, sizeof(TYPE));
+    // A pointer to a `volatile` object does not convert to the `void *` that
+    // `scribbleOverMemory` takes.  The object is dead, so its qualification
+    // no longer matters.
+
+    typedef typename bsl::remove_cv<TYPE>::type NoCvType;
+    scribbleOverMemory(const_cast<NoCvType *>(address), sizeof(TYPE));
 #endif
     (void)address;
 }

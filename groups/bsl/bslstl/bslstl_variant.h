@@ -357,8 +357,8 @@ struct variant_alternative<t_INDEX, volatile t_TYPE> {
 
 template <size_t t_INDEX, class t_TYPE>
 struct variant_alternative<t_INDEX, const volatile t_TYPE> {
-    typedef
-        typename variant_alternative<t_INDEX, t_TYPE>::type const volatile type;
+    typedef typename variant_alternative<t_INDEX,
+                                         t_TYPE>::type const volatile type;
 };
 
 #if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES
@@ -1231,7 +1231,7 @@ struct Variant_ImpUtil {
     template <class t_RET, class t_VARIANT_UNION>
     static t_RET& getAlternative(
                   bsl::in_place_index_t<0>,
-                  t_VARIANT_UNION&          variantUnion) BSLS_KEYWORD_NOEXCEPT;
+                  t_VARIANT_UNION&         variantUnion) BSLS_KEYWORD_NOEXCEPT;
 
     /// Return a reference to the alternative with index (template
     /// parameter) `t_INDEX` in the specified `variantUnion` by recursively
@@ -2702,7 +2702,7 @@ struct Variant_DestructorVisitor {
     template <class t_TYPE>
     void operator()(t_TYPE& object) const
     {
-        bslma::DestructionUtil::destroy(&object);
+        bslma::DestructionUtil::destroy(BSLS_UTIL_ADDRESSOF(object));
     }
 };
 

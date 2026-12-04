@@ -43,7 +43,6 @@ namespace bsl {
     !defined(BSLS_LIBRARYFEATURES_HAS_CPP17_DEPRECATED_REMOVED)
     using std::get_unexpected;
     using std::set_unexpected;
-    using std::unexpected;
     using std::unexpected_handler;
 #endif
 

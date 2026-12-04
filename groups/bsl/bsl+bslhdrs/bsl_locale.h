@@ -104,7 +104,6 @@ namespace bsl {
     using std::terminate;
     using std::terminate_handler;
     using std::uncaught_exception;
-    using std::unexpected;
     using std::unexpected_handler;
 # endif // MSVC, or C++2017
 #endif  // BDE_OMIT_INTERNAL_DEPRECATED

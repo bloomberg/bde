@@ -68,7 +68,6 @@ namespace bsl {
     using std::terminate;
     using std::terminate_handler;
     using std::uncaught_exception;
-    using std::unexpected;
     using std::unexpected_handler;
     using std::use_facet;
     using std::ws;
