@@ -147,20 +147,18 @@ bslstl::StringRef RecordAttributes::messageRef() const
 {
     const bsl::size_t length = d_messageStreamBuf.length();
     const char *str = d_messageStreamBuf.data();
-#if defined(BSLS_PLATFORM_OS_SOLARIS)
     if (0 == str) {
-        // There are some places where observers call
-        // 'std::fstream::write(ref.data(), ref.length())' where 'ref'
-        // is the value returned from this expression, and at the time of this
-        // writing, Solaris has a bug where the fail bit of the stream will be
-        // set if '0 == ref.data()'.  This is a workaround to prevent that
-        // outcome by substituting a valid non-null pointer for the first
-        // argument.
+        // The stream buffer has no storage until a message is written to it,
+        // and again after 'clearMessage' releases a large buffer.  Callers
+        // pass the 'data()' of the returned reference to functions that
+        // require a non-null pointer even for a zero length (for example
+        // 'bsl::fwrite'; 'std::fstream::write' sets the fail bit on Solaris
+        // when given a null pointer), so a message without storage is
+        // returned as a reference to a valid empty string.
 
         BSLS_ASSERT(0 == length);
         str = "";
     }
-#endif
     const bsl::size_t effectiveLength = (!length || '\0' != str[length - 1])
                                         ? length
                                         : length - 1;
