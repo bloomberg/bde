@@ -33,7 +33,15 @@ void *TimedCompletionGuard::guardThreadFunction(void *arg)
 
         int rv = obj.d_condition.timedWait(&obj.d_dataMutex, obj.d_expiration);
 
-        if (bslmt::Condition::e_TIMED_OUT == rv) {
+        // Note that the wait may time out while another thread holds
+        // `d_dataMutex` in `release` or `guard`, so `d_expiration` must be
+        // checked again before invoking the handler.  Otherwise, the handler
+        // could be invoked after `release`, and `k_DISABLED` would be
+        // overwritten with `k_WAITING`, so `release` would hang in `join`.
+
+        if (bslmt::Condition::e_TIMED_OUT == rv
+         && k_DISABLED != obj.d_expiration
+         && obj.d_expiration <= bsls::SystemTime::nowMonotonicClock()) {
             Handler     handler = obj.d_handler;
             bsl::string text    = obj.d_text;
 

@@ -2131,15 +2131,36 @@ int main(int argc, char *argv[])
             if (veryVerbose) printf("timeQuantum = %lld\n", timeQuantum);
 
             const unsigned shortSleep = 200;
-            Int64 wt1 = TU::getTimer();
-            Int64 ut1 = TU::getProcessUserTimer();
-            Int64 st1 = TU::getProcessSystemTimer();
 
-            osMillisleep(shortSleep);
+            // The process can occasionally be charged processor time while
+            // the thread sleeps (e.g., a clock tick that lands while the
+            // thread is entering or leaving the sleep, which Windows charges
+            // as a whole tick), so retry the measurement a few times before
+            // insisting that little processor time was used.
 
-            Int64 wt2 = TU::getTimer();
-            Int64 ut2 = TU::getProcessUserTimer();
-            Int64 st2 = TU::getProcessSystemTimer();
+            const int k_MAX_ATTEMPTS = 5;
+
+            Int64 wt1, ut1, st1, wt2, ut2, st2;
+            for (int attempt = 1; ; ++attempt) {
+                wt1 = TU::getTimer();
+                ut1 = TU::getProcessUserTimer();
+                st1 = TU::getProcessSystemTimer();
+
+                osMillisleep(shortSleep);
+
+                wt2 = TU::getTimer();
+                ut2 = TU::getProcessUserTimer();
+                st2 = TU::getProcessSystemTimer();
+
+                if (k_MAX_ATTEMPTS == attempt
+                 || (ut2 - ut1 <= timeQuantum && st2 - st1 <= timeQuantum)) {
+                    break;
+                }
+
+                if (veryVerbose) {
+                    P_(attempt) P_(ut2 - ut1) P(st2 - st1)
+                }
+            }
 
             if (veryVerbose) {
                 P_(wt1) P_(ut1) P(st1)
@@ -2178,10 +2199,12 @@ int main(int argc, char *argv[])
 
             ASSERT(ut2 - ut1 >= 0);            // User time must not go
                                                // backwards ...
-            ASSERT(ut2 - ut1 <= timeQuantum);  // ... nor forwards by too much.
+            ASSERTV(ut2 - ut1,                 // ... nor forwards by too
+                    ut2 - ut1 <= timeQuantum); // much.
             ASSERT(st2 - st1 >= 0);            // System time must not go
                                                // backwards ...
-            ASSERT(st2 - st1 <= timeQuantum);  // ... nor forwards by too much.
+            ASSERTV(st2 - st1,                 // ... nor forwards by too
+                    st2 - st1 <= timeQuantum); // much.
 
         }
 

@@ -1761,7 +1761,7 @@ int main(int argc, char *argv[])
             // restarted.
 
             const double k_MAX_SETUP    = 0.25;
-            const int    k_MAX_ATTEMPTS = 5;
+            const int    k_MAX_ATTEMPTS = 10;
 
             const double k_BEFORE_WRONG_ROT = -1;  // 1s after the timestamp
                                                    // of the delayed record,

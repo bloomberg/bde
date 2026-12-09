@@ -5034,6 +5034,13 @@ int main(int argc, char *argv[])
                           << "======================================"
                           << endl;
 
+        // Scheduling, and cancelling, about 2**17 events and 2**17 clocks
+        // twice from contending threads can take more than the default 90
+        // seconds on heavily loaded hosts, so allow more time.
+
+        ASSERT(0 == completionGuard.guard(bsls::TimeInterval(270, 0),
+                                          bsl::format("case {}", test)));
+
         using namespace TIMER_EVENT_SCHEDULER_TEST_CASE_13;
 
         const int TEST_DATA[] = {
@@ -6464,7 +6471,7 @@ int main(int argc, char *argv[])
             const int NUM_DATA = sizeof DATA / sizeof *DATA;
             // Stop late enough for all events to run within the tolerance.
 
-            const float TOTAL_TIME =  55.;
+            const float TOTAL_TIME =  58.;
             TestClass *testObjects[NUM_DATA];
 
             int passed = 0, failed = 0, deviations = 0;

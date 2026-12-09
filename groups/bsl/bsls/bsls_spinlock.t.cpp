@@ -172,6 +172,8 @@ MaxConcurrencyCounter::~MaxConcurrencyCounter() {
     --(*d_count_p);
 }
 
+enum { k_USAGE_EXAMPLE_NUM_THREADS = 10 };
+
 static int            usageExampleThreadCount = 0;
 static int            usageExampleMaxThreads = 0;
 static bsls::SpinLock usageExampleThreadLock = BSLS_SPINLOCK_UNLOCKED;
@@ -185,7 +187,19 @@ extern "C" void *usageExampleFn(void *) {
                                   &usageExampleMaxThreads,
                                   &usageExampleThreadLock);
 
-    sleepSeconds(1);
+    // Remain in the parallel region (for at least 1 second) until all
+    // `k_USAGE_EXAMPLE_NUM_THREADS` threads have entered it, giving up after
+    // 60 seconds; on a loaded host, a thread can start more than 1 second
+    // after another has left the region.
+
+    for (int i = 0; i < 60; ++i) {
+        sleepSeconds(1);
+
+        bsls::SpinLockGuard guard(&usageExampleThreadLock);
+        if (k_USAGE_EXAMPLE_NUM_THREADS <= usageExampleMaxThreads) {
+            break;
+        }
+    }
 
     // Finally, closing the block synchronizes on the `SpinLock` again
     // to decrement the thread count. Any intervening code can run in
@@ -419,9 +433,10 @@ int main(int argc, char *argv[])
         // Plan:
         // 1. Place the block of code from usage example 1 in a function
         //    to be executed by N threads. In the parallelizable region, sleep
-        //    for a second. This should allow all N threads to be in that
-        //    region concurrently. Validate that the "maxThreads" count is N
-        //    after the threads are joined.
+        //    in 1 second increments until all N threads have entered that
+        //    region (or 60 seconds elapse). This should allow all N threads to
+        //    be in that region concurrently. Validate that the "maxThreads"
+        //    count is N after the threads are joined.
         //
         // 2. Execute usage example 2, validating that all elements from all
         //    threads are present in the multiqueue after joining the worker
@@ -432,7 +447,7 @@ int main(int argc, char *argv[])
 
         {
             if (veryVerbose) printf("Example 1...\n");
-            enum { NUM_THREADS = 10 };
+            enum { NUM_THREADS = k_USAGE_EXAMPLE_NUM_THREADS };
 
             ThreadId threads[NUM_THREADS];
 

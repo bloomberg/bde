@@ -172,6 +172,15 @@ typedef bslmt::TimedCompletionGuard Obj;
 const bsls::TimeInterval k_ONE_SECOND(1, 0);
 const bsls::TimeInterval k_TEN_SECONDS(10, 0);
 
+/// On Windows, the timed wait in the guard thread may return early by up to
+/// one timer tick (15.625ms by default), so allow that much slack when
+/// determining whether a duration may have elapsed.
+#ifdef BSLS_PLATFORM_OS_WINDOWS
+const bsls::TimeInterval k_SLACK(0, 15625000);
+#else
+const bsls::TimeInterval k_SLACK(0, 0);
+#endif
+
 /// Return `true` if the specified `obj` is guarding, or if the specified
 /// `duration` may have elapsed since the specified `start` (a time from the
 /// monotonic clock taken before `guard` was called), and `false` otherwise.
@@ -184,17 +193,80 @@ bool isGuardingOrExpired(const Obj&                obj,
                          const bsls::TimeInterval& start,
                          const bsls::TimeInterval& duration)
 {
-#ifdef BSLS_PLATFORM_OS_WINDOWS
-    const bsls::TimeInterval k_SLACK(0, 15625000);
-#else
-    const bsls::TimeInterval k_SLACK(0, 0);
-#endif
-
     const bool               guarding = obj.isGuarding();
     const bsls::TimeInterval elapsed  =
                                  bsls::SystemTime::nowMonotonicClock() - start;
 
     return guarding || duration <= elapsed + k_SLACK;
+}
+
+/// Return `true` if `*s_copiedText_p` is empty, or if the specified
+/// `duration` may have elapsed since the specified `start` (a time from the
+/// monotonic clock taken before `guard` was called), and `false` otherwise.
+/// On a heavily loaded host the calling thread may be descheduled past the
+/// expiration, so the expiration handler is required not to have been
+/// invoked only if the duration has not yet elapsed.  Note that the text is
+/// read before the time, and that on Windows the timed wait in the guard
+/// thread may return early by up to one timer tick (15.625ms by default).
+bool isCopiedTextEmptyOrExpired(const bsls::TimeInterval& start,
+                                const bsls::TimeInterval& duration)
+{
+    const bool               empty   = compareCopiedText("");
+    const bsls::TimeInterval elapsed =
+                                 bsls::SystemTime::nowMonotonicClock() - start;
+
+    return empty || duration <= elapsed + k_SLACK;
+}
+
+/// Clear `*s_copiedText_p`, guard the specified `obj` (which must use
+/// `copyTextHandler`) for the specified `duration` with the specified
+/// `text`, and then release it.  Return `true` if the expiration handler was
+/// not invoked, and `false` otherwise, in which case consume the post of
+/// the handler to `s_copyTextSemaphore`.  The handler may be invoked only if
+/// `duration` elapsed before `release` was called (as measured by a time
+/// from the monotonic clock taken just before calling `release`), which can
+/// happen if the calling thread is descheduled on a heavily loaded host.
+/// Note that `release` joins the guard thread, so the handler cannot be
+/// invoked after `release` returns, and that on Windows the timed wait in
+/// the guard thread may return early by up to one timer tick (15.625ms by
+/// default).  Also note that the time is necessarily taken before `release`
+/// locks the internal mutex, so if the calling thread is descheduled in that
+/// narrow window, the duration may elapse and the handler may be invoked
+/// without the duration having elapsed by the time taken, causing a false
+/// failure.  Taking the time after `release` returns instead would make the
+/// check pass trivially, so it could not detect a `release` that fails to
+/// cancel a pending expiration.
+bool guardAndRelease(Obj                       *obj,
+                     const bsls::TimeInterval&  duration,
+                     const char                *text)
+{
+    assignCopiedText("");
+
+    ASSERT(false == obj->isGuarding());
+
+    const bsls::TimeInterval start = bsls::SystemTime::nowMonotonicClock();
+
+    ASSERT(0 == obj->guard(duration, text));
+
+    ASSERT(isGuardingOrExpired(*obj, start, duration));
+    ASSERT(isCopiedTextEmptyOrExpired(start, duration));
+
+    const bsls::TimeInterval releaseStart =
+                                         bsls::SystemTime::nowMonotonicClock();
+
+    obj->release();
+
+    ASSERT(false == obj->isGuarding());
+
+    if (compareCopiedText("")) {
+        return true;                                                  // RETURN
+    }
+
+    ASSERT(compareCopiedText(text));
+    ASSERTV(releaseStart - start, duration <= releaseStart - start + k_SLACK);
+    ASSERT(0 == s_copyTextSemaphore.tryWait());
+
+    return false;
 }
 
 // ============================================================================
@@ -659,11 +731,15 @@ int main(int argc, char *argv[])
 
                     ASSERT(false == X.isGuarding());
 
-                    ASSERT(0 == mX.guard(bsls::TimeInterval(0, 100000000),
-                                         "a"));
+                    const bsls::TimeInterval k_DURATION(0, 100000000);
 
-                    ASSERT(true == X.isGuarding());
-                    ASSERT(compareCopiedText(""));
+                    const bsls::TimeInterval start =
+                                         bsls::SystemTime::nowMonotonicClock();
+
+                    ASSERT(0 == mX.guard(k_DURATION, "a"));
+
+                    ASSERT(isGuardingOrExpired(X, start, k_DURATION));
+                    ASSERT(isCopiedTextEmptyOrExpired(start, k_DURATION));
 
                     ASSERT(bslmt::TimedSemaphore::e_TIMED_OUT !=
                            s_copyTextSemaphore.timedWait(
@@ -678,14 +754,18 @@ int main(int argc, char *argv[])
 
                     ASSERT(false == X.isGuarding());
 
-                    ASSERT(0 == mX.guard(bsls::TimeInterval(0, 400000000),
-                                         "b"));
+                    const bsls::TimeInterval k_DURATION(0, 400000000);
 
-                    ASSERT(true == X.isGuarding());
-                    ASSERT(compareCopiedText(""));
+                    const bsls::TimeInterval start =
+                                         bsls::SystemTime::nowMonotonicClock();
+
+                    ASSERT(0 == mX.guard(k_DURATION, "b"));
+
+                    ASSERT(isGuardingOrExpired(X, start, k_DURATION));
+                    ASSERT(isCopiedTextEmptyOrExpired(start, k_DURATION));
 
                     bslmt::ThreadUtil::microSleep(200000);
-                    ASSERT(compareCopiedText(""));
+                    ASSERT(isCopiedTextEmptyOrExpired(start, k_DURATION));
 
                     ASSERT(bslmt::TimedSemaphore::e_TIMED_OUT !=
                            s_copyTextSemaphore.timedWait(
@@ -704,11 +784,15 @@ int main(int argc, char *argv[])
 
                     ASSERT(false == X.isGuarding());
 
-                    ASSERT(0 == mX.guard(bsls::TimeInterval(0, 100000000),
-                                         "a"));
+                    const bsls::TimeInterval k_DURATION(0, 100000000);
 
-                    ASSERT(true  == X.isGuarding());
-                    ASSERT(compareCopiedText(""));
+                    const bsls::TimeInterval start =
+                                         bsls::SystemTime::nowMonotonicClock();
+
+                    ASSERT(0 == mX.guard(k_DURATION, "a"));
+
+                    ASSERT(isGuardingOrExpired(X, start, k_DURATION));
+                    ASSERT(isCopiedTextEmptyOrExpired(start, k_DURATION));
 
                     ASSERT(bslmt::TimedSemaphore::e_TIMED_OUT !=
                            s_copyTextSemaphore.timedWait(
@@ -727,20 +811,19 @@ int main(int argc, char *argv[])
             {
                 Obj mX(&copyTextHandler);  const Obj& X = mX;
 
+                // On a heavily loaded host, the guard may expire before it
+                // is released, so retry a few times.
+
+                const int k_MAX_ATTEMPTS = 5;
+
                 {
-                    assignCopiedText("");
-
-                    ASSERT(false == X.isGuarding());
-
-                    ASSERT(0 == mX.guard(bsls::TimeInterval(0, 100000000),
-                                         "a"));
-
-                    ASSERT(true  == X.isGuarding());
-                    ASSERT(compareCopiedText(""));
-
-                    mX.release();
-
-                    ASSERT(false == X.isGuarding());
+                    int attempt = 1;
+                    while (!guardAndRelease(&mX,
+                                            bsls::TimeInterval(0, 100000000),
+                                            "a")
+                        && attempt < k_MAX_ATTEMPTS) {
+                        ++attempt;
+                    }
                     ASSERT(compareCopiedText(""));
 
                     bslmt::ThreadUtil::microSleep(200000);
@@ -749,19 +832,13 @@ int main(int argc, char *argv[])
                     ASSERT(false == X.isGuarding());
                 }
                 {
-                    assignCopiedText("");
-
-                    ASSERT(false == X.isGuarding());
-
-                    ASSERT(0 == mX.guard(bsls::TimeInterval(0, 400000000),
-                                         "b"));
-
-                    ASSERT(true  == X.isGuarding());
-                    ASSERT(compareCopiedText(""));
-
-                    mX.release();
-
-                    ASSERT(false == X.isGuarding());
+                    int attempt = 1;
+                    while (!guardAndRelease(&mX,
+                                            bsls::TimeInterval(0, 400000000),
+                                            "b")
+                        && attempt < k_MAX_ATTEMPTS) {
+                        ++attempt;
+                    }
                     ASSERT(compareCopiedText(""));
 
                     bslmt::ThreadUtil::microSleep(200000);
@@ -809,9 +886,14 @@ int main(int argc, char *argv[])
         {
             Obj mX(&copyTextHandler);
 
-            ASSERT(0 == mX.guard(bsls::TimeInterval(0, 100000000), "a"));
+            const bsls::TimeInterval k_DURATION(0, 100000000);
 
-            ASSERT(compareCopiedText(""));
+            const bsls::TimeInterval start =
+                                         bsls::SystemTime::nowMonotonicClock();
+
+            ASSERT(0 == mX.guard(k_DURATION, "a"));
+
+            ASSERT(isCopiedTextEmptyOrExpired(start, k_DURATION));
 
             ASSERT(bslmt::TimedSemaphore::e_TIMED_OUT !=
                    s_copyTextSemaphore.timedWait(

@@ -3005,14 +3005,21 @@ bool testCallbacks(int                  *failures,
     }
 
     x.start();
-    float delta = .5;
-    microSleep(static_cast<int>(totalTime + delta) * DECI_SEC_IN_MICRO_SEC, 0);
+    double delta = .5;
+    microSleep(static_cast<int>((totalTime + delta) * DECI_SEC_IN_MICRO_SEC),
+               0);
+
+    // `microSleep` often oversleeps (by a lot), so measure the actual times
+    // (in deci-seconds since `now`) at which the scheduler is asked to stop,
+    // and at which it has stopped.  Clock executions due before `stopTime`,
+    // less the lateness tolerated by `TestClass::callback`, must have
+    // happened, and those due after `finishTime` cannot have.
+
+    const double stopTime = (u::now() - now).totalSecondsAsDouble() * 10;
     x.stop();
-    double finishTime = u::now().totalSecondsAsDouble();
-    finishTime = (finishTime - now.totalSecondsAsDouble()) * 10 - delta;
-    // if the `microSleep` method slept for exactly how long we asked it to,
-    // `finishTime` should equal totalTime, but microSleep often lags.  By a
-    // lot.
+    const double finishTime = (u::now() - now).totalSecondsAsDouble() * 10;
+    const double tolerance  =
+                            k_ALLOWABLE_DIFFERENCE.totalSecondsAsDouble() * 10;
 
     bool result = true;
     for (int i = 0; i < NUM_DATA; ++i) {
@@ -3039,14 +3046,20 @@ bool testCallbacks(int                  *failures,
         }
         if (ISCLOCK) {
             if (!testObjects[i]->delayed()) {
-                // this formula is bogus in general but works for the data
-                // and relies on totalTime being a float
-                int n1 = static_cast<int>((finishTime - STARTTIME)
+                // `n1` and `n3` are the number of executions due before
+                // `stopTime - tolerance` and `finishTime`, respectively.
+
+                const double minTime = stopTime - tolerance;
+                int n1 = minTime < STARTTIME
+                       ? 0
+                       : static_cast<int>((minTime - STARTTIME)
                                                        / PERIODICINTERVAL) + 1;
                 int n2 = testObjects[i]->numExecuted();
+                int n3 = static_cast<int>((finishTime - STARTTIME)
+                                                       / PERIODICINTERVAL) + 1;
                 if (assertOnFailure) {
-                    LOOP3_ASSERTT(LINE, n1, n2, n1 == n2);
-                } else if (n1 != n2) {
+                    LOOP4_ASSERTT(LINE, n1, n2, n3, n1 <= n2 && n2 <= n3);
+                } else if (n2 < n1 || n3 < n2) {
                     result = false;
                     *failures += 10000; // idem
                 }
@@ -8049,6 +8062,12 @@ int main(int argc, char *argv[])
                  << "\n===================================================="
                  << endl;
 
+        // Each of up to 10 runs of the first table takes over 6 seconds, so
+        // allow more time than the default on heavily loaded hosts.
+
+        ASSERT(0 == completionGuard.guard(bsls::TimeInterval(270, 0),
+                                          bsl::format("case {}", test)));
+
         const int ATTEMPTS = 9;
         const int SUCCESS_THRESHOLD = 1;
         const int ALLOWED_DEVIATIONS = 1;
@@ -8093,7 +8112,9 @@ int main(int argc, char *argv[])
                 { L_,         49,   false,        0,            0,   false }
             };
             const int NUM_DATA = sizeof DATA / sizeof *DATA;
-            const float TOTAL_TIME =  29.;
+            // Stop late enough for all events to run within the tolerance.
+
+            const float TOTAL_TIME =  58.;
             TestClass *testObjects[NUM_DATA];
 
             int passed = 0, failed = 0, deviations = 0;
