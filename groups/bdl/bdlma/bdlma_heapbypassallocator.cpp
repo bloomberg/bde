@@ -9,6 +9,7 @@ BSLS_IDENT_RCSID(bdlma_heapbypassallocator_cpp,"$Id$ $CSID$")
 #include <bsls_bslexceptionutil.h>
 #include <bsls_platform.h>
 
+#include <bsl_limits.h>
 #include <bsl_new.h>
 
 #if defined(BSLS_PLATFORM_OS_WINDOWS)
@@ -122,6 +123,11 @@ HeapBypassAllocator::Chunk *HeapBypassAllocator::replenish(size_type size)
                  bsls::AlignmentUtil::roundUpToMaximalAlignment(sizeof(Chunk));
     size_type       chunkSize = d_chunkSize;
     while (chunkSize < size + chunkHeaderSize) {
+        if (chunkSize > bsl::numeric_limits<size_type>::max() / 2) {
+            // Doubling again would overflow; the request cannot be met.
+
+            bsls::BslExceptionUtil::throwBadAlloc();
+        }
         chunkSize *= 2;
     }
 

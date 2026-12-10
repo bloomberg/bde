@@ -14,6 +14,8 @@
 #include <bsl_cstdlib.h>    // `atoi`
 #include <bsl_cstring.h>    // `memcmp`
 #include <bsl_iostream.h>
+#include <bsl_limits.h>
+#include <bsl_new.h>
 #include <bsl_set.h>
 #include <bsl_vector.h>
 
@@ -123,6 +125,44 @@ int main(int argc, char *argv[])
     bsls::ReviewFailureHandlerGuard reviewGuard(&bsls::Review::failByAbort);
 
     switch (test) { case 0:
+      case 4: {
+        // --------------------------------------------------------------------
+        // TESTING REQUESTS LARGER THAN ANY CHUNK
+        //
+        // Concerns:
+        // 1. A request so large that no power-of-two chunk size can hold it
+        //    throws `bsl::bad_alloc` instead of looping forever while the
+        //    chunk size is doubled.
+        //
+        // Plan:
+        // 1. Request more than half the range of `size_type` and verify that
+        //    `bsl::bad_alloc` is thrown.  (C-1)
+        //
+        // Testing:
+        //   void *allocate(size_type size);
+        // --------------------------------------------------------------------
+
+        if (verbose) cout << "TESTING REQUESTS LARGER THAN ANY CHUNK\n"
+                             "======================================\n";
+
+#ifdef BDE_BUILD_TARGET_EXC
+        typedef bsls::Types::size_type size_type;
+
+        const size_type k_SIZE =
+                             bsl::numeric_limits<size_type>::max() / 2 + 1;
+
+        bdlma::HeapBypassAllocator mX;
+
+        bool caught = false;
+        try {
+            mX.allocate(k_SIZE);
+        }
+        catch (const bsl::bad_alloc&) {
+            caught = true;
+        }
+        ASSERT(caught);
+#endif
+      } break;
       case 3: {
         // --------------------------------------------------------------------
         // CONCURRENCY TEST
