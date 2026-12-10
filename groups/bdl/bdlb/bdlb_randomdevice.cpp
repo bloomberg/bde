@@ -55,7 +55,7 @@ int readFile(unsigned char *buffer, size_t numBytes, const char *filename)
             count = static_cast<int>(::read(fileData,
                                             buffer + fileDataLen,
                                             numBytes - fileDataLen));
-            if (count < 0)
+            if (count <= 0)  // error, or end of file
             {
                 rval = -2;
                 break;
