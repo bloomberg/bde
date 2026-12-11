@@ -350,7 +350,7 @@ int main(int argc, char *argv[])
     ball::RecordAttributes attributes(bdlt::CurrentTime::utc(), // time stamp
                                       processId,                // process id
                                       threadId,                 // thread id
-                                      kernelThreadId,           // kernel thread id
+                                      kernelThreadId,           // kthread id
                                       __FILE__,                 // filename
                                       __LINE__,                 // line number
                                       "ExampleCategory",        // category
