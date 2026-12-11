@@ -4167,9 +4167,12 @@ struct TestTypeCapabilities<bsl::string>
 template <class TYPE>
 void checkTestTypeCapabilities()
 {
-    typedef TestTypeCapabilities<TYPE> Caps;
+    // Below C++11 there is nothing to check against, and `Caps` would be
+    // unused.
 
 #ifdef BSLS_LIBRARYFEATURES_HAS_CPP11_BASELINE_LIBRARY
+    typedef TestTypeCapabilities<TYPE> Caps;
+
     BSLMF_ASSERT(Caps::DefaultConstructible::value ==
                                    std::is_default_constructible<TYPE>::value);
     BSLMF_ASSERT(Caps::ConstructibleFromInt::value ==
@@ -4182,7 +4185,6 @@ void checkTestTypeCapabilities()
                                          std::is_copy_assignable<TYPE>::value);
     BSLMF_ASSERT(Caps::MoveAssignable::value ==
                                          std::is_move_assignable<TYPE>::value);
-#endif
 #ifdef BSLS_LIBRARYFEATURES_HAS_CPP17_BASELINE_LIBRARY
     BSLMF_ASSERT(Caps::Swappable::value == std::is_swappable<TYPE>::value);
 #endif
@@ -4190,6 +4192,7 @@ void checkTestTypeCapabilities()
     BSLMF_ASSERT(Caps::EqualityComparable::value ==
                                              std::equality_comparable<TYPE>);
 #endif
+#endif  // BSLS_LIBRARYFEATURES_HAS_CPP11_BASELINE_LIBRARY
 }
 
                           // ========================
