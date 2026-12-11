@@ -26,6 +26,7 @@
 #include <bslma_testallocator.h>
 #include <bslma_testallocatormonitor.h>
 
+#include <bslmf_ismemberfunctionpointer.h>
 #include <bslmf_ismemberpointer.h>
 #include <bslmf_ispointer.h>
 #include <bslmf_isreferencewrapper.h>
@@ -1848,12 +1849,11 @@ inline bool isNullImp(const TYPE&, bsl::false_type /* is pointer */) {
 template <class TYPE>
 inline bool isNull(const TYPE& p)
 {
-    static const bool IS_POINTER =
+    static const bool k_IS_POINTER =
         bsl::is_pointer<TYPE>::value ||
-        bslmf::IsFunctionPointer<TYPE>::value ||
-        bslmf::IsMemberFunctionPointer<TYPE>::value;
+        bsl::is_member_function_pointer<TYPE>::value;
 
-    return isNullImp(p, bsl::integral_constant<bool, IS_POINTER>());
+    return isNullImp(p, bsl::integral_constant<bool, k_IS_POINTER>());
 }
 
 /// This overload of `isNull` returns true for `nullptr_t`.
