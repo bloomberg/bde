@@ -103,18 +103,21 @@ BSLS_IDENT("$Id: $")
 
 #include <bslscm_version.h>
 
-#include <bslmf_if.h>
 #include <bslmf_integralconstant.h>
 #include <bslmf_removecv.h>
-#include <bslmf_tag.h>
 #include <bslmf_typelist.h>
 
 #include <bsls_compilerfeatures.h>
 
+#ifndef BDE_DONT_ALLOW_TRANSITIVE_INCLUDES
+# include <bslmf_if.h>
+# include <bslmf_tag.h>
+#endif  // BDE_DONT_ALLOW_TRANSITIVE_INCLUDES
+
 #if BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES
 // clang-format off
 // Include version that can be compiled with C++03
-// Generated on Wed Dec 16 17:50:36 2026
+// Generated on Wed Dec 16 17:51:39 2026
 // Command line: sim_cpp11_features bslmf_memberfunctionpointertraits.h
 
 # define COMPILING_BSLMF_MEMBERFUNCTIONPOINTERTRAITS_H
@@ -128,7 +131,7 @@ namespace BloombergLP {
 namespace bslmf {
 
 /// Forward declaration.
-template <class t_PROTOTYPE, class t_TEST_PROTOTYPE>
+template <class t_PROTOTYPE>
 struct MemberFunctionPointerTraits_Imp;
 
                      // ==================================
@@ -143,7 +146,6 @@ struct MemberFunctionPointerTraits_Imp;
 template <class t_PROTOTYPE>
 struct MemberFunctionPointerTraits
 : MemberFunctionPointerTraits_Imp<
-      typename bsl::remove_cv<t_PROTOTYPE>::type,
       typename bsl::remove_cv<t_PROTOTYPE>::type> {
 };
 
@@ -164,85 +166,14 @@ struct IsMemberFunctionPointer
 
 // ---- Anything below this line is implementation specific.  Do not use. ----
 
-                // -------------------------------------------
-                // class MemberFunctionPointerTraits_ClassType
-                // -------------------------------------------
-
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES // $var-args=14
-
-/// This `class` determines whether the specified `t_PROTOTYPE` is a
-/// `const`, `volatile` or `noexcept` member function of the specified
-/// `t_TYPE`.  The `Type` member is a correctly const and/or volatile
-/// qualified version of `t_TYPE`.  This metafunction is necessary because
-/// some old compilers do not correctly dispatch to the correct partial
-/// specialization of `MemberFunctionPointerTraits_Imp` based on
-/// cv-qualification of the member-function pointer.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
-          class    t_TYPE,
-          class... t_ARGS>
-class MemberFunctionPointerTraits_ClassType {
-
-    typedef Tag<0> NonCVTag;            // non-`const`, non-`volatile`
-    typedef Tag<1> ConstTag;            // `const`
-    typedef Tag<2> VolTag;              // `volatile`
-    typedef Tag<3> ConstVolTag;         // `const volatile`
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;    // non-`const`, non-`volatile`,
-                                        // `noexcept`
-    typedef Tag<5> ConstNoExceptTag;    // `const`, `noexcept`
-    typedef Tag<6> VolNoExceptTag;      // `volatile`, `noexcept`
-    typedef Tag<7> ConstVolNoExceptTag; // `const`, `volatile`, `noexcept`
-#endif  // BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS...));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS...) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS...) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS...) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS...) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS...) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS...) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS...)
-                                                      const volatile noexcept);
-#endif  // BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
-
-  public:
-    // TYPES
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    /// Depending on `IS_CONST`, add or do not add a const qualifier to
-    /// `t_TYPE`.
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    /// Depending on `IS_VOLATILE`, add or do not add a volatile qualifier
-    /// to `t_TYPE`.
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif
-
-
                    // --------------------------------------
                    // struct MemberFunctionPointerTraits_Imp
                    // --------------------------------------
 
 /// Implementation of `MemberFunctionPointerTraits`, containing the actual
 /// traits types.  This primary template is instantiated when `t_PROTOTYPE`
-/// does not match a pointer-to-member-function type.  In actual use,
-/// `t_PROTOTYPE` and `t_TEST_PROTOTYPE` are the same, but specializations
-/// treat `t_PROTOTYPE` as an opaque type and `t_TEST_PROTOTYPE` as a
-/// pattern match.  This redundancy is needed to work around some old
-/// compiler bugs.
-template <class t_PROTOTYPE, class t_TEST_PROTOTYPE>
+/// does not match a pointer-to-member-function type.
+template <class t_PROTOTYPE>
 struct MemberFunctionPointerTraits_Imp {
 
     enum {
@@ -253,15 +184,12 @@ struct MemberFunctionPointerTraits_Imp {
 // SPECIALIZATIONS
 #if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES // $var-args=14
 
-/// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only non-cv member functions, but some older
-/// compilers might match this to any member function.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// Specialization to determine the traits of a pointer to non-cv-qualified
+/// member function.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)> {
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -269,24 +197,17 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only const member functions, but some older
-/// compilers might match this to any member function.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// Specialization to determine the traits of a pointer to const member
+/// function.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const> {
 
     enum {
@@ -295,24 +216,17 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only volatile member functions, but some older
-/// compilers might match this to any member function.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// Specialization to determine the traits of a pointer to volatile member
+/// function.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) volatile> {
 
     enum {
@@ -322,24 +236,17 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only const volatile member functions, but some older
-/// compilers might match this to any member function.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// Specialization to determine the traits of a pointer to const volatile
+/// member function.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const volatile> {
 
     enum {
@@ -348,11 +255,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
@@ -361,15 +264,12 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
-/// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only non-cv `noexcept` member functions, but some older
-/// compilers might match this to any member function.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// Specialization to determine the traits of a pointer to non-cv-qualified
+/// `noexcept` member function.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            noexcept> {
 
     enum {
@@ -378,24 +278,17 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 1
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only const `noexcept` member functions, but some older
-/// compilers might match this to any member function.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// Specialization to determine the traits of a pointer to const `noexcept`
+/// member function.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const noexcept> {
 
     enum {
@@ -404,24 +297,17 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 1
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only volatile `noexcept` member functions, but some
-/// older compilers might match this to any member function.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// Specialization to determine the traits of a pointer to volatile `noexcept`
+/// member function.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) volatile noexcept> {
 
     enum {
@@ -431,24 +317,17 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 1
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only const volatile `noexcept` member functions, but
-/// some older compilers might match this to any member function.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// Specialization to determine the traits of a pointer to const volatile
+/// `noexcept` member function.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const volatile noexcept> {
 
     enum {
@@ -457,11 +336,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 1
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
@@ -470,15 +345,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 #ifdef BSLS_COMPILERFEATURES_FULL_CPP11
 
 /// Specialization to determine the traits of a pointer to member function
-/// ref-qualified with `&`.  The workarounds for older compilers are not needed
-/// because only more modern compilers support ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
-    t_RETURN (t_TYPE::*)(t_ARGS...)&> {
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)&> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -492,15 +363,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const member
-/// function ref-qualified with `&`.  The workarounds for older compilers are
-/// not needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const&> {
 
     enum {
@@ -515,15 +382,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 };
 
 /// Specialization to determine the traits of a pointer to volatile member
-/// function ref-qualified with `&`.  The workarounds for older compilers are
-/// not needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) volatile&> {
 
     enum {
@@ -538,15 +401,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const volatile
-/// member function ref-qualified with `&`.  The workarounds for older
-/// compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// member function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const volatile&> {
 
     enum {
@@ -563,15 +422,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
 /// Specialization to determine the traits of a pointer to `noexcept` member
-/// function ref-qualified with `&`.  The workarounds for older compilers are
-/// not needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...) &
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...) &
                                            noexcept> {
 
     enum {
@@ -586,15 +441,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 };
 
 /// Specialization to determine the traits of a pointer to const `noexcept`
-/// member function ref-qualified with `&`.  The workarounds for older
-/// compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// member function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) const & noexcept> {
 
     enum {
@@ -609,15 +460,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to volatile `noexcept`
-/// member function ref-qualified with `&`.  The workarounds for older
-/// compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// member function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) volatile & noexcept> {
 
     enum {
@@ -632,15 +479,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const volatile
-/// `noexcept` member function ref-qualified with `&`.  The workarounds for
-/// older compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// `noexcept` member function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) const volatile & noexcept> {
 
     enum {
@@ -657,16 +500,11 @@ struct MemberFunctionPointerTraits_Imp<
 #endif  // BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
 /// Specialization to determine the traits of a pointer to member function
-/// ref-qualified with `&&`.  The workarounds for older compilers are not
-/// needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
-    t_RETURN (t_TYPE::*)(t_ARGS...) &&> {
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...) &&> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -680,15 +518,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const member
-/// function ref-qualified with `&&`.  The workarounds for older compilers are
-/// not needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const&&> {
 
     enum {
@@ -703,15 +537,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 };
 
 /// Specialization to determine the traits of a pointer to volatile member
-/// function ref-qualified with `&&`.  The workarounds for older compilers are
-/// not needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) volatile&&> {
 
     enum {
@@ -726,15 +556,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const volatile
-/// member function ref-qualified with `&&`.  The workarounds for older
-/// compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// member function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const volatile&&> {
 
     enum {
@@ -751,15 +577,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
 /// Specialization to determine the traits of a pointer to `noexcept` member
-/// function ref-qualified with `&&`.  The workarounds for older compilers are
-/// not needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...) &&
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...) &&
                                            noexcept> {
 
     enum {
@@ -774,15 +596,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 };
 
 /// Specialization to determine the traits of a pointer to const `noexcept`
-/// member function ref-qualified with `&&`.  The workarounds for older
-/// compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// member function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) const && noexcept> {
 
     enum {
@@ -797,15 +615,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to volatile `noexcept`
-/// member function ref-qualified with `&&`.  The workarounds for older
-/// compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// member function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) volatile && noexcept> {
 
     enum {
@@ -820,15 +634,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const volatile
-/// `noexcept` member function ref-qualified with `&&`.  The workarounds for
-/// older compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// `noexcept` member function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) const volatile && noexcept> {
 
     enum {

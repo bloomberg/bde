@@ -21,7 +21,7 @@
 // regions of C++11 code, then this header contains no code and is not
 // '#include'd in the original header.
 //
-// Generated on Wed Dec 16 17:50:36 2026
+// Generated on Wed Dec 16 17:51:39 2026
 // Command line: sim_cpp11_features bslmf_memberfunctionpointertraits.h
 
 #ifdef COMPILING_BSLMF_MEMBERFUNCTIONPOINTERTRAITS_H
@@ -30,7 +30,7 @@ namespace BloombergLP {
 namespace bslmf {
 
 /// Forward declaration.
-template <class t_PROTOTYPE, class t_TEST_PROTOTYPE>
+template <class t_PROTOTYPE>
 struct MemberFunctionPointerTraits_Imp;
 
                      // ==================================
@@ -45,7 +45,6 @@ struct MemberFunctionPointerTraits_Imp;
 template <class t_PROTOTYPE>
 struct MemberFunctionPointerTraits
 : MemberFunctionPointerTraits_Imp<
-      typename bsl::remove_cv<t_PROTOTYPE>::type,
       typename bsl::remove_cv<t_PROTOTYPE>::type> {
 };
 
@@ -66,1745 +65,14 @@ struct IsMemberFunctionPointer
 
 // ---- Anything below this line is implementation specific.  Do not use. ----
 
-                // -------------------------------------------
-                // class MemberFunctionPointerTraits_ClassType
-                // -------------------------------------------
-
-#if BSLS_COMPILERFEATURES_SIMULATE_VARIADIC_TEMPLATES
-// {{{ BEGIN GENERATED CODE
-// Command line: sim_cpp11_features bslmf_memberfunctionpointertraits.h
-#ifndef BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT
-#define BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT 14
-#endif
-#ifndef BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A
-#define BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT
-#endif
-
-template <class t_PROTOTYPE,
-          class t_RETURN,
-          class t_TYPE
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 0
-        , class t_ARGS_0 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 0
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 1
-        , class t_ARGS_1 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 1
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 2
-        , class t_ARGS_2 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 2
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 3
-        , class t_ARGS_3 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 3
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 4
-        , class t_ARGS_4 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 4
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 5
-        , class t_ARGS_5 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 5
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 6
-        , class t_ARGS_6 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 6
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 7
-        , class t_ARGS_7 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 7
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 8
-        , class t_ARGS_8 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 8
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 9
-        , class t_ARGS_9 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 9
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 10
-        , class t_ARGS_10 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 10
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 11
-        , class t_ARGS_11 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 11
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 12
-        , class t_ARGS_12 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 12
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 13
-        , class t_ARGS_13 = BSLS_COMPILERFEATURES_NILT
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 13
-        , class = BSLS_COMPILERFEATURES_NILT>
-class MemberFunctionPointerTraits_ClassType;
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 0
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)());
-    static ConstTag test(t_RETURN (t_TYPE::*)() const);
-    static VolTag test(t_RETURN (t_TYPE::*)() volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)() const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)() noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)() const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)() volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)()
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 0
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 1
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 1
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 2
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 2
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 3
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02,
-                                                           class t_ARGS_03>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02,
-                                                                   t_ARGS_03> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02,
-                                            t_ARGS_03) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02,
-                                                          t_ARGS_03) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02,
-                                                 t_ARGS_03) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02,
-                                                         t_ARGS_03)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 3
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 4
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02,
-                                                           class t_ARGS_03,
-                                                           class t_ARGS_04>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02,
-                                                                   t_ARGS_03,
-                                                                   t_ARGS_04> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02,
-                                            t_ARGS_03,
-                                            t_ARGS_04) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02,
-                                                          t_ARGS_03,
-                                                          t_ARGS_04) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02,
-                                                 t_ARGS_03,
-                                                 t_ARGS_04) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02,
-                                                         t_ARGS_03,
-                                                         t_ARGS_04)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 4
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 5
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02,
-                                                           class t_ARGS_03,
-                                                           class t_ARGS_04,
-                                                           class t_ARGS_05>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02,
-                                                                   t_ARGS_03,
-                                                                   t_ARGS_04,
-                                                                   t_ARGS_05> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02,
-                                            t_ARGS_03,
-                                            t_ARGS_04,
-                                            t_ARGS_05) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02,
-                                                          t_ARGS_03,
-                                                          t_ARGS_04,
-                                                          t_ARGS_05) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02,
-                                                 t_ARGS_03,
-                                                 t_ARGS_04,
-                                                 t_ARGS_05) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02,
-                                                         t_ARGS_03,
-                                                         t_ARGS_04,
-                                                         t_ARGS_05)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 5
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 6
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02,
-                                                           class t_ARGS_03,
-                                                           class t_ARGS_04,
-                                                           class t_ARGS_05,
-                                                           class t_ARGS_06>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02,
-                                                                   t_ARGS_03,
-                                                                   t_ARGS_04,
-                                                                   t_ARGS_05,
-                                                                   t_ARGS_06> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02,
-                                            t_ARGS_03,
-                                            t_ARGS_04,
-                                            t_ARGS_05,
-                                            t_ARGS_06) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02,
-                                                          t_ARGS_03,
-                                                          t_ARGS_04,
-                                                          t_ARGS_05,
-                                                          t_ARGS_06) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02,
-                                                 t_ARGS_03,
-                                                 t_ARGS_04,
-                                                 t_ARGS_05,
-                                                 t_ARGS_06) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02,
-                                                         t_ARGS_03,
-                                                         t_ARGS_04,
-                                                         t_ARGS_05,
-                                                         t_ARGS_06)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 6
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 7
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02,
-                                                           class t_ARGS_03,
-                                                           class t_ARGS_04,
-                                                           class t_ARGS_05,
-                                                           class t_ARGS_06,
-                                                           class t_ARGS_07>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02,
-                                                                   t_ARGS_03,
-                                                                   t_ARGS_04,
-                                                                   t_ARGS_05,
-                                                                   t_ARGS_06,
-                                                                   t_ARGS_07> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02,
-                                            t_ARGS_03,
-                                            t_ARGS_04,
-                                            t_ARGS_05,
-                                            t_ARGS_06,
-                                            t_ARGS_07) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02,
-                                                          t_ARGS_03,
-                                                          t_ARGS_04,
-                                                          t_ARGS_05,
-                                                          t_ARGS_06,
-                                                          t_ARGS_07) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02,
-                                                 t_ARGS_03,
-                                                 t_ARGS_04,
-                                                 t_ARGS_05,
-                                                 t_ARGS_06,
-                                                 t_ARGS_07) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02,
-                                                         t_ARGS_03,
-                                                         t_ARGS_04,
-                                                         t_ARGS_05,
-                                                         t_ARGS_06,
-                                                         t_ARGS_07)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 7
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 8
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02,
-                                                           class t_ARGS_03,
-                                                           class t_ARGS_04,
-                                                           class t_ARGS_05,
-                                                           class t_ARGS_06,
-                                                           class t_ARGS_07,
-                                                           class t_ARGS_08>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02,
-                                                                   t_ARGS_03,
-                                                                   t_ARGS_04,
-                                                                   t_ARGS_05,
-                                                                   t_ARGS_06,
-                                                                   t_ARGS_07,
-                                                                   t_ARGS_08> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02,
-                                            t_ARGS_03,
-                                            t_ARGS_04,
-                                            t_ARGS_05,
-                                            t_ARGS_06,
-                                            t_ARGS_07,
-                                            t_ARGS_08) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02,
-                                                          t_ARGS_03,
-                                                          t_ARGS_04,
-                                                          t_ARGS_05,
-                                                          t_ARGS_06,
-                                                          t_ARGS_07,
-                                                          t_ARGS_08) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02,
-                                                 t_ARGS_03,
-                                                 t_ARGS_04,
-                                                 t_ARGS_05,
-                                                 t_ARGS_06,
-                                                 t_ARGS_07,
-                                                 t_ARGS_08) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02,
-                                                         t_ARGS_03,
-                                                         t_ARGS_04,
-                                                         t_ARGS_05,
-                                                         t_ARGS_06,
-                                                         t_ARGS_07,
-                                                         t_ARGS_08)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 8
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 9
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02,
-                                                           class t_ARGS_03,
-                                                           class t_ARGS_04,
-                                                           class t_ARGS_05,
-                                                           class t_ARGS_06,
-                                                           class t_ARGS_07,
-                                                           class t_ARGS_08,
-                                                           class t_ARGS_09>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02,
-                                                                   t_ARGS_03,
-                                                                   t_ARGS_04,
-                                                                   t_ARGS_05,
-                                                                   t_ARGS_06,
-                                                                   t_ARGS_07,
-                                                                   t_ARGS_08,
-                                                                   t_ARGS_09> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08,
-                                              t_ARGS_09));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08,
-                                              t_ARGS_09) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02,
-                                            t_ARGS_03,
-                                            t_ARGS_04,
-                                            t_ARGS_05,
-                                            t_ARGS_06,
-                                            t_ARGS_07,
-                                            t_ARGS_08,
-                                            t_ARGS_09) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08,
-                                                    t_ARGS_09) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02,
-                                                          t_ARGS_03,
-                                                          t_ARGS_04,
-                                                          t_ARGS_05,
-                                                          t_ARGS_06,
-                                                          t_ARGS_07,
-                                                          t_ARGS_08,
-                                                          t_ARGS_09) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08,
-                                                    t_ARGS_09) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02,
-                                                 t_ARGS_03,
-                                                 t_ARGS_04,
-                                                 t_ARGS_05,
-                                                 t_ARGS_06,
-                                                 t_ARGS_07,
-                                                 t_ARGS_08,
-                                                 t_ARGS_09) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02,
-                                                         t_ARGS_03,
-                                                         t_ARGS_04,
-                                                         t_ARGS_05,
-                                                         t_ARGS_06,
-                                                         t_ARGS_07,
-                                                         t_ARGS_08,
-                                                         t_ARGS_09)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 9
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 10
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02,
-                                                           class t_ARGS_03,
-                                                           class t_ARGS_04,
-                                                           class t_ARGS_05,
-                                                           class t_ARGS_06,
-                                                           class t_ARGS_07,
-                                                           class t_ARGS_08,
-                                                           class t_ARGS_09,
-                                                           class t_ARGS_10>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02,
-                                                                   t_ARGS_03,
-                                                                   t_ARGS_04,
-                                                                   t_ARGS_05,
-                                                                   t_ARGS_06,
-                                                                   t_ARGS_07,
-                                                                   t_ARGS_08,
-                                                                   t_ARGS_09,
-                                                                   t_ARGS_10> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08,
-                                              t_ARGS_09,
-                                              t_ARGS_10));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08,
-                                              t_ARGS_09,
-                                              t_ARGS_10) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02,
-                                            t_ARGS_03,
-                                            t_ARGS_04,
-                                            t_ARGS_05,
-                                            t_ARGS_06,
-                                            t_ARGS_07,
-                                            t_ARGS_08,
-                                            t_ARGS_09,
-                                            t_ARGS_10) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08,
-                                                    t_ARGS_09,
-                                                    t_ARGS_10) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02,
-                                                          t_ARGS_03,
-                                                          t_ARGS_04,
-                                                          t_ARGS_05,
-                                                          t_ARGS_06,
-                                                          t_ARGS_07,
-                                                          t_ARGS_08,
-                                                          t_ARGS_09,
-                                                          t_ARGS_10) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08,
-                                                    t_ARGS_09,
-                                                    t_ARGS_10) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02,
-                                                 t_ARGS_03,
-                                                 t_ARGS_04,
-                                                 t_ARGS_05,
-                                                 t_ARGS_06,
-                                                 t_ARGS_07,
-                                                 t_ARGS_08,
-                                                 t_ARGS_09,
-                                                 t_ARGS_10) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02,
-                                                         t_ARGS_03,
-                                                         t_ARGS_04,
-                                                         t_ARGS_05,
-                                                         t_ARGS_06,
-                                                         t_ARGS_07,
-                                                         t_ARGS_08,
-                                                         t_ARGS_09,
-                                                         t_ARGS_10)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 10
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 11
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02,
-                                                           class t_ARGS_03,
-                                                           class t_ARGS_04,
-                                                           class t_ARGS_05,
-                                                           class t_ARGS_06,
-                                                           class t_ARGS_07,
-                                                           class t_ARGS_08,
-                                                           class t_ARGS_09,
-                                                           class t_ARGS_10,
-                                                           class t_ARGS_11>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02,
-                                                                   t_ARGS_03,
-                                                                   t_ARGS_04,
-                                                                   t_ARGS_05,
-                                                                   t_ARGS_06,
-                                                                   t_ARGS_07,
-                                                                   t_ARGS_08,
-                                                                   t_ARGS_09,
-                                                                   t_ARGS_10,
-                                                                   t_ARGS_11> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08,
-                                              t_ARGS_09,
-                                              t_ARGS_10,
-                                              t_ARGS_11));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08,
-                                              t_ARGS_09,
-                                              t_ARGS_10,
-                                              t_ARGS_11) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02,
-                                            t_ARGS_03,
-                                            t_ARGS_04,
-                                            t_ARGS_05,
-                                            t_ARGS_06,
-                                            t_ARGS_07,
-                                            t_ARGS_08,
-                                            t_ARGS_09,
-                                            t_ARGS_10,
-                                            t_ARGS_11) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08,
-                                                    t_ARGS_09,
-                                                    t_ARGS_10,
-                                                    t_ARGS_11) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02,
-                                                          t_ARGS_03,
-                                                          t_ARGS_04,
-                                                          t_ARGS_05,
-                                                          t_ARGS_06,
-                                                          t_ARGS_07,
-                                                          t_ARGS_08,
-                                                          t_ARGS_09,
-                                                          t_ARGS_10,
-                                                          t_ARGS_11) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08,
-                                                    t_ARGS_09,
-                                                    t_ARGS_10,
-                                                    t_ARGS_11) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02,
-                                                 t_ARGS_03,
-                                                 t_ARGS_04,
-                                                 t_ARGS_05,
-                                                 t_ARGS_06,
-                                                 t_ARGS_07,
-                                                 t_ARGS_08,
-                                                 t_ARGS_09,
-                                                 t_ARGS_10,
-                                                 t_ARGS_11) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02,
-                                                         t_ARGS_03,
-                                                         t_ARGS_04,
-                                                         t_ARGS_05,
-                                                         t_ARGS_06,
-                                                         t_ARGS_07,
-                                                         t_ARGS_08,
-                                                         t_ARGS_09,
-                                                         t_ARGS_10,
-                                                         t_ARGS_11)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 11
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 12
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02,
-                                                           class t_ARGS_03,
-                                                           class t_ARGS_04,
-                                                           class t_ARGS_05,
-                                                           class t_ARGS_06,
-                                                           class t_ARGS_07,
-                                                           class t_ARGS_08,
-                                                           class t_ARGS_09,
-                                                           class t_ARGS_10,
-                                                           class t_ARGS_11,
-                                                           class t_ARGS_12>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02,
-                                                                   t_ARGS_03,
-                                                                   t_ARGS_04,
-                                                                   t_ARGS_05,
-                                                                   t_ARGS_06,
-                                                                   t_ARGS_07,
-                                                                   t_ARGS_08,
-                                                                   t_ARGS_09,
-                                                                   t_ARGS_10,
-                                                                   t_ARGS_11,
-                                                                   t_ARGS_12> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08,
-                                              t_ARGS_09,
-                                              t_ARGS_10,
-                                              t_ARGS_11,
-                                              t_ARGS_12));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08,
-                                              t_ARGS_09,
-                                              t_ARGS_10,
-                                              t_ARGS_11,
-                                              t_ARGS_12) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02,
-                                            t_ARGS_03,
-                                            t_ARGS_04,
-                                            t_ARGS_05,
-                                            t_ARGS_06,
-                                            t_ARGS_07,
-                                            t_ARGS_08,
-                                            t_ARGS_09,
-                                            t_ARGS_10,
-                                            t_ARGS_11,
-                                            t_ARGS_12) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08,
-                                                    t_ARGS_09,
-                                                    t_ARGS_10,
-                                                    t_ARGS_11,
-                                                    t_ARGS_12) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02,
-                                                          t_ARGS_03,
-                                                          t_ARGS_04,
-                                                          t_ARGS_05,
-                                                          t_ARGS_06,
-                                                          t_ARGS_07,
-                                                          t_ARGS_08,
-                                                          t_ARGS_09,
-                                                          t_ARGS_10,
-                                                          t_ARGS_11,
-                                                          t_ARGS_12) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08,
-                                                    t_ARGS_09,
-                                                    t_ARGS_10,
-                                                    t_ARGS_11,
-                                                    t_ARGS_12) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02,
-                                                 t_ARGS_03,
-                                                 t_ARGS_04,
-                                                 t_ARGS_05,
-                                                 t_ARGS_06,
-                                                 t_ARGS_07,
-                                                 t_ARGS_08,
-                                                 t_ARGS_09,
-                                                 t_ARGS_10,
-                                                 t_ARGS_11,
-                                                 t_ARGS_12) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02,
-                                                         t_ARGS_03,
-                                                         t_ARGS_04,
-                                                         t_ARGS_05,
-                                                         t_ARGS_06,
-                                                         t_ARGS_07,
-                                                         t_ARGS_08,
-                                                         t_ARGS_09,
-                                                         t_ARGS_10,
-                                                         t_ARGS_11,
-                                                         t_ARGS_12)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 12
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 13
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02,
-                                                           class t_ARGS_03,
-                                                           class t_ARGS_04,
-                                                           class t_ARGS_05,
-                                                           class t_ARGS_06,
-                                                           class t_ARGS_07,
-                                                           class t_ARGS_08,
-                                                           class t_ARGS_09,
-                                                           class t_ARGS_10,
-                                                           class t_ARGS_11,
-                                                           class t_ARGS_12,
-                                                           class t_ARGS_13>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02,
-                                                                   t_ARGS_03,
-                                                                   t_ARGS_04,
-                                                                   t_ARGS_05,
-                                                                   t_ARGS_06,
-                                                                   t_ARGS_07,
-                                                                   t_ARGS_08,
-                                                                   t_ARGS_09,
-                                                                   t_ARGS_10,
-                                                                   t_ARGS_11,
-                                                                   t_ARGS_12,
-                                                                   t_ARGS_13> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08,
-                                              t_ARGS_09,
-                                              t_ARGS_10,
-                                              t_ARGS_11,
-                                              t_ARGS_12,
-                                              t_ARGS_13));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08,
-                                              t_ARGS_09,
-                                              t_ARGS_10,
-                                              t_ARGS_11,
-                                              t_ARGS_12,
-                                              t_ARGS_13) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02,
-                                            t_ARGS_03,
-                                            t_ARGS_04,
-                                            t_ARGS_05,
-                                            t_ARGS_06,
-                                            t_ARGS_07,
-                                            t_ARGS_08,
-                                            t_ARGS_09,
-                                            t_ARGS_10,
-                                            t_ARGS_11,
-                                            t_ARGS_12,
-                                            t_ARGS_13) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08,
-                                                    t_ARGS_09,
-                                                    t_ARGS_10,
-                                                    t_ARGS_11,
-                                                    t_ARGS_12,
-                                                    t_ARGS_13) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02,
-                                                          t_ARGS_03,
-                                                          t_ARGS_04,
-                                                          t_ARGS_05,
-                                                          t_ARGS_06,
-                                                          t_ARGS_07,
-                                                          t_ARGS_08,
-                                                          t_ARGS_09,
-                                                          t_ARGS_10,
-                                                          t_ARGS_11,
-                                                          t_ARGS_12,
-                                                          t_ARGS_13) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08,
-                                                    t_ARGS_09,
-                                                    t_ARGS_10,
-                                                    t_ARGS_11,
-                                                    t_ARGS_12,
-                                                    t_ARGS_13) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02,
-                                                 t_ARGS_03,
-                                                 t_ARGS_04,
-                                                 t_ARGS_05,
-                                                 t_ARGS_06,
-                                                 t_ARGS_07,
-                                                 t_ARGS_08,
-                                                 t_ARGS_09,
-                                                 t_ARGS_10,
-                                                 t_ARGS_11,
-                                                 t_ARGS_12,
-                                                 t_ARGS_13) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02,
-                                                         t_ARGS_03,
-                                                         t_ARGS_04,
-                                                         t_ARGS_05,
-                                                         t_ARGS_06,
-                                                         t_ARGS_07,
-                                                         t_ARGS_08,
-                                                         t_ARGS_09,
-                                                         t_ARGS_10,
-                                                         t_ARGS_11,
-                                                         t_ARGS_12,
-                                                         t_ARGS_13)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 13
-
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 14
-template <class t_PROTOTYPE, class t_RETURN, class t_TYPE, class t_ARGS_01,
-                                                           class t_ARGS_02,
-                                                           class t_ARGS_03,
-                                                           class t_ARGS_04,
-                                                           class t_ARGS_05,
-                                                           class t_ARGS_06,
-                                                           class t_ARGS_07,
-                                                           class t_ARGS_08,
-                                                           class t_ARGS_09,
-                                                           class t_ARGS_10,
-                                                           class t_ARGS_11,
-                                                           class t_ARGS_12,
-                                                           class t_ARGS_13,
-                                                           class t_ARGS_14>
-class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
-                                                                   t_ARGS_01,
-                                                                   t_ARGS_02,
-                                                                   t_ARGS_03,
-                                                                   t_ARGS_04,
-                                                                   t_ARGS_05,
-                                                                   t_ARGS_06,
-                                                                   t_ARGS_07,
-                                                                   t_ARGS_08,
-                                                                   t_ARGS_09,
-                                                                   t_ARGS_10,
-                                                                   t_ARGS_11,
-                                                                   t_ARGS_12,
-                                                                   t_ARGS_13,
-                                                                   t_ARGS_14> {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08,
-                                              t_ARGS_09,
-                                              t_ARGS_10,
-                                              t_ARGS_11,
-                                              t_ARGS_12,
-                                              t_ARGS_13,
-                                              t_ARGS_14));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                              t_ARGS_02,
-                                              t_ARGS_03,
-                                              t_ARGS_04,
-                                              t_ARGS_05,
-                                              t_ARGS_06,
-                                              t_ARGS_07,
-                                              t_ARGS_08,
-                                              t_ARGS_09,
-                                              t_ARGS_10,
-                                              t_ARGS_11,
-                                              t_ARGS_12,
-                                              t_ARGS_13,
-                                              t_ARGS_14) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                            t_ARGS_02,
-                                            t_ARGS_03,
-                                            t_ARGS_04,
-                                            t_ARGS_05,
-                                            t_ARGS_06,
-                                            t_ARGS_07,
-                                            t_ARGS_08,
-                                            t_ARGS_09,
-                                            t_ARGS_10,
-                                            t_ARGS_11,
-                                            t_ARGS_12,
-                                            t_ARGS_13,
-                                            t_ARGS_14) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08,
-                                                    t_ARGS_09,
-                                                    t_ARGS_10,
-                                                    t_ARGS_11,
-                                                    t_ARGS_12,
-                                                    t_ARGS_13,
-                                                    t_ARGS_14) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                          t_ARGS_02,
-                                                          t_ARGS_03,
-                                                          t_ARGS_04,
-                                                          t_ARGS_05,
-                                                          t_ARGS_06,
-                                                          t_ARGS_07,
-                                                          t_ARGS_08,
-                                                          t_ARGS_09,
-                                                          t_ARGS_10,
-                                                          t_ARGS_11,
-                                                          t_ARGS_12,
-                                                          t_ARGS_13,
-                                                          t_ARGS_14) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                    t_ARGS_02,
-                                                    t_ARGS_03,
-                                                    t_ARGS_04,
-                                                    t_ARGS_05,
-                                                    t_ARGS_06,
-                                                    t_ARGS_07,
-                                                    t_ARGS_08,
-                                                    t_ARGS_09,
-                                                    t_ARGS_10,
-                                                    t_ARGS_11,
-                                                    t_ARGS_12,
-                                                    t_ARGS_13,
-                                                    t_ARGS_14) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                 t_ARGS_02,
-                                                 t_ARGS_03,
-                                                 t_ARGS_04,
-                                                 t_ARGS_05,
-                                                 t_ARGS_06,
-                                                 t_ARGS_07,
-                                                 t_ARGS_08,
-                                                 t_ARGS_09,
-                                                 t_ARGS_10,
-                                                 t_ARGS_11,
-                                                 t_ARGS_12,
-                                                 t_ARGS_13,
-                                                 t_ARGS_14) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
-                                                         t_ARGS_02,
-                                                         t_ARGS_03,
-                                                         t_ARGS_04,
-                                                         t_ARGS_05,
-                                                         t_ARGS_06,
-                                                         t_ARGS_07,
-                                                         t_ARGS_08,
-                                                         t_ARGS_09,
-                                                         t_ARGS_10,
-                                                         t_ARGS_11,
-                                                         t_ARGS_12,
-                                                         t_ARGS_13,
-                                                         t_ARGS_14)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 14
-
-#else
-// The generated code below is a workaround for the absence of perfect
-// forwarding in some compilers.
-
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
-          class    t_TYPE,
-          class... t_ARGS>
-class MemberFunctionPointerTraits_ClassType {
-
-    typedef Tag<0> NonCVTag;
-    typedef Tag<1> ConstTag;
-    typedef Tag<2> VolTag;
-    typedef Tag<3> ConstVolTag;
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES && \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    typedef Tag<4> NonCVNoExceptTag;
-    typedef Tag<5> ConstNoExceptTag;
-    typedef Tag<6> VolNoExceptTag;
-    typedef Tag<7> ConstVolNoExceptTag;
-#endif
-
-    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS...));
-    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS...) const);
-    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS...) volatile);
-    static ConstVolTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS...) const volatile);
-#if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
-    defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-    static NonCVNoExceptTag test(
-                                     t_RETURN (t_TYPE::*)(t_ARGS...) noexcept);
-    static ConstNoExceptTag test(
-                               t_RETURN (t_TYPE::*)(t_ARGS...) const noexcept);
-    static VolNoExceptTag test(
-                            t_RETURN (t_TYPE::*)(t_ARGS...) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS...)
-                                                      const volatile noexcept);
-#endif
-
-  public:
-    enum {
-        IS_CONST    = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 1) != 0,
-        IS_VOLATILE = (BSLMF_TAG_TO_UINT((test)((t_PROTOTYPE)0)) & 2) != 0
-    };
-
-    typedef typename If<IS_CONST, const t_TYPE, t_TYPE>::Type CType;
-
-    typedef typename If<IS_VOLATILE, volatile CType, CType>::Type Type;
-};
-// }}} END GENERATED CODE
-#endif
-
-
                    // --------------------------------------
                    // struct MemberFunctionPointerTraits_Imp
                    // --------------------------------------
 
 /// Implementation of `MemberFunctionPointerTraits`, containing the actual
 /// traits types.  This primary template is instantiated when `t_PROTOTYPE`
-/// does not match a pointer-to-member-function type.  In actual use,
-/// `t_PROTOTYPE` and `t_TEST_PROTOTYPE` are the same, but specializations
-/// treat `t_PROTOTYPE` as an opaque type and `t_TEST_PROTOTYPE` as a
-/// pattern match.  This redundancy is needed to work around some old
-/// compiler bugs.
-template <class t_PROTOTYPE, class t_TEST_PROTOTYPE>
+/// does not match a pointer-to-member-function type.
+template <class t_PROTOTYPE>
 struct MemberFunctionPointerTraits_Imp {
 
     enum {
@@ -1819,16 +87,14 @@ struct MemberFunctionPointerTraits_Imp {
 #ifndef BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT
 #define BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT 14
 #endif
-#ifndef BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B
-#define BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT
+#ifndef BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A
+#define BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT
 #endif
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 0
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 0
+template <class    t_RETURN,
           class    t_TYPE>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)()> {
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)()> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -1836,22 +102,17 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 0
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 0
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 1
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 1
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01)> {
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01)> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -1859,24 +120,18 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 1
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 1
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 2
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 2
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02)> {
 
     enum {
@@ -1885,27 +140,20 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 2
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 2
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 3
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 3
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
           class t_ARGS_03>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03)> {
 
@@ -1915,30 +163,22 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
                               t_ARGS_03>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 3
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 3
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 4
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 4
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
           class t_ARGS_03,
           class t_ARGS_04>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04)> {
@@ -1949,33 +189,24 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
                               t_ARGS_03,
                               t_ARGS_04>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 4
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 4
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 5
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 5
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
           class t_ARGS_03,
           class t_ARGS_04,
           class t_ARGS_05>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -1987,15 +218,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2003,11 +226,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_04,
                               t_ARGS_05>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 5
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 5
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 6
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 6
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2015,8 +237,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_04,
           class t_ARGS_05,
           class t_ARGS_06>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2029,16 +250,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2047,11 +259,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_05,
                               t_ARGS_06>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 6
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 6
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 7
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 7
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2060,8 +271,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_05,
           class t_ARGS_06,
           class t_ARGS_07>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2075,17 +285,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2095,11 +295,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_06,
                               t_ARGS_07>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 7
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 7
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 8
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 8
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2109,8 +308,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_06,
           class t_ARGS_07,
           class t_ARGS_08>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2125,18 +323,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2147,11 +334,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_07,
                               t_ARGS_08>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 8
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 8
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 9
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 9
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2162,8 +348,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_07,
           class t_ARGS_08,
           class t_ARGS_09>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2179,19 +364,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2203,11 +376,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_08,
                               t_ARGS_09>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 9
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 9
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 10
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 10
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2219,8 +391,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_08,
           class t_ARGS_09,
           class t_ARGS_10>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2237,20 +408,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2263,11 +421,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_09,
                               t_ARGS_10>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 10
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 10
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 11
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 11
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2280,8 +437,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_09,
           class t_ARGS_10,
           class t_ARGS_11>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2299,21 +455,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2327,11 +469,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_10,
                               t_ARGS_11>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 11
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 11
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 12
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 12
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2345,8 +486,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_10,
           class t_ARGS_11,
           class t_ARGS_12>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2365,22 +505,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11,
-                                                           t_ARGS_12>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2395,11 +520,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_11,
                               t_ARGS_12>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 12
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 12
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 13
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 13
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2414,8 +538,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_11,
           class t_ARGS_12,
           class t_ARGS_13>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2435,23 +558,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11,
-                                                           t_ARGS_12,
-                                                           t_ARGS_13>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2467,11 +574,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_12,
                               t_ARGS_13>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 13
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 13
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 14
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 14
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2487,8 +593,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_12,
           class t_ARGS_13,
           class t_ARGS_14>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2509,24 +614,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11,
-                                                           t_ARGS_12,
-                                                           t_ARGS_13,
-                                                           t_ARGS_14>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2543,15 +631,13 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_13,
                               t_ARGS_14>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 14
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 14
 
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 0
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 0
+template <class    t_RETURN,
           class    t_TYPE>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)()
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)()
                                            const> {
 
     enum {
@@ -2560,22 +646,17 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 0
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 0
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 1
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 1
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01)
                                            const> {
 
     enum {
@@ -2584,24 +665,18 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 1
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 1
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 2
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 2
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02)
                                            const> {
 
@@ -2611,27 +686,20 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 2
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 2
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 3
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 3
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
           class t_ARGS_03>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03)
                                            const> {
@@ -2642,30 +710,22 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
                               t_ARGS_03>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 3
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 3
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 4
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 4
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
           class t_ARGS_03,
           class t_ARGS_04>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04)
@@ -2677,33 +737,24 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
                               t_ARGS_03,
                               t_ARGS_04>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 4
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 4
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 5
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 5
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
           class t_ARGS_03,
           class t_ARGS_04,
           class t_ARGS_05>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2716,15 +767,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2732,11 +775,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_04,
                               t_ARGS_05>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 5
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 5
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 6
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 6
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2744,8 +786,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_04,
           class t_ARGS_05,
           class t_ARGS_06>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2759,16 +800,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2777,11 +809,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_05,
                               t_ARGS_06>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 6
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 6
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 7
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 7
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2790,8 +821,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_05,
           class t_ARGS_06,
           class t_ARGS_07>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2806,17 +836,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2826,11 +846,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_06,
                               t_ARGS_07>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 7
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 7
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 8
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 8
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2840,8 +859,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_06,
           class t_ARGS_07,
           class t_ARGS_08>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2857,18 +875,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2879,11 +886,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_07,
                               t_ARGS_08>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 8
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 8
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 9
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 9
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2894,8 +900,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_07,
           class t_ARGS_08,
           class t_ARGS_09>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2912,19 +917,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2936,11 +929,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_08,
                               t_ARGS_09>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 9
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 9
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 10
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 10
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -2952,8 +944,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_08,
           class t_ARGS_09,
           class t_ARGS_10>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -2971,20 +962,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -2997,11 +975,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_09,
                               t_ARGS_10>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 10
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 10
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 11
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 11
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3014,8 +991,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_09,
           class t_ARGS_10,
           class t_ARGS_11>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -3034,21 +1010,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3062,11 +1024,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_10,
                               t_ARGS_11>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 11
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 11
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 12
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 12
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3080,8 +1041,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_10,
           class t_ARGS_11,
           class t_ARGS_12>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -3101,22 +1061,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11,
-                                                           t_ARGS_12>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3131,11 +1076,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_11,
                               t_ARGS_12>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 12
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 12
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 13
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 13
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3150,8 +1094,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_11,
           class t_ARGS_12,
           class t_ARGS_13>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -3172,23 +1115,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11,
-                                                           t_ARGS_12,
-                                                           t_ARGS_13>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3204,11 +1131,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_12,
                               t_ARGS_13>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 13
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 13
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 14
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 14
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3224,8 +1150,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_12,
           class t_ARGS_13,
           class t_ARGS_14>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -3247,24 +1172,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11,
-                                                           t_ARGS_12,
-                                                           t_ARGS_13,
-                                                           t_ARGS_14>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3281,15 +1189,13 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_13,
                               t_ARGS_14>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 14
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 14
 
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 0
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 0
+template <class    t_RETURN,
           class    t_TYPE>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)() volatile> {
 
     enum {
@@ -3299,22 +1205,17 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 0
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 0
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 1
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 1
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01) volatile> {
 
     enum {
@@ -3324,24 +1225,18 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 1
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 1
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 2
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 2
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02) volatile> {
 
@@ -3352,27 +1247,20 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 2
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 2
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 3
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 3
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
           class t_ARGS_03>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02,
                          t_ARGS_03) volatile> {
@@ -3384,30 +1272,22 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
                               t_ARGS_03>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 3
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 3
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 4
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 4
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
           class t_ARGS_03,
           class t_ARGS_04>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02,
                          t_ARGS_03,
@@ -3420,25 +1300,17 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
                               t_ARGS_03,
                               t_ARGS_04>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 4
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 4
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 5
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 5
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3446,7 +1318,6 @@ template <class    t_PROTOTYPE,
           class t_ARGS_04,
           class t_ARGS_05>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02,
                          t_ARGS_03,
@@ -3460,15 +1331,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3476,11 +1339,10 @@ struct MemberFunctionPointerTraits_Imp<
                               t_ARGS_04,
                               t_ARGS_05>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 5
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 5
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 6
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 6
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3489,7 +1351,6 @@ template <class    t_PROTOTYPE,
           class t_ARGS_05,
           class t_ARGS_06>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02,
                          t_ARGS_03,
@@ -3504,16 +1365,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3522,11 +1374,10 @@ struct MemberFunctionPointerTraits_Imp<
                               t_ARGS_05,
                               t_ARGS_06>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 6
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 6
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 7
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 7
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3536,7 +1387,6 @@ template <class    t_PROTOTYPE,
           class t_ARGS_06,
           class t_ARGS_07>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02,
                          t_ARGS_03,
@@ -3552,17 +1402,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3572,11 +1412,10 @@ struct MemberFunctionPointerTraits_Imp<
                               t_ARGS_06,
                               t_ARGS_07>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 7
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 7
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 8
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 8
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3587,7 +1426,6 @@ template <class    t_PROTOTYPE,
           class t_ARGS_07,
           class t_ARGS_08>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02,
                          t_ARGS_03,
@@ -3604,18 +1442,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3626,11 +1453,10 @@ struct MemberFunctionPointerTraits_Imp<
                               t_ARGS_07,
                               t_ARGS_08>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 8
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 8
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 9
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 9
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3642,7 +1468,6 @@ template <class    t_PROTOTYPE,
           class t_ARGS_08,
           class t_ARGS_09>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02,
                          t_ARGS_03,
@@ -3660,19 +1485,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3684,11 +1497,10 @@ struct MemberFunctionPointerTraits_Imp<
                               t_ARGS_08,
                               t_ARGS_09>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 9
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 9
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 10
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 10
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3701,7 +1513,6 @@ template <class    t_PROTOTYPE,
           class t_ARGS_09,
           class t_ARGS_10>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02,
                          t_ARGS_03,
@@ -3720,20 +1531,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3746,11 +1544,10 @@ struct MemberFunctionPointerTraits_Imp<
                               t_ARGS_09,
                               t_ARGS_10>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 10
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 10
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 11
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 11
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3764,7 +1561,6 @@ template <class    t_PROTOTYPE,
           class t_ARGS_10,
           class t_ARGS_11>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02,
                          t_ARGS_03,
@@ -3784,21 +1580,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3812,11 +1594,10 @@ struct MemberFunctionPointerTraits_Imp<
                               t_ARGS_10,
                               t_ARGS_11>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 11
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 11
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 12
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 12
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3831,7 +1612,6 @@ template <class    t_PROTOTYPE,
           class t_ARGS_11,
           class t_ARGS_12>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02,
                          t_ARGS_03,
@@ -3852,22 +1632,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11,
-                                                           t_ARGS_12>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3882,11 +1647,10 @@ struct MemberFunctionPointerTraits_Imp<
                               t_ARGS_11,
                               t_ARGS_12>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 12
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 12
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 13
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 13
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3902,7 +1666,6 @@ template <class    t_PROTOTYPE,
           class t_ARGS_12,
           class t_ARGS_13>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02,
                          t_ARGS_03,
@@ -3924,23 +1687,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11,
-                                                           t_ARGS_12,
-                                                           t_ARGS_13>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -3956,11 +1703,10 @@ struct MemberFunctionPointerTraits_Imp<
                               t_ARGS_12,
                               t_ARGS_13>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 13
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 13
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 14
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 14
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -3977,7 +1723,6 @@ template <class    t_PROTOTYPE,
           class t_ARGS_13,
           class t_ARGS_14>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS_01,
                          t_ARGS_02,
                          t_ARGS_03,
@@ -4000,24 +1745,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11,
-                                                           t_ARGS_12,
-                                                           t_ARGS_13,
-                                                           t_ARGS_14>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -4034,15 +1762,13 @@ struct MemberFunctionPointerTraits_Imp<
                               t_ARGS_13,
                               t_ARGS_14>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 14
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 14
 
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 0
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 0
+template <class    t_RETURN,
           class    t_TYPE>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)()
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)()
                                            const volatile> {
 
     enum {
@@ -4051,22 +1777,17 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 0
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 0
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 1
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 1
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01)
                                            const volatile> {
 
     enum {
@@ -4075,24 +1796,18 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 1
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 1
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 2
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 2
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02)
                                            const volatile> {
 
@@ -4102,27 +1817,20 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 2
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 2
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 3
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 3
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
           class t_ARGS_03>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03)
                                            const volatile> {
@@ -4133,30 +1841,22 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
                               t_ARGS_03>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 3
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 3
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 4
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 4
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
           class t_ARGS_03,
           class t_ARGS_04>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04)
@@ -4168,33 +1868,24 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
                               t_ARGS_03,
                               t_ARGS_04>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 4
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 4
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 5
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 5
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
           class t_ARGS_03,
           class t_ARGS_04,
           class t_ARGS_05>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -4207,15 +1898,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -4223,11 +1906,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_04,
                               t_ARGS_05>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 5
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 5
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 6
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 6
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -4235,8 +1917,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_04,
           class t_ARGS_05,
           class t_ARGS_06>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -4250,16 +1931,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -4268,11 +1940,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_05,
                               t_ARGS_06>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 6
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 6
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 7
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 7
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -4281,8 +1952,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_05,
           class t_ARGS_06,
           class t_ARGS_07>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -4297,17 +1967,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -4317,11 +1977,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_06,
                               t_ARGS_07>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 7
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 7
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 8
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 8
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -4331,8 +1990,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_06,
           class t_ARGS_07,
           class t_ARGS_08>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -4348,18 +2006,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -4370,11 +2017,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_07,
                               t_ARGS_08>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 8
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 8
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 9
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 9
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -4385,8 +2031,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_07,
           class t_ARGS_08,
           class t_ARGS_09>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -4403,19 +2048,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -4427,11 +2060,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_08,
                               t_ARGS_09>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 9
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 9
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 10
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 10
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -4443,8 +2075,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_08,
           class t_ARGS_09,
           class t_ARGS_10>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -4462,20 +2093,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -4488,11 +2106,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_09,
                               t_ARGS_10>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 10
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 10
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 11
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 11
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -4505,8 +2122,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_09,
           class t_ARGS_10,
           class t_ARGS_11>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -4525,21 +2141,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -4553,11 +2155,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_10,
                               t_ARGS_11>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 11
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 11
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 12
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 12
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -4571,8 +2172,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_10,
           class t_ARGS_11,
           class t_ARGS_12>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -4592,22 +2192,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11,
-                                                           t_ARGS_12>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -4622,11 +2207,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_11,
                               t_ARGS_12>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 12
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 12
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 13
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 13
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -4641,8 +2225,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_11,
           class t_ARGS_12,
           class t_ARGS_13>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -4663,23 +2246,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11,
-                                                           t_ARGS_12,
-                                                           t_ARGS_13>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -4695,11 +2262,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_12,
                               t_ARGS_13>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 13
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 13
 
-#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 14
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+#if BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 14
+template <class    t_RETURN,
           class    t_TYPE,
           class t_ARGS_01,
           class t_ARGS_02,
@@ -4715,8 +2281,7 @@ template <class    t_PROTOTYPE,
           class t_ARGS_12,
           class t_ARGS_13,
           class t_ARGS_14>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS_01,
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                             t_ARGS_02,
                                                             t_ARGS_03,
                                                             t_ARGS_04,
@@ -4738,24 +2303,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS_01,
-                                                           t_ARGS_02,
-                                                           t_ARGS_03,
-                                                           t_ARGS_04,
-                                                           t_ARGS_05,
-                                                           t_ARGS_06,
-                                                           t_ARGS_07,
-                                                           t_ARGS_08,
-                                                           t_ARGS_09,
-                                                           t_ARGS_10,
-                                                           t_ARGS_11,
-                                                           t_ARGS_12,
-                                                           t_ARGS_13,
-                                                           t_ARGS_14>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS_01,
                               t_ARGS_02,
@@ -4772,18 +2320,16 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
                               t_ARGS_13,
                               t_ARGS_14>::Type ArgumentList;
 };
-#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_B >= 14
+#endif  // BSLMF_MEMBERFUNCTIONPOINTERTRAITS_VARIADIC_LIMIT_A >= 14
 
 #else
 // The generated code below is a workaround for the absence of perfect
 // forwarding in some compilers.
 
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)> {
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -4791,21 +2337,15 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const> {
 
     enum {
@@ -4814,21 +2354,15 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) volatile> {
 
     enum {
@@ -4838,21 +2372,15 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const volatile> {
 
     enum {
@@ -4861,11 +2389,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 0
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
@@ -4875,15 +2399,12 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
-/// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only non-cv `noexcept` member functions, but some older
-/// compilers might match this to any member function.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// Specialization to determine the traits of a pointer to non-cv-qualified
+/// `noexcept` member function.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            noexcept> {
 
     enum {
@@ -4892,24 +2413,17 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 1
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef t_TYPE                             ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only const `noexcept` member functions, but some older
-/// compilers might match this to any member function.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// Specialization to determine the traits of a pointer to const `noexcept`
+/// member function.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const noexcept> {
 
     enum {
@@ -4918,24 +2432,17 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 1
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef const t_TYPE                       ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only volatile `noexcept` member functions, but some
-/// older compilers might match this to any member function.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// Specialization to determine the traits of a pointer to volatile `noexcept`
+/// member function.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) volatile noexcept> {
 
     enum {
@@ -4945,24 +2452,17 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 1
     };
 
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef volatile t_TYPE                    ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only const volatile `noexcept` member functions, but
-/// some older compilers might match this to any member function.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// Specialization to determine the traits of a pointer to const volatile
+/// `noexcept` member function.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const volatile noexcept> {
 
     enum {
@@ -4971,11 +2471,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_RVALREF_QUALIFIED   = 0,
         IS_NOEXCEPT            = 1
     };
-    typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_RETURN,
-                                                           t_TYPE,
-                                                           t_ARGS...>::Type
-                                               ClassType;
+    typedef const volatile t_TYPE              ClassType;
     typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
@@ -4984,15 +2480,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 #ifdef BSLS_COMPILERFEATURES_FULL_CPP11
 
 /// Specialization to determine the traits of a pointer to member function
-/// ref-qualified with `&`.  The workarounds for older compilers are not needed
-/// because only more modern compilers support ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
-    t_RETURN (t_TYPE::*)(t_ARGS...)&> {
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)&> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -5006,15 +2498,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const member
-/// function ref-qualified with `&`.  The workarounds for older compilers are
-/// not needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const&> {
 
     enum {
@@ -5029,15 +2517,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 };
 
 /// Specialization to determine the traits of a pointer to volatile member
-/// function ref-qualified with `&`.  The workarounds for older compilers are
-/// not needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) volatile&> {
 
     enum {
@@ -5052,15 +2536,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const volatile
-/// member function ref-qualified with `&`.  The workarounds for older
-/// compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// member function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const volatile&> {
 
     enum {
@@ -5077,15 +2557,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
 /// Specialization to determine the traits of a pointer to `noexcept` member
-/// function ref-qualified with `&`.  The workarounds for older compilers are
-/// not needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...) &
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...) &
                                            noexcept> {
 
     enum {
@@ -5100,15 +2576,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 };
 
 /// Specialization to determine the traits of a pointer to const `noexcept`
-/// member function ref-qualified with `&`.  The workarounds for older
-/// compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// member function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) const & noexcept> {
 
     enum {
@@ -5123,15 +2595,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to volatile `noexcept`
-/// member function ref-qualified with `&`.  The workarounds for older
-/// compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// member function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) volatile & noexcept> {
 
     enum {
@@ -5146,15 +2614,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const volatile
-/// `noexcept` member function ref-qualified with `&`.  The workarounds for
-/// older compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// `noexcept` member function ref-qualified with `&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) const volatile & noexcept> {
 
     enum {
@@ -5171,16 +2635,11 @@ struct MemberFunctionPointerTraits_Imp<
 #endif  // BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
 /// Specialization to determine the traits of a pointer to member function
-/// ref-qualified with `&&`.  The workarounds for older compilers are not
-/// needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
-    t_RETURN (t_TYPE::*)(t_ARGS...) &&> {
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...) &&> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -5194,15 +2653,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const member
-/// function ref-qualified with `&&`.  The workarounds for older compilers are
-/// not needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const&&> {
 
     enum {
@@ -5217,15 +2672,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 };
 
 /// Specialization to determine the traits of a pointer to volatile member
-/// function ref-qualified with `&&`.  The workarounds for older compilers are
-/// not needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) volatile&&> {
 
     enum {
@@ -5240,15 +2691,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const volatile
-/// member function ref-qualified with `&&`.  The workarounds for older
-/// compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// member function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...)
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const volatile&&> {
 
     enum {
@@ -5265,15 +2712,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
 /// Specialization to determine the traits of a pointer to `noexcept` member
-/// function ref-qualified with `&&`.  The workarounds for older compilers are
-/// not needed because only more modern compilers support ref-qualified member
-/// functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
-struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_RETURN (t_TYPE::*)(t_ARGS...) &&
+struct MemberFunctionPointerTraits_Imp<t_RETURN (t_TYPE::*)(t_ARGS...) &&
                                            noexcept> {
 
     enum {
@@ -5288,15 +2731,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 };
 
 /// Specialization to determine the traits of a pointer to const `noexcept`
-/// member function ref-qualified with `&&`.  The workarounds for older
-/// compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// member function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) const && noexcept> {
 
     enum {
@@ -5311,15 +2750,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to volatile `noexcept`
-/// member function ref-qualified with `&&`.  The workarounds for older
-/// compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// member function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) volatile && noexcept> {
 
     enum {
@@ -5334,15 +2769,11 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const volatile
-/// `noexcept` member function ref-qualified with `&&`.  The workarounds for
-/// older compilers are not needed because only more modern compilers support
-/// ref-qualified member functions.
-template <class    t_PROTOTYPE,
-          class    t_RETURN,
+/// `noexcept` member function ref-qualified with `&&`.
+template <class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
-    t_PROTOTYPE,
     t_RETURN (t_TYPE::*)(t_ARGS...) const volatile && noexcept> {
 
     enum {
