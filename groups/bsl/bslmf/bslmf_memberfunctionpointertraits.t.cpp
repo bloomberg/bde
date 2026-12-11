@@ -2,7 +2,7 @@
 
 #include <bslmf_memberfunctionpointertraits.h>
 
-#include <bslmf_issame.h>    // for testing only
+#include <bslmf_issame.h>
 #include <bslmf_typelist.h>
 
 #include <bsls_bsltestutil.h>
@@ -17,14 +17,20 @@ using namespace BloombergLP;
 //-----------------------------------------------------------------------------
 //                              Overview
 //                              --------
-//  This test driver verifies each of the 21 typelist template classes provided
-//  by bslmf_typelist.  Each template is instantiated with the appropriate
-//  number of distinct types.  Each type will be test to be sure that the type
-//  defined by it's corresponding Type<N> typedef and TypeOf<N> typedef are
-//  correct.
+//  This test driver verifies the traits reported by
+//  `bslmf::MemberFunctionPointerTraits`, and the result of
+//  `bslmf::IsMemberFunctionPointer`, for pointers to member functions of every
+//  supported cv-qualification, ref-qualification, and `noexcept`-ness, and for
+//  types that are not member function pointers.
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
-// [1 ] Breathing test
+// [ 7] USAGE EXAMPLE
+// [ 1] CONCERN: types other than member function pointers
+// [ 2] CONCERN: pointer to non-cv-qualified member function
+// [ 3] CONCERN: pointer to `const` member function
+// [ 4] CONCERN: pointer to `volatile` member function
+// [ 5] CONCERN: pointer to `const volatile` member function
+// [ 6] CONCERN: pointer to ref-qualified member function
 
 // ============================================================================
 //                     STANDARD BSL ASSERT TEST FUNCTION
@@ -289,7 +295,7 @@ typedef void (*TestVoidFunc14)(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11,
 #if defined(BSLS_COMPILERFEATURES_SUPPORT_REF_QUALIFIERS)
 
 #if defined(BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES)
-// rvalref-qualified member functions
+// member functions ref-qualified with `&&`
 typedef T0 (T0::*TestFunc0R)() &&;
 typedef T1 (T1::*TestFunc1CR)(T1) const &&;
 typedef T2 (T2::*TestFunc2VR)(T1, T2) volatile &&;
@@ -303,7 +309,7 @@ typedef T3 (T3::*TestFunc3CVRNE)(T1, T2, T3) const volatile && noexcept;
 #endif // defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
 #endif // defined(BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES)
 
-// lvalref-qualified member functions
+// member functions ref-qualified with `&`
 typedef T4 (T4::*TestFunc4L)(T1, T2, T3, T4) &;
 typedef T5 (T5::*TestFunc5CL)(T1, T2, T3, T4, T5) const &;
 typedef T6 (T6::*TestFunc6VL)(T1, T2, T3, T4, T5, T6) volatile &;
@@ -396,6 +402,23 @@ int main(int argc, char *argv[])
     switch (test) {
       case 0:  // Zero is always the leading case.
       case 7: {
+          //------------------------------------------------------------------
+          // USAGE EXAMPLE
+          //   Extracted from component header file.
+          //
+          // Concerns:
+          // 1. The usage example provided in the component header file
+          //    compiles, links, and runs as shown.
+          //
+          // Plan:
+          // 1. Incorporate usage example from header into test driver,
+          //    remove leading comment characters, and replace `assert` with
+          //    `ASSERT`.  (C-1)
+          //
+          // Testing:
+          //   USAGE EXAMPLE
+          //------------------------------------------------------------------
+
           usageExample();
       } break;
       case 6: {
@@ -406,7 +429,7 @@ int main(int argc, char *argv[])
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_REF_QUALIFIERS
 
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
-          // Rvalref-qualified
+          // Ref-qualified with `&&`
           {
               typedef TestFunc0R TestType;
               typedef bslmf::MemberFunctionPointerTraits<TestType> X;
@@ -541,7 +564,7 @@ int main(int argc, char *argv[])
 #endif // BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 #endif // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
 
-          // Lvalref-qualified
+          // Ref-qualified with `&`
           {
               typedef TestFunc4L TestType;
               typedef bslmf::MemberFunctionPointerTraits<TestType> X;

@@ -21,7 +21,7 @@
 // regions of C++11 code, then this header contains no code and is not
 // '#include'd in the original header.
 //
-// Generated on Fri Dec 11 01:05:08 2026
+// Generated on Fri Dec 11 20:33:03 2026
 // Command line: sim_cpp11_features bslmf_memberfunctionpointertraits.h
 
 #ifdef COMPILING_BSLMF_MEMBERFUNCTIONPOINTERTRAITS_H
@@ -33,13 +33,15 @@ namespace bslmf {
 template <class t_PROTOTYPE, class t_TEST_PROTOTYPE>
 struct MemberFunctionPointerTraits_Imp;
 
-                     // =================================
-                     // class MemberFunctionPointerTraits
-                     // =================================
+                     // ==================================
+                     // struct MemberFunctionPointerTraits
+                     // ==================================
 
-/// This metafunction determines the traits of a member function type,
-/// including the type of the object that it is a member of, its result
-/// type, and the type of its list of arguments.
+/// This metafunction determines the traits of the specified (template
+/// parameter) `t_PROTOTYPE`, if it is a supported member function pointer
+/// type, including the type of the object that it is a member of, its result
+/// type, and the type of its list of arguments.  Otherwise, it provides only
+/// `IS_MEMBER_FUNCTION_PTR`, with a value of 0.
 template <class t_PROTOTYPE>
 struct MemberFunctionPointerTraits
 : public MemberFunctionPointerTraits_Imp<
@@ -47,13 +49,13 @@ struct MemberFunctionPointerTraits
       typename bsl::remove_cv<t_PROTOTYPE>::type> {
 };
 
-                       // =============================
-                       // class IsMemberFunctionPointer
-                       // =============================
+                       // ==============================
+                       // struct IsMemberFunctionPointer
+                       // ==============================
 
-/// This template determines if the specified `t_PROTOTYPE` is a member
-/// function pointer.  `value` is defined as 1 if the specified
-/// `t_PROTOTYPE` is a member function, and a zero value otherwise.
+/// This `struct` template derives from `bsl::true_type` if the specified
+/// (template parameter) `t_PROTOTYPE` is a supported member function pointer
+/// type, and from `bsl::false_type` otherwise.
 template <class t_PROTOTYPE>
 struct IsMemberFunctionPointer
 : bsl::integral_constant<
@@ -71,15 +73,15 @@ struct IsMemberFunctionPointer
     !defined(BSLS_COMPILERFEATURES_SUPPORT_VARIADIC_TEMPLATES)
     // All of our compilers that support reference qualifiers also support
     // variadic templates.  It would be wasteful to do a variadic expansion
-    // that would never be used.  Thus, we exclude this code from processing by
-    // 'sim_cpp11_features.pl' and verify that if reference qualifiers are
+    // that would never be used.  Thus, we exclude this code from expansion by
+    // `sim_cpp11_features` and verify that if reference qualifiers are
     // supported then variadics are supported, too.
 #   error Feature not supported for compilers without variadic templates
 #endif
 
 #if defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES) &&                  \
     !defined(BSLS_COMPILERFEATURES_SUPPORT_VARIADIC_TEMPLATES)
-    // All of our compilers which identify 'noexcept' as part of the type
+    // All of our compilers which identify `noexcept` as part of the type
     // system (a C++17 piece of functionality) similarly also support variadic
     // templates, so we refrain from having the dead code to support this case.
 #   error Feature not supported for compilers without variadic templates
@@ -1826,9 +1828,9 @@ class MemberFunctionPointerTraits_ClassType {
 #endif
 
 
-                   // -------------------------------------
-                   // class MemberFunctionPointerTraits_Imp
-                   // -------------------------------------
+                   // --------------------------------------
+                   // struct MemberFunctionPointerTraits_Imp
+                   // --------------------------------------
 
 /// Implementation of `MemberFunctionPointerTraits`, containing the actual
 /// traits types.  This primary template is instantiated when `t_PROTOTYPE`
@@ -4909,7 +4911,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
 /// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only non-cv member functions, but some older
+/// compiler will match only non-cv `noexcept` member functions, but some older
 /// compilers might match this to any member function.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
@@ -4935,7 +4937,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 };
 
 /// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only const member functions, but some older
+/// compiler will match only const `noexcept` member functions, but some older
 /// compilers might match this to any member function.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
@@ -4961,8 +4963,8 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 };
 
 /// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only volatile member functions, but some older
-/// compilers might match this to any member function.
+/// compiler will match only volatile `noexcept` member functions, but some
+/// older compilers might match this to any member function.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -4988,8 +4990,8 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of member functions.  A modern
-/// compiler will match only const volatile member functions, but some older
-/// compilers might match this to any member function.
+/// compiler will match only const volatile `noexcept` member functions, but
+/// some older compilers might match this to any member function.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5016,10 +5018,9 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_REF_QUALIFIERS
 
-/// Specialization to determine the traits of a pointer to lvalref-qualified
-/// member function.  The workarounds for older compilers are not needed
-/// because only more modern compilers support ref-qualified member
-/// functions.
+/// Specialization to determine the traits of a pointer to member function
+/// ref-qualified with `&`.  The workarounds for older compilers are not needed
+/// because only more modern compilers support ref-qualified member functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5039,10 +5040,10 @@ struct MemberFunctionPointerTraits_Imp<
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of a pointer to const
-/// lvalref-qualified member function.  The workarounds for older compilers
-/// are not needed because only more modern compilers support ref-qualified
-/// member functions.
+/// Specialization to determine the traits of a pointer to const member
+/// function ref-qualified with `&`.  The workarounds for older compilers are
+/// not needed because only more modern compilers support ref-qualified member
+/// functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5062,10 +5063,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of a pointer to volatile
-/// lvalref-qualified member function.  The workarounds for older compilers
-/// are not needed because only more modern compilers support ref-qualified
-/// member functions.
+/// Specialization to determine the traits of a pointer to volatile member
+/// function ref-qualified with `&`.  The workarounds for older compilers are
+/// not needed because only more modern compilers support ref-qualified member
+/// functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5086,9 +5087,9 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const volatile
-/// lvalref-qualified member function.  The workarounds for older compilers
-/// are not needed because only more modern compilers support ref-qualified
-/// member functions.
+/// member function ref-qualified with `&`.  The workarounds for older
+/// compilers are not needed because only more modern compilers support
+/// ref-qualified member functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5110,9 +5111,9 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
-/// Specialization to determine the traits of a pointer to lvalref-qualified
-/// member function.  The workarounds for older compilers are not needed
-/// because only more modern compilers support ref-qualified member
+/// Specialization to determine the traits of a pointer to `noexcept` member
+/// function ref-qualified with `&`.  The workarounds for older compilers are
+/// not needed because only more modern compilers support ref-qualified member
 /// functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
@@ -5133,10 +5134,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of a pointer to const
-/// lvalref-qualified member function.  The workarounds for older compilers
-/// are not needed because only more modern compilers support ref-qualified
-/// member functions.
+/// Specialization to determine the traits of a pointer to const `noexcept`
+/// member function ref-qualified with `&`.  The workarounds for older
+/// compilers are not needed because only more modern compilers support
+/// ref-qualified member functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5156,10 +5157,10 @@ struct MemberFunctionPointerTraits_Imp<
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of a pointer to volatile
-/// lvalref-qualified member function.  The workarounds for older compilers
-/// are not needed because only more modern compilers support ref-qualified
-/// member functions.
+/// Specialization to determine the traits of a pointer to volatile `noexcept`
+/// member function ref-qualified with `&`.  The workarounds for older
+/// compilers are not needed because only more modern compilers support
+/// ref-qualified member functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5180,9 +5181,9 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const volatile
-/// lvalref-qualified member function.  The workarounds for older compilers
-/// are not needed because only more modern compilers support ref-qualified
-/// member functions.
+/// `noexcept` member function ref-qualified with `&`.  The workarounds for
+/// older compilers are not needed because only more modern compilers support
+/// ref-qualified member functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5204,9 +5205,9 @@ struct MemberFunctionPointerTraits_Imp<
 
 #endif  // BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
-/// Specialization to determine the traits of a pointer to rvalref-qualified
-/// member function.  The workarounds for older compilers are not needed
-/// because only more modern compilers support ref-qualified member
+/// Specialization to determine the traits of a pointer to member function
+/// ref-qualified with `&&`.  The workarounds for older compilers are not
+/// needed because only more modern compilers support ref-qualified member
 /// functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
@@ -5227,10 +5228,10 @@ struct MemberFunctionPointerTraits_Imp<
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of a pointer to const
-/// rvalref-qualified member function.  The workarounds for older compilers
-/// are not needed because only more modern compilers support ref-qualified
-/// member functions.
+/// Specialization to determine the traits of a pointer to const member
+/// function ref-qualified with `&&`.  The workarounds for older compilers are
+/// not needed because only more modern compilers support ref-qualified member
+/// functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5250,10 +5251,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of a pointer to volatile
-/// rvalref-qualified member function.  The workarounds for older compilers
-/// are not needed because only more modern compilers support ref-qualified
-/// member functions.
+/// Specialization to determine the traits of a pointer to volatile member
+/// function ref-qualified with `&&`.  The workarounds for older compilers are
+/// not needed because only more modern compilers support ref-qualified member
+/// functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5274,9 +5275,9 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const volatile
-/// rvalref-qualified member function.  The workarounds for older compilers
-/// are not needed because only more modern compilers support ref-qualified
-/// member functions.
+/// member function ref-qualified with `&&`.  The workarounds for older
+/// compilers are not needed because only more modern compilers support
+/// ref-qualified member functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5298,9 +5299,9 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
-/// Specialization to determine the traits of a pointer to rvalref-qualified
-/// member function.  The workarounds for older compilers are not needed
-/// because only more modern compilers support ref-qualified member
+/// Specialization to determine the traits of a pointer to `noexcept` member
+/// function ref-qualified with `&&`.  The workarounds for older compilers are
+/// not needed because only more modern compilers support ref-qualified member
 /// functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
@@ -5321,10 +5322,10 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of a pointer to const
-/// rvalref-qualified member function.  The workarounds for older compilers
-/// are not needed because only more modern compilers support ref-qualified
-/// member functions.
+/// Specialization to determine the traits of a pointer to const `noexcept`
+/// member function ref-qualified with `&&`.  The workarounds for older
+/// compilers are not needed because only more modern compilers support
+/// ref-qualified member functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5344,10 +5345,10 @@ struct MemberFunctionPointerTraits_Imp<
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
-/// Specialization to determine the traits of a pointer to volatile
-/// rvalref-qualified member function.  The workarounds for older compilers
-/// are not needed because only more modern compilers support ref-qualified
-/// member functions.
+/// Specialization to determine the traits of a pointer to volatile `noexcept`
+/// member function ref-qualified with `&&`.  The workarounds for older
+/// compilers are not needed because only more modern compilers support
+/// ref-qualified member functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
@@ -5368,9 +5369,9 @@ struct MemberFunctionPointerTraits_Imp<
 };
 
 /// Specialization to determine the traits of a pointer to const volatile
-/// rvalref-qualified member function.  The workarounds for older compilers
-/// are not needed because only more modern compilers support ref-qualified
-/// member functions.
+/// `noexcept` member function ref-qualified with `&&`.  The workarounds for
+/// older compilers are not needed because only more modern compilers support
+/// ref-qualified member functions.
 template <class    t_PROTOTYPE,
           class    t_BSLMF_RETURN,
           class    t_TYPE,
