@@ -177,6 +177,7 @@
       bslmf_disjunction_cpp03                                         !PRIVATE!
       bslmf_functionpointertraits_cpp03                               !PRIVATE!
       bslmf_invokeresult_cpp03                                        !PRIVATE!
+      bslmf_memberfunctionpointertraits_cpp03                         !PRIVATE!
       bslmf_nthparameter_cpp03                                        !PRIVATE!
 ..
 
@@ -394,6 +395,9 @@
 :
 : 'bslmf_memberfunctionpointertraits':
 :      Provide meta-functions to detect member function pointer traits.
+:
+: 'bslmf_memberfunctionpointertraits_cpp03':                          !PRIVATE!
+:      Provide C++03 implementation for bslmf_memberfunctionpointertraits.h
 :
 : 'bslmf_memberpointertraits':
 :      Provide meta-function to detect pointer to member traits.
