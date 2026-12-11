@@ -788,6 +788,17 @@ int bslmt::ThreadUtilImpl<bslmt::Platform::Win32Threads>::sleepUntil(
 unsigned int
 bslmt::ThreadUtilImpl<bslmt::Platform::Win32Threads>::hardwareConcurrency()
 {
+    // `GetSystemInfo` reports only the logical processors in the calling
+    // thread's processor group (at most 64), so on machines with multiple
+    // processor groups it under-reports.  Count the active logical processors
+    // across all groups instead (consistent with the MSVC implementation of
+    // `std::thread::hardware_concurrency`).
+
+    const DWORD numProcessors = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
+    if (0 != numProcessors) {
+        return numProcessors;                                         // RETURN
+    }
+
     SYSTEM_INFO sysinfo;
     GetSystemInfo(&sysinfo);
     return sysinfo.dwNumberOfProcessors;

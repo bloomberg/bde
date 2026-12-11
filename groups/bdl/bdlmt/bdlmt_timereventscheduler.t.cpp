@@ -544,10 +544,16 @@ class TestClass {
         now = bsls::SystemTime::nowRealtimeClock();
         *d_globalLastExecutionTime = now;
 
-        // if this is a clock, update the expected time for the *next*
-        // execution
+        // If this is a clock, update the expected time for the *next*
+        // execution.  The scheduler runs clocks on a fixed schedule (each
+        // execution is due one interval after the previous one was due), so
+        // an execution that was late (but within tolerance) does not delay
+        // the next one; measuring from `now` would make the next, on-time,
+        // execution appear early.  Once a clock has been delayed, its
+        // expected time is reset to the actual execution time above.
+
         if (d_isClock) {
-            d_expectedTimeAtExecution = now + d_periodicInterval;
+            d_expectedTimeAtExecution += d_periodicInterval;
         }
         ++d_numExecuted;
     }
