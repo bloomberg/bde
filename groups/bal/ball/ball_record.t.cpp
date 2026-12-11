@@ -76,7 +76,7 @@ using namespace bsl;
 // [ 1] ball::RecordAttributes& fixedFields();
 // [ 2] void setFixedFields(const ball::RecordAttributes& fixedFields);
 // [ 2] void setCustomFields(const ball::UserFields& customFields);
-// [  ] void addAttribute(const ball::Attribute& attribute);
+// [ 2] void addAttribute(const ball::Attribute& attribute);
 // [ 1] ball::UserFields& customFields();
 //
 // ACCESSORS
@@ -862,6 +862,9 @@ int main(int argc, char *argv[])
         // 11. Each attribute can be set to represent any value that does not
         //    violate that attribute's documented constraints.
         //
+        // 12. `addAttribute` can append an attribute already stored in this
+        //    record, including when the attribute vector must grow.
+        //
         // Plan:
         // 1. Create three sets of attribute values for the object: (`FD`)
         //    values corresponding to the default-constructed object, (`FA`)
@@ -927,6 +930,9 @@ int main(int argc, char *argv[])
         //    triggered for invalid attribute values, but not triggered for
         //    adjacent valid ones (using the `BSLS_ASSERTTEST_*` macros).
         //    (C-15)
+        //
+        // 4. Fill the attribute vector to capacity, append one of its existing
+        //    attributes, and verify the appended value.  (C-12)
         //
         // Testing:
         //   ball::Record(bslma::Allocator *alloc = 0);
@@ -1093,21 +1099,27 @@ int main(int argc, char *argv[])
 
             // Testing `addAttribute()`
             {
-                // Attributes for testing
-                const ball::Attribute AA("test.name", LONG_STRING);
+                // Exercise allocation for both the managed name and value.
+                const ball::Attribute AA(LONG_STRING, LONG_STRING);
                 const ball::Attribute AB("test.value", 15);
 
-                BSLMA_TESTALLOCATOR_EXCEPTION_TEST_BEGIN(oa) {
-                    if (veryVeryVerbose) { T_ T_ Q(ExceptionTestBody) }
+                BSLMA_TESTALLOCATOR_EXCEPTION_TEST_BEGIN(oa)
+                {
+                    if (veryVeryVerbose) {
+                        T_ T_ Q(ExceptionTestBody)
+                    }
 
                     bslma::TestAllocatorMonitor tam(&oa);
+                    bslma::TestAllocatorMonitor noam(&noa);
                     mX.addAttribute(AA);
                     ASSERTV(CONFIG, tam.isInUseUp());
+                    ASSERTV(CONFIG, noam.isTotalSame());
 
 #ifdef BDE_BUILD_TARGET_EXC
                     ASSERT(0 < EXCEPTION_COUNT);
 #endif
-                } BSLMA_TESTALLOCATOR_EXCEPTION_TEST_END
+                }
+                BSLMA_TESTALLOCATOR_EXCEPTION_TEST_END
 
                 ASSERTV(CONFIG, 1 == X.attributes().size());
                 ASSERTV(CONFIG, AA == X.attributes()[0]);
@@ -1116,6 +1128,7 @@ int main(int argc, char *argv[])
                 ASSERTV(CONFIG, VALUES_A == X.customFields());
 
                 bslma::TestAllocatorMonitor tam(&oa);
+                bslma::TestAllocatorMonitor noam(&noa);
 
                 mX.addAttribute(AB);
                 ASSERTV(CONFIG, 2 == X.attributes().size());
@@ -1126,6 +1139,19 @@ int main(int argc, char *argv[])
                 ASSERTV(CONFIG, VALUES_A == X.customFields());
 
                 ASSERTV(CONFIG, tam.isTotalUp());
+                ASSERTV(CONFIG, noam.isTotalSame());
+
+                // Append an aliased attribute while forcing vector growth.
+                while (X.attributes().size() < X.attributes().capacity()) {
+                    mX.addAttribute(AB);
+                }
+                const bsl::size_t oldSize = X.attributes().size();
+                mX.addAttribute(X.attributes()[0].attribute());
+
+                ASSERTV(CONFIG, oldSize + 1 == X.attributes().size());
+                ASSERTV(CONFIG, AA == X.attributes()[0]);
+                ASSERTV(CONFIG, AA == X.attributes().back());
+                ASSERTV(CONFIG, noam.isTotalSame());
             }
 
             fa.deleteObject(objPtr);

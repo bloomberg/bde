@@ -335,7 +335,7 @@ Record& Record::operator=(const Record& rhs)
 inline
 void Record::addAttribute(const Attribute& attribute)
 {
-    d_attributes.push_back(ManagedAttribute(attribute));
+    d_attributes.emplace_back(attribute);
 }
 
 inline
