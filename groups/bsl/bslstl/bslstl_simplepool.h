@@ -605,7 +605,7 @@ void SimplePool<VALUE, ALLOCATOR>::reserve(size_type numBlocks)
     Block *end   = begin + numBlocks - 1;  // last block, NOT past-the-end
 
     // The last block is deliberately excluded from this loop.
-    for (Block *p = begin; p < end; ++p) {
+    for (Block *p = begin; p != end; ++p) {
         p->d_next_p = p + 1;
     }
     end->d_next_p = d_freeList_p;  // Handle the last block here
