@@ -256,11 +256,24 @@ void MetricConcurrencyTest::execute()
 
     d_barrier.wait();
 
+    // Each of the six operations per iteration may or may not be recorded,
+    // depending on how the other threads have toggled the category.  Per
+    // thread, the `increment` calls contribute between 0 and `2 * RANGE` to
+    // the total, and the other four operations contribute between 0 and
+    // `4 * i` for each `i`.  Summing `4 * i` over just the positive (or just
+    // the negative) values of `i` gives `2 * MAX_VALUE * (MAX_VALUE - 1)` (or
+    // its negation), which bounds the total from above (or below).
+
+    const int MAX_TOTAL = NUM_THREADS
+                        * (2 * RANGE + 2 * MAX_VALUE * (MAX_VALUE - 1));
+    const int MIN_TOTAL = -NUM_THREADS * 2 * MAX_VALUE * (MAX_VALUE - 1);
+
     collector->load(&recordValue);
     ASSERT(3 <= recordValue.count() &&
            6 * RANGE * NUM_THREADS >= recordValue.count());
-    ASSERT(NUM_THREADS * 6 * -MAX_VALUE <= recordValue.total() &&
-           NUM_THREADS * 6 * MAX_VALUE  >= recordValue.total());
+    ASSERTV(MIN_TOTAL, MAX_TOTAL, recordValue.total(),
+            MIN_TOTAL <= recordValue.total() &&
+            MAX_TOTAL >= recordValue.total());
     ASSERT(-MAX_VALUE + 1 == recordValue.min());
     ASSERT(MAX_VALUE  - 1 >= recordValue.max() &&
            1              <= recordValue.max());

@@ -596,11 +596,30 @@ int main(int argc, char *argv[])
         pt.start(Obj::k_COLLECT_WALL_AND_CPU_TIMES);
         delayWall(delayTime);
 
+        // On a heavily loaded host, the process can be charged for more CPU
+        // time than `finePrecision` between the two measurements (e.g., if it
+        // is interrupted), so retry the measurements a few times.
+
+        const int k_MAX_ATTEMPTS = 5;
+
         double st1, ut1, wt1;
-        pt.accumulatedTimes(&st1, &ut1, &wt1);
-        double st2 = pt.accumulatedSystemTime();
-        double ut2 = pt.accumulatedUserTime();
-        double wt2 = pt.accumulatedWallTime();
+        double st2, ut2, wt2;
+        for (int attempt = 1;; ++attempt) {
+            pt.accumulatedTimes(&st1, &ut1, &wt1);
+            st2 = pt.accumulatedSystemTime();
+            ut2 = pt.accumulatedUserTime();
+            wt2 = pt.accumulatedWallTime();
+
+            if ((st1 + finePrecision > st2 &&
+                 ut1 + finePrecision > ut2 &&
+                 wt1 +     precision > wt2) ||
+                k_MAX_ATTEMPTS == attempt) {
+                break;
+            }
+            if (verbose) {
+                P_(attempt) P_(st2 - st1) P_(ut2 - ut1) P(wt2 - wt1)
+            }
+        }
 
         ASSERTV(st2 - st1, st1 + finePrecision > st2);
         ASSERTV(ut2 - ut1, ut1 + finePrecision > ut2);

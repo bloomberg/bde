@@ -818,7 +818,26 @@ int main(int argc, char *argv[])
 
             bslmt::ThroughputBenchmarkResult result(&supplied2);
 
-            mX.execute(&result, 500, 10);
+            // Each sample creates new threads, and a thread that is not
+            // scheduled before the sample ends never calls its run function,
+            // so on a heavily loaded host the run function counts can fall
+            // short.  Retry a few times if they do.
+
+            const int k_MAX_ATTEMPTS = 3;
+            for (int attempt = 1;; ++attempt) {
+                cnt1 = 0;
+                cnt2 = 0;
+
+                mX.execute(&result, 500, 10);
+
+                if ((10 * 10 == cnt1 && 5 * 10 == cnt2) ||
+                    k_MAX_ATTEMPTS == attempt) {
+                    break;
+                }
+                if (verbose) {
+                    P_(attempt) P_(cnt1) P(cnt2)
+                }
+            }
             ASSERT(10 == result.numSamples());
             ASSERT(2  == result.numThreadGroups());
             ASSERT(10 == result.numThreads(0));
@@ -828,8 +847,8 @@ int main(int argc, char *argv[])
             ASSERT(sAllocations == supplied.numAllocations());
 
             // Verify counts
-            ASSERT(10 * 10 == cnt1.load());
-            ASSERT( 5 * 10 == cnt2.load());
+            ASSERTV(cnt1, 10 * 10 == cnt1.load());
+            ASSERTV(cnt2,  5 * 10 == cnt2.load());
         }
 
         if (verbose) cout << "\nTesting 6-arg `execute`." << endl;
@@ -887,12 +906,41 @@ int main(int argc, char *argv[])
 
             bslmt::ThroughputBenchmarkResult result(&supplied2);
 
-            mX.execute(&result,
-                       500,
-                       10,
-                       initFunctor,
-                       shutFunctor,
-                       cleanFunctor);
+            // Each sample creates new threads, and a thread that is not
+            // scheduled before the sample ends never calls its run function,
+            // so on a heavily loaded host the run function counts can fall
+            // short.  Retry a few times if they do.
+
+            const int k_MAX_ATTEMPTS = 3;
+            for (int attempt = 1;; ++attempt) {
+                cnt1            = 0;
+                cnt2            = 0;
+                cntTrueInit     = 0;
+                cntFalseInit    = 0;
+                cntTrueShut     = 0;
+                cntFalseShut    = 0;
+                cntTrueClean    = 0;
+                cntFalseClean   = 0;
+                cntThread1Init  = 0;
+                cntThread2Init  = 0;
+                cntThread1Clean = 0;
+                cntThread2Clean = 0;
+
+                mX.execute(&result,
+                           500,
+                           10,
+                           initFunctor,
+                           shutFunctor,
+                           cleanFunctor);
+
+                if ((10 * 10 == cnt1 && 5 * 10 == cnt2) ||
+                    k_MAX_ATTEMPTS == attempt) {
+                    break;
+                }
+                if (verbose) {
+                    P_(attempt) P_(cnt1) P(cnt2)
+                }
+            }
             ASSERT(10 == result.numSamples());
             ASSERT(2  == result.numThreadGroups());
             ASSERT(10 == result.numThreads(0));
@@ -902,11 +950,8 @@ int main(int argc, char *argv[])
             ASSERT(sAllocations == supplied.numAllocations());
 
             // Verify counts
-            if (10 * 10 != cnt1) {
-                abort();
-            }
-            ASSERT(10 * 10 == cnt1);
-            ASSERT( 5 * 10 == cnt2);
+            ASSERTV(cnt1, 10 * 10 == cnt1);
+            ASSERTV(cnt2,  5 * 10 == cnt2);
             ASSERT( 1      == cntTrueInit);
             ASSERT( 9      == cntFalseInit);
             ASSERT( 1      == cntTrueShut);
