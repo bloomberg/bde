@@ -8,28 +8,22 @@ BSLS_IDENT("$Id: $")
 //@PURPOSE: Provide a compile-time check for member function pointer types.
 //
 //@CLASSES:
-//  bsl::is_member_function_pointer: standard meta-function
-//  bsl::is_member_function_pointer_v: the result value of the meta-function
+//  bsl::is_member_function_pointer: standard metafunction
+//  bsl::is_member_function_pointer_v: the result value of the metafunction
 //
 //@SEE_ALSO: bslmf_memberfunctionpointertraits, bslmf_ismemberobjectpointer
 //
-//@DESCRIPTION: This component defines a meta-function,
-// `bsl::is_member_function_pointer` and a template variable
-// `bsl::is_member_function_pointer_v`, that represents the result value of the
-// `bsl::is_member_function_pointer` meta-function, that may be used to query
-// whether a type is a pointer to non-static member function type.
+//@DESCRIPTION: This component defines a metafunction,
+// `bsl::is_member_function_pointer`, that may be used to query whether a type
+// is a pointer to a non-static member function, and a variable template,
+// `bsl::is_member_function_pointer_v`, that represents the result `value` of
+// the `bsl::is_member_function_pointer` metafunction.
 //
 // `bsl::is_member_function_pointer` meets the requirements of the
 // `is_member_function_pointer` template defined in the C++11 standard
 // [meta.unary.cat].
 //
-// Note that, in order to support the widest range of compilers, this
-// component depends on bslmf_memberfunctionpointertraits, which does not
-// support member functions with C-style (varargs) elipses.  Thus,
-// `bsl::is_member_function_pointer` will return a false negative if invoked
-// on a pointer to such a member.
-//
-// Note that the template variable `is_member_function_pointer_v` is defined in
+// Note that the variable template `is_member_function_pointer_v` is defined in
 // the C++17 standard as an inline variable.  If the current compiler supports
 // the inline variable C++17 compiler feature,
 // `bsl::is_member_function_pointer_v` is defined as an `inline constexpr bool`
@@ -85,16 +79,10 @@ BSLS_IDENT("$Id: $")
 
 #include <bsls_compilerfeatures.h>
 #include <bsls_keyword.h>
-#include <bsls_platform.h>
 
 #ifndef BDE_DONT_ALLOW_TRANSITIVE_INCLUDES
 #include <bslmf_memberfunctionpointertraits.h>
 #endif
-
-
-#if !defined(BSLS_PLATFORM_CMP_MSVC)   \
- ||  BSLS_PLATFORM_CMP_VERSION >  1900 \
- ||((BSLS_PLATFORM_CMP_VERSION == 1900) && defined(BSLS_PLATFORM_CPU_64_BIT))
 
 namespace bsl {
                        // =================================
@@ -102,7 +90,7 @@ namespace bsl {
                        // =================================
 
 /// This `struct` template implements the `is_member_function_pointer`
-/// meta-function defined in the C++11 standard [meta.unary.cat] to
+/// metafunction defined in the C++11 standard [meta.unary.cat] to
 /// determine if the (template parameter) `t_TYPE` is a pointer to
 /// non-static member function type.  This `struct` derives from
 /// `bsl::true_type` if the `t_TYPE` is a pointer to non-static member
@@ -115,7 +103,7 @@ struct is_member_function_pointer : false_type {
 
 /// This partial specialization for all non-cv-qualified pointer-to-member
 /// types derives from `true_type` if the specified (template parameter)
-/// `type` is a function type, and from `false_type` otherwise.
+/// `t_TYPE` is a function type, and from `false_type` otherwise.
 template <class t_TYPE, class t_CLASS>
 struct is_member_function_pointer<t_TYPE t_CLASS::*>
 : bsl::is_function<t_TYPE>::type {
@@ -123,7 +111,7 @@ struct is_member_function_pointer<t_TYPE t_CLASS::*>
 
 /// This partial specialization for all `const`-qualified pointer-to-member
 /// types derives from `true_type` if the specified (template parameter)
-/// `type` is a function type, and from `false_type` otherwise.
+/// `t_TYPE` is a function type, and from `false_type` otherwise.
 template <class t_TYPE, class t_CLASS>
 struct is_member_function_pointer<t_TYPE t_CLASS::*const>
 : bsl::is_function<t_TYPE>::type {
@@ -131,7 +119,7 @@ struct is_member_function_pointer<t_TYPE t_CLASS::*const>
 
 /// This partial specialization for all `volatile`-qualified
 /// pointer-to-member types derives from `true_type` if the specified
-/// (template parameter) `type` is a function type, and from `false_type`
+/// (template parameter) `t_TYPE` is a function type, and from `false_type`
 /// otherwise.
 template <class t_TYPE, class t_CLASS>
 struct is_member_function_pointer<t_TYPE t_CLASS::*volatile>
@@ -139,7 +127,9 @@ struct is_member_function_pointer<t_TYPE t_CLASS::*volatile>
 };
 
 /// This partial specialization for all `const volatile`-qualified
-/// pointer-to-member types derives from `true_type`.
+/// pointer-to-member types derives from `true_type` if the specified
+/// (template parameter) `t_TYPE` is a function type, and from `false_type`
+/// otherwise.
 template <class t_TYPE, class t_CLASS>
 struct is_member_function_pointer<t_TYPE t_CLASS::*const volatile>
 : bsl::is_function<t_TYPE>::type {
@@ -147,257 +137,13 @@ struct is_member_function_pointer<t_TYPE t_CLASS::*const volatile>
 
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_VARIABLE_TEMPLATES
 /// This variable template represents the result value of the
-/// `bsl::is_member_function_pointer` meta-function.
+/// `bsl::is_member_function_pointer` metafunction.
 template <class t_TYPE>
 BSLS_KEYWORD_INLINE_VARIABLE constexpr bool is_member_function_pointer_v =
                                      is_member_function_pointer<t_TYPE>::value;
 #endif
 
 }  // close namespace bsl
-
-#else  // MSVC 2013 workaround
-
-namespace bsl {
-
-                       // =================================
-                       // struct is_member_function_pointer
-                       // =================================
-
-template <class t_TYPE>
-struct is_member_function_pointer : false_type {
-    // This 'struct' template implements the 'is_member_function_pointer'
-    // meta-function defined in the C++11 standard [meta.unary.cat] to
-    // determine if the (template parameter) 't_TYPE' is a pointer to
-    // non-static member function type.  This 'struct' derives from
-    // 'bsl::true_type' if the 't_TYPE' is a pointer to non-static member
-    // function type, and from 'bsl::false_type' otherwise.  Additional
-    // specializations are provided below to give the correct answer in all
-    // cases.
-};
-
-template <class t_TYPE>
-struct is_member_function_pointer<const t_TYPE>
-: is_member_function_pointer<t_TYPE>::type {
-};
-
-template <class t_TYPE>
-struct is_member_function_pointer<volatile t_TYPE>
-: is_member_function_pointer<t_TYPE>::type {
-};
-
-template <class t_TYPE>
-struct is_member_function_pointer<const volatile t_TYPE>
-: is_member_function_pointer<t_TYPE>::type {
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...)>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...) const>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...) volatile>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...) const volatile>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...,...)>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...,...) const>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...,...) volatile>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...,...) const volatile>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-#if defined(BSLS_COMPILERFEATURES_SUPPORT_REF_QUALIFIERS)
-// Only MSVC 2015 32-bit builds get here
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...) &>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...) const &>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...) volatile &>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...) const volatile &>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...,...) &>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...,...) const &>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...,...) volatile &>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<
-                                RESULT (HOST::*)(ARGS...,...) const volatile &>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...) &&>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...) const &&>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...) volatile &&>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...) const volatile &&>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...,...) &&>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...,...) const &&>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<RESULT (HOST::*)(ARGS...,...) volatile &&>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-
-template <class RESULT, class HOST, class... ARGS>
-struct is_member_function_pointer<
-                               RESULT (HOST::*)(ARGS...,...) const volatile &&>
-    : true_type {
-    // This partial specialization for non-cv-qualified pointer-to-member types
-    // derives from 'true_type' if the specified (template parameter) 'type' is
-    // a function type.
-};
-#endif
-
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_VARIABLE_TEMPLATES
-template <class t_TYPE>
-BSLS_KEYWORD_INLINE_VARIABLE constexpr bool is_member_function_pointer_v =
-                                     is_member_function_pointer<t_TYPE>::value;
-    // This variable template represents the result value of the
-    // 'bsl::is_member_function_pointer' meta-function.
-#endif
-
-}  // close namespace bsl
-
-#endif  // MSVC 2013 workaround
 
 #endif
 

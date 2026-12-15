@@ -21,11 +21,11 @@ using namespace BloombergLP;
 //-----------------------------------------------------------------------------
 //                                Overview
 //                                --------
-// The component under test defines a meta-function,
-// `bsl::is_member_function_pointer` and a template variable
+// The component under test defines a metafunction,
+// `bsl::is_member_function_pointer`, and a variable template,
 // `bsl::is_member_function_pointer_v`, that determine whether a template
 // parameter type is a pointer to (non-static) member function type.  Thus, we
-// need to ensure that the value returned by this meta-function is correct for
+// need to ensure that the value returned by this metafunction is correct for
 // each possible category of types.  Note that a few test cases will produce
 // awkward error messages on failure, but will always contain the full type
 // name through a macro expansion.  Alternative techniques have been explored,
@@ -124,10 +124,10 @@ void aSsErT(bool condition, const char *message, int line)
 //                      WARNING SUPPRESSION
 //-----------------------------------------------------------------------------
 
-// This test driver intentional creates types with unusual use of cv-qualifiers
-// in order to confirm that there are no strange corners of the type system
-// that are not addressed by this traits component.  Consequently, we disable
-// certain warnings from common compilers.
+// This test driver intentionally creates types with unusual use of
+// cv-qualifiers in order to confirm that there are no strange corners of the
+// type system that are not addressed by this traits component.  Consequently,
+// we disable certain warnings from common compilers.
 
 #if defined(BSLS_PLATFORM_HAS_PRAGMA_GCC_DIAGNOSTIC)
 # pragma GCC diagnostic ignored "-Wignored-qualifiers"
@@ -175,7 +175,7 @@ void aSsErT(bool condition, const char *message, int line)
 // trait under test in this test driver.
 
 #if defined(BSLS_COMPILERFEATURES_SUPPORT_VARIABLE_TEMPLATES)
-/// Test whether `bsl::is_member_function_pointer_v<TYPE>` value equals to
+/// Test whether `bsl::is_member_function_pointer_v<TYPE>` value equals
 /// `bsl::is_member_function_pointer<TYPE>::value`.
 # define ASSERT_V_EQ_VALUE(TYPE)                                              \
     ASSERT(bsl::is_member_function_pointer  <TYPE>::value ==                  \
@@ -497,7 +497,7 @@ int main(int argc, char *argv[])
 // ```
 // Note that if the current compiler supports the variable templates C++14
 // feature then we can re-write the snippet of code above using the
-// `bsl::is_member_function_pointer` variable as follows:
+// `bsl::is_member_function_pointer_v` variable as follows:
 // ```
 #ifdef BSLS_COMPILERFEATURES_SUPPORT_VARIABLE_TEMPLATES
     ASSERT(false == bsl::is_member_function_pointer_v<MyFunctionPtr    >);
@@ -537,15 +537,15 @@ int main(int argc, char *argv[])
         //  8. `is_member_function_pointer::value` is `true` when `TYPE` is a
         //     (possibly cv-qualified) pointer to non-static member function
         //     type.  However, if `TYPE` is a reference, then the result is
-        //     'false.  Allow for the full range of function types including
-        //     zero and multiple arguments, C-style elipses, trailing
+        //     `false`.  Allow for the full range of function types including
+        //     zero and multiple parameters, C-style ellipses, trailing
         //     cv-qualifiers, reference-qualifiers for C++11, and `noexcept`
         //     specifications in C++17.
         //  9. Concern 8 applies when the member function (not the pointer) is
         //     cv-qualified.
         // 10. Concern 8 applies when the member function (not the pointer) is
         //     ref-qualified (in C++11 and later).
-        // 10. That `is_member_function_pointer<T>::value` has the same value
+        // 11. That `is_member_function_pointer<T>::value` has the same value
         //     as `is_member_function_pointer_v<T>`.
         //
         // Plan:
@@ -576,23 +576,23 @@ int main(int argc, char *argv[])
         //    abominable (cv-ref-qualified) function types supported by the
         //    current build mode; parameter lists that cover the boundaries
         //    around common meta-programming limits used in BDE code (10, 14,
-        //    16, and 20); and functions with C-style elipses; and functions
-        //    with `noexcept` specifications (when supported).  Such macros
-        //    should recursively handle pointers and references to such typs
-        //    (where valid), and array od pointers.
+        //    16, and 20); functions with C-style ellipses; and functions with
+        //    `noexcept` specifications (when supported).  Such macros should
+        //    recursively handle pointers and references to such types (where
+        //    valid), and arrays of pointers.
         // 6. Use the test macro for pointer-to-data-member types to verify the
         //    trait(s) for a representative cross-section of
         //    pointer-to-data-member types.  While there is a surprisingly
         //    sparse set of obviously interesting types to test, special
-        //    attention should be given to types that that may  be confused as
-        //    pointer-to-member-function types by old compilers.   The test
-        //    macros should also test pointers and references to such  types,
-        //    arrrays of such types, and recurively pointers and refences to
+        //    attention should be given to types that may be confused as
+        //    pointer-to-member-function types by old compilers.  The test
+        //    macros should also test pointers and references to such types,
+        //    arrays of such types, and recursively pointers and references to
         //    arrays of such types.
         // 7. Finally, use the test macro for pointer-to-member-function types
         //    to verify the trait(s) for a representative cross-section of
         //    pointer-to-member-function types.  Test for the same variety of
-        //    parameters as highlighed for regular (and abominable) function
+        //    parameters as highlighted for regular (and abominable) function
         //    types, and verify that pointers and references to such types do
         //    *not* satisfy the trait(s), nor do arrays of such types.
         //
