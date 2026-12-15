@@ -425,6 +425,50 @@ void ThreadCountIntParFunctor::operator()(int)
     }
 }
 
+                              // ============
+                              // SleepFunctor
+                              // ============
+
+/// This class provides a functor that sleeps for a fixed interval on each
+/// call.  It caps the throughput of a thread group at a known, low rate.
+class SleepFunctor {
+
+    // DATA
+    int d_microseconds;  // Sleep per call.
+
+  public:
+    // CREATORS
+
+    /// Create a `SleepFunctor` object that sleeps for the specified
+    /// `microseconds` on each call.
+    explicit SleepFunctor(int microseconds);
+
+    // ~SleepFunctor() = default;
+        // Destroy this object.
+
+    // MANIPULATORS
+
+    /// Sleep for the interval supplied at construction.  The parameter is
+    /// ignored.
+    void operator()(int);
+};
+
+                              // ------------
+                              // SleepFunctor
+                              // ------------
+
+// CREATORS
+SleepFunctor::SleepFunctor(int microseconds)
+: d_microseconds(microseconds)
+{
+}
+
+// MANIPULATORS
+void SleepFunctor::operator()(int)
+{
+    bslmt::ThreadUtil::microSleep(d_microseconds);
+}
+
                            // ===================
                            // CountBoolParFunctor
                            // ===================
@@ -736,6 +780,9 @@ int main(int argc, char *argv[])
         // 5. If the sample level init and cleanup functions are provided (with
         //    the 6-arg `execute`) they are called exactly `numSamples` times.
         //
+        // 6. The throughput recorded for each thread of each thread group is
+        //    measured from that thread, not from a thread of another group.
+        //
         // 7. QoI: Asserted precondition violations are detected when enabled.
         //
         // Plan:
@@ -768,7 +815,13 @@ int main(int argc, char *argv[])
         //   6. During `execute`, only the second supplied test allocator was
         //      used.
         //
-        // 4. Verify that, in appropriate build modes, defensive checks are
+        // 4. Add a fast thread group, with a no-op run function, and a slow
+        //    thread group, with a run function that sleeps 10 milliseconds.
+        //    Call `execute`.  Verify every recorded throughput of the fast
+        //    group is high, and every recorded throughput of the slow group
+        //    is at most about 100 per second.  (C-6)
+        //
+        // 5. Verify that, in appropriate build modes, defensive checks are
         //    triggered for invalid indexes, but not triggered for adjacent
         //    valid ones (using the `BSLS_ASSERTTEST_*` macros).
         //
@@ -962,6 +1015,46 @@ int main(int argc, char *argv[])
             ASSERT(10 * 10 == cntThread1Clean);
             ASSERT( 5 * 10 == cntThread2Init);
             ASSERT( 5 * 10 == cntThread2Clean);
+        }
+
+        if (verbose) cout << "\nTesting per-group throughput." << endl;
+        {
+            // The slow group sleeps 10 ms per call, so its throughput is at
+            // most 100 per second.  The fast group does nothing, so its
+            // throughput is far higher.  Each group must report its own.
+
+            bslma::TestAllocator supplied("supplied", veryVeryVeryVerbose);
+
+            bsls::AtomicInt          cnt;
+            ThreadCountIntParFunctor fastFunctor(&cnt);
+            SleepFunctor             slowFunctor(10 * 1000);
+
+            Obj mX(&supplied);
+
+            ASSERT(0 == mX.addThreadGroup(fastFunctor, 2, 0));
+            ASSERT(1 == mX.addThreadGroup(slowFunctor, 2, 0));
+
+            const int k_NUM_SAMPLES = 3;
+
+            bslmt::ThroughputBenchmarkResult result(&supplied);
+
+            mX.execute(&result, 200, k_NUM_SAMPLES);
+
+            ASSERT(k_NUM_SAMPLES == result.numSamples());
+            ASSERT(2             == result.numThreadGroups());
+
+            for (int s = 0; s < k_NUM_SAMPLES; ++s) {
+                for (int t = 0; t < 2; ++t) {
+                    const double fast = result.getValue(0, t, s);
+                    const double slow = result.getValue(1, t, s);
+
+                    if (veryVerbose) { P_(s) P_(t) P_(fast) P(slow) }
+
+                    ASSERTV(s, t, fast, 1000.0 < fast);
+                    ASSERTV(s, t, slow,    0.0 < slow);
+                    ASSERTV(s, t, slow,  200.0 > slow);
+                }
+            }
         }
 
         if (verbose) cout << "Negative Testing" << endl;

@@ -236,10 +236,11 @@ void ThroughputBenchmark::execute(
         for (int tgIdx = 0; tgIdx < nThreadGroups; ++tgIdx) {
             int numThreadsInGroup = d_threadGroups[tgIdx].d_numThreads;
             for (int tIdx = 0; tIdx < numThreadsInGroup; ++tIdx) {
-                bslmt::ThreadUtil::join(handles[curOffset + tIdx]);
+                const int argIdx = curOffset + tIdx;
+                bslmt::ThreadUtil::join(handles[argIdx]);
                 bsls::Types::Int64 actualNanos =
-                                              functionArgs[tIdx].d_actualNanos;
-                bsls::Types::Int64 count = functionArgs[tIdx].d_count;
+                                            functionArgs[argIdx].d_actualNanos;
+                bsls::Types::Int64 count = functionArgs[argIdx].d_count;
 
                 static const double k_NANOS_IN_SECOND = 1e9;
 
