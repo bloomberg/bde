@@ -32,53 +32,73 @@ BSLS_IDENT("$Id: $")
 //
 ///Usage
 ///-----
-// Define the following function types:
+// This section illustrates intended use of this component.
+//
+///Example 1: Decomposing a Member Function Pointer Type
+/// - - - - - - - - - - - - - - - - - - - - - - - - - - -
+// Suppose we have a class having a few member functions:
 // ```
-// typedef void (*VoidFunc0)();
-// ```
-// and the following `struct` with the following members:
-// ```
-// struct MyTestClass {
-//     static void voidFunc0() {}
-//     int func1(int) { return 0; }
-//     int func2(int, int) { return 1; }
+// struct Widget {
+//     int  size() const        { return 0; }
+//     void resize(int, bool)   {}
 // };
 // ```
-// In order to deduce the types of `voidFunc0` and `func1`, we will use the C++
-// template system to get two auxiliary functions:
+// We can use `bslmf::MemberFunctionPointerTraits` to determine the class,
+// result, and parameter types of a pointer to one of these member functions.
+// Note that `ClassType` has the cv-qualification of the member function:
+// ```
+// typedef bslmf::MemberFunctionPointerTraits<int (Widget::*)() const>
+//                                                                 SizeTraits;
+//
+// assert(1 == SizeTraits::IS_MEMBER_FUNCTION_PTR);
+// assert((bsl::is_same<int,              SizeTraits::ResultType  >::value));
+// assert((bsl::is_same<const Widget,     SizeTraits::ClassType   >::value));
+// assert((bsl::is_same<bslmf::TypeList0, SizeTraits::ArgumentList>::value));
+//
+// typedef bslmf::MemberFunctionPointerTraits<void (Widget::*)(int, bool)>
+//                                                               ResizeTraits;
+//
+// assert(1 == ResizeTraits::IS_MEMBER_FUNCTION_PTR);
+// assert((bsl::is_same<void,   ResizeTraits::ResultType>::value));
+// assert((bsl::is_same<Widget, ResizeTraits::ClassType >::value));
+// assert((bsl::is_same<bslmf::TypeList2<int, bool>,
+//                      ResizeTraits::ArgumentList>::value));
+// ```
+//
+///Example 2: Dispatching on Whether a Type Can Be Decomposed
+/// - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+// Suppose we want a function that, given a pointer to a member function,
+// returns the number of parameters of that member function, and, given any
+// other argument, returns -1.  Because `bslmf::IsMemberFunctionPointer`
+// derives from `bsl::true_type` or `bsl::false_type`, we can use it to select
+// an implementation by overload resolution:
 // ```
 // template <class t_TYPE>
-// void checkNotMemberFunctionPointer(t_TYPE)
+// int numParametersImp(bsl::true_type)
 // {
-//     assert(0 == bslmf::IsMemberFunctionPointer<t_TYPE>::value);
+//     typedef bslmf::MemberFunctionPointerTraits<t_TYPE> Traits;
+//     return Traits::ArgumentList::LENGTH;
 // }
 //
-// template <class t_RETURN, class t_ARGS, class t_TYPE>
-// void checkMemberFunctionPointer(t_TYPE)
+// template <class t_TYPE>
+// int numParametersImp(bsl::false_type)
 // {
-//     assert(1 == bslmf::IsMemberFunctionPointer<t_TYPE>::value);
-//     typedef typename bslmf::MemberFunctionPointerTraits<t_TYPE>::ResultType
-//         ResultType;
-//     typedef typename
-//                    bslmf::MemberFunctionPointerTraits<t_TYPE>::ArgumentList
-//         ArgumentList;
-//     assert(1 == (bsl::is_same<ResultType, t_RETURN>::value));
-//     assert(1 == (bsl::is_same<ArgumentList, t_ARGS>::value));
+//     return -1;
 // }
-// ```
-// The following program should compile and run without errors:
-// ```
-// void usageExample()
-// {
-//     assert(0 == bslmf::IsMemberFunctionPointer<int>::value);
-//     assert(0 == bslmf::IsMemberFunctionPointer<int>::value);
 //
-//     checkNotMemberFunctionPointer(&MyTestClass::voidFunc0);
-//     checkMemberFunctionPointer<int, bslmf::TypeList1<int> >(
-//                                                       &MyTestClass::func1);
-//     checkMemberFunctionPointer<int, bslmf::TypeList2<int, int> >(
-//                                                       &MyTestClass::func2);
+// template <class t_TYPE>
+// int numParameters(const t_TYPE&)
+// {
+//     return numParametersImp<t_TYPE>(
+//                                  bslmf::IsMemberFunctionPointer<t_TYPE>());
 // }
+// ```
+// Finally, we call `numParameters` with pointers to the member functions of
+// `Widget`, and with an `int`:
+// ```
+// assert( 0 == numParameters(&Widget::size));
+// assert( 2 == numParameters(&Widget::resize));
+// assert(-1 == numParameters(42));
 // ```
 
 #include <bslscm_version.h>

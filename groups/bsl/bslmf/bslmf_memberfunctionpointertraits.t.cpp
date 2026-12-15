@@ -748,52 +748,42 @@ void testTraits(int line, int lvalref, int rvalref, int isNoexcept)
 //                              USAGE EXAMPLE
 //-----------------------------------------------------------------------------
 
-// Define the following function types:
+///Example 1: Decomposing a Member Function Pointer Type
+/// - - - - - - - - - - - - - - - - - - - - - - - - - - -
+// Suppose we have a class having a few member functions:
 // ```
-    typedef void (*VoidFunc0)();
-// ```
-// and the following `struct` with the following members:
-// ```
-    struct MyTestClass {
-        static void voidFunc0() {}
-        int func1(int) { return 0; }
-        int func2(int, int) { return 1; }
+    struct Widget {
+        int  size() const        { return 0; }
+        void resize(int, bool)   {}
     };
 // ```
-// In order to deduce the types of `voidFunc0` and `func1`, we will use the C++
-// template system to get two auxiliary functions:
+//
+///Example 2: Dispatching on Whether a Type Can Be Decomposed
+/// - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+// Suppose we want a function that, given a pointer to a member function,
+// returns the number of parameters of that member function, and, given any
+// other argument, returns -1.  Because `bslmf::IsMemberFunctionPointer`
+// derives from `bsl::true_type` or `bsl::false_type`, we can use it to select
+// an implementation by overload resolution:
 // ```
     template <class t_TYPE>
-    void checkNotMemberFunctionPointer(t_TYPE)
+    int numParametersImp(bsl::true_type)
     {
-        ASSERT(0 == bslmf::IsMemberFunctionPointer<t_TYPE>::value);
+        typedef bslmf::MemberFunctionPointerTraits<t_TYPE> Traits;
+        return Traits::ArgumentList::LENGTH;
     }
 
-    template <class t_RETURN, class t_ARGS, class t_TYPE>
-    void checkMemberFunctionPointer(t_TYPE)
+    template <class t_TYPE>
+    int numParametersImp(bsl::false_type)
     {
-        ASSERT(1 == bslmf::IsMemberFunctionPointer<t_TYPE>::value);
-        typedef typename bslmf::MemberFunctionPointerTraits<t_TYPE>::ResultType
-            ResultType;
-        typedef typename
-                       bslmf::MemberFunctionPointerTraits<t_TYPE>::ArgumentList
-            ArgumentList;
-        ASSERT(1 == (bsl::is_same<ResultType, t_RETURN>::value));
-        ASSERT(1 == (bsl::is_same<ArgumentList, t_ARGS>::value));
+        return -1;
     }
-// ```
-// The following program should compile and run without errors:
-// ```
-    void usageExample()
-    {
-        ASSERT(0 == bslmf::IsMemberFunctionPointer<int>::value);
-        ASSERT(0 == bslmf::IsMemberFunctionPointer<int>::value);
 
-        checkNotMemberFunctionPointer(&MyTestClass::voidFunc0);
-        checkMemberFunctionPointer<int, bslmf::TypeList1<int> >(
-                                                          &MyTestClass::func1);
-        checkMemberFunctionPointer<int, bslmf::TypeList2<int, int> >(
-                                                          &MyTestClass::func2);
+    template <class t_TYPE>
+    int numParameters(const t_TYPE&)
+    {
+        return numParametersImp<t_TYPE>(
+                                  bslmf::IsMemberFunctionPointer<t_TYPE>());
     }
 // ```
 
@@ -836,7 +826,37 @@ int main(int argc, char *argv[])
           //   USAGE EXAMPLE
           //------------------------------------------------------------------
 
-          usageExample();
+          if (verbose) puts("\nUSAGE EXAMPLE"
+                            "\n-------------");
+
+// We can use `bslmf::MemberFunctionPointerTraits` to determine the class,
+// result, and parameter types of a pointer to one of these member functions.
+// Note that `ClassType` has the cv-qualification of the member function:
+// ```
+    typedef bslmf::MemberFunctionPointerTraits<int (Widget::*)() const>
+                                                                  SizeTraits;
+
+    ASSERT(1 == SizeTraits::IS_MEMBER_FUNCTION_PTR);
+    ASSERT((bsl::is_same<int,              SizeTraits::ResultType  >::value));
+    ASSERT((bsl::is_same<const Widget,     SizeTraits::ClassType   >::value));
+    ASSERT((bsl::is_same<bslmf::TypeList0, SizeTraits::ArgumentList>::value));
+
+    typedef bslmf::MemberFunctionPointerTraits<void (Widget::*)(int, bool)>
+                                                                ResizeTraits;
+
+    ASSERT(1 == ResizeTraits::IS_MEMBER_FUNCTION_PTR);
+    ASSERT((bsl::is_same<void,   ResizeTraits::ResultType>::value));
+    ASSERT((bsl::is_same<Widget, ResizeTraits::ClassType >::value));
+    ASSERT((bsl::is_same<bslmf::TypeList2<int, bool>,
+                         ResizeTraits::ArgumentList>::value));
+// ```
+// Finally, we call `numParameters` with pointers to the member functions of
+// `Widget`, and with an `int`:
+// ```
+    ASSERT( 0 == numParameters(&Widget::size));
+    ASSERT( 2 == numParameters(&Widget::resize));
+    ASSERT(-1 == numParameters(42));
+// ```
       } break;
       case 9: {
           //------------------------------------------------------------------
@@ -3449,8 +3469,6 @@ int main(int argc, char *argv[])
           // 2. Using `testIsMfp`, verify `false` for a table of types
           //    representing each category of the type system.  (C-1)
           //
-          // 3. Verify `false` for pointers to member functions having a
-          //    C-style ellipsis, for each cv-, ref-, and `noexcept`
           // 3. Verify `false` for pointers to member functions having a
           //    C-style ellipsis, for a representative sample of cv-, ref-,
           //    and `noexcept` qualifications.  (C-2)
