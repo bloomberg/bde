@@ -10,8 +10,10 @@
 #include <bdlt_datetimeutil.h>
 #include <bdlt_epochutil.h>
 
+#include <bslma_defaultallocatorguard.h>
 #include <bslma_testallocator.h>
 #include <bslma_testallocatorexception.h>
+#include <bslma_testallocatormonitor.h>
 
 #include <bslmf_assert.h>
 
@@ -25,6 +27,7 @@
 #include <bsl_cstring.h>      // strlen(), memset(), memcpy(), memcmp()
 #include <bsl_iostream.h>
 #include <bsl_iomanip.h>
+#include <bsl_locale.h>
 #include <bsl_new.h>          // placement `new` syntax
 #include <bsl_sstream.h>
 
@@ -41,7 +44,7 @@ using namespace bsl;
 //                              Overview
 //                              --------
 // This test plan follows the standard approach for Attribute Classes.
-// There are four main areas under test:
+// There are five main areas under test:
 //
 // 1. *Basic Value Semantics*
 //    This tests all constructors and basic manipulators (setters and getters)
@@ -61,16 +64,21 @@ using namespace bsl;
 //    This tests `setMessage` and `clearMessage`, and, in particular, their
 //    interaction with the `messageStream` and `messageStreamBuf` accessors.
 //
-// 4. *Usage Test*
+// 4. `reset`
+//    This tests resetting all attributes to their defaults, memory reuse, and
+//    the interaction with the cached message stream.
+//
+// 5. *Usage Test*
 //    This illustrates simple usage examples, taken from the component
 //    header file.
 //-----------------------------------------------------------------------------
 // `ball::RecordAttributes` public interface:
 // [ 2] ball::RecordAttributes(bslma::Allocator *ba = 0);
-// [ 3] ball::RecordAttributes(ts, pid, tid, fn, ln, cat, sev, msg, *ba=0);
-// [ 2] ball::RecordAttributes(const ball::RecordAttributes& orig, *ba = 0);
+// [ 3] ball::RecordAttributes(ts, pid, tid, fn, ln, cat, sev, msg, *ba);
+// [ 2] ball::RecordAttributes(const ball::RecordAttributes& orig, *ba);
 // [ 2] ~ball::RecordAttributes();
 // [ 2] ball::RecordAttributes& operator=(const ball::RecordAttributes&);
+// [ 7] void reset();
 // [ 2] void setCategory(const char *category);
 // [ 2] void setFileName(const char *fileName);
 // [ 2] void setLineNumber(int lineNumber);
@@ -275,6 +283,15 @@ using namespace bsl;  // automatically added by script
 //                  GLOBAL HELPER FUNCTIONS FOR TESTING
 //-----------------------------------------------------------------------------
 
+void countImbueEvents(bsl::ios_base::event event,
+                     bsl::ios_base&      stream,
+                     int                 index)
+{
+    if (bsl::ios_base::imbue_event == event) {
+        ++stream.iword(index);
+    }
+}
+
 void initRecordAttributes(ball::RecordAttributes&    lhs,
                           const my_RecordAttributes& rhs)
 {
@@ -332,6 +349,223 @@ int main(int argc, char *argv[])
     bslma::TestAllocator testAllocator(veryVeryVerbose);
 
     switch (test) { case 0:  // Zero is always the leading case.
+      case 7: {
+        // --------------------------------------------------------------------
+        // TESTING `reset`
+        //
+        // Concerns:
+        // 1. All attributes, including the timestamp, kernel thread ID, and
+        //    message, are reset to their default values.
+        //
+        // 2. Resetting a default or previously reset object has no effect on
+        //    its value.
+        //
+        // 3. Reset does not allocate memory, retains storage for the filename
+        //    and category, and does not change the object's allocator.
+        //
+        // 4. The message buffer is reset as if `clearMessage` had been called,
+        //    and both message streaming interfaces remain usable.
+        //
+        // 5. The cached stream state is reset except for the locale, installed
+        //    callbacks, and pword/iword data, which are preserved.
+        //
+        // Plan:
+        // 1. For objects using default and supplied allocators, populate every
+        //    attribute, varying string lengths and including embedded nulls.
+        //    Reset default, populated, and previously reset objects, comparing
+        //    each to a default object.  Use allocator monitors to verify that
+        //    reset does not allocate.  (C-1..3)
+        //
+        // 2. Repopulate filename and category to verify storage reuse, then
+        //    force growth with a different default allocator installed to
+        //    verify that the original allocator is still used.  Verify that
+        //    all memory is released on destruction.  (C-3)
+        //
+        // 3. Compare message buffer capacity after reset with that of an
+        //    equivalent object after `clearMessage`.  (C-4)
+        //
+        // 4. Modify every part of the cached stream state before reset.  Check
+        //    its state afterward, then stream a new message through each
+        //    streaming interface, resetting in between.  (C-4,5)
+        //
+        // Testing:
+        //   void reset();
+        // --------------------------------------------------------------------
+
+        if (verbose) cout << endl << "TESTING `reset`" << endl
+                                  << "===============" << endl;
+
+        static const struct {
+            int d_line;
+            int d_length;
+        } DATA[] = {
+            // LINE  LENGTH
+            // ----  ------
+            { L_,       0 },
+            { L_,       1 },
+            { L_,      31 },
+            { L_,      32 },
+            { L_,     255 },
+            { L_,     256 },
+            { L_,     257 },
+            { L_,    4096 }
+        };
+        const int NUM_DATA = sizeof DATA / sizeof *DATA;
+
+        bslma::TestAllocator scratch("scratch", veryVeryVerbose);
+        const Obj            DEFAULT(&scratch);
+
+        for (int ti = 0; ti < NUM_DATA; ++ti) {
+            const int LINE   = DATA[ti].d_line;
+            const int LENGTH = DATA[ti].d_length;
+
+            bsl::string text(LENGTH, 'x', &scratch);
+            if (1 < LENGTH) {
+                text[LENGTH / 2] = '\0';
+            }
+            const bsl::string longer(4 * LENGTH + 1024, 'y', &scratch);
+
+            Obj mY(&scratch);
+            mY.setMessage(text);
+            mY.clearMessage();
+            const bsl::size_t CAPACITY = mY.messageStreamBuf().capacity();
+
+            for (int cfg = 0; cfg < 2; ++cfg) {
+                bslma::TestAllocator da("default", veryVeryVerbose);
+                bslma::TestAllocator oa("object", veryVeryVerbose);
+                bslma::TestAllocator na("new default", veryVeryVerbose);
+                bslma::DefaultAllocatorGuard dag(&da);
+
+                bslma::TestAllocator& objAllocator = cfg ? oa : da;
+                bslma::TestAllocator& nonAllocator = cfg ? da : oa;
+
+                {
+                    Obj        mX(cfg ? &oa : 0);
+                    const Obj& X = mX;
+
+                    bslma::DefaultAllocatorGuard nag(&na);
+
+                    {
+                        bslma::TestAllocatorMonitor oam(&objAllocator);
+                        mX.reset();
+                        ASSERTV(LINE, cfg, DEFAULT == X);
+                        ASSERTV(LINE, cfg, oam.isTotalSame());
+                    }
+
+                    const bsls::Types::Uint64 MAX_ID =
+                                          ~static_cast<bsls::Types::Uint64>(0);
+                    mX.setTimestamp(bdlt::Datetime(2026, 12, 11, 12, 34, 56));
+                    mX.setProcessID(1234);
+                    mX.setThreadID(MAX_ID);
+                    mX.setKernelThreadID(MAX_ID - 1);
+                    mX.setFileName(text);
+                    mX.setLineNumber(5678);
+                    mX.setCategory(text);
+                    mX.setSeverity(192);
+                    mX.setMessage(text);
+                    ASSERTV(LINE, cfg, DEFAULT != X);
+
+                    for (int repeat = 0; repeat < 2; ++repeat) {
+                        bslma::TestAllocatorMonitor oam(&objAllocator);
+
+                        mX.reset();
+
+                        ASSERTV(LINE, cfg, repeat, DEFAULT == X);
+                        ASSERTV(LINE, cfg, repeat, 0 == X.kernelThreadID());
+                        ASSERTV(LINE, cfg, repeat, oam.isTotalSame());
+                        ASSERTV(LINE,
+                                cfg,
+                                repeat,
+                                CAPACITY == mX.messageStreamBuf().capacity());
+                    }
+
+                    {
+                        bslma::TestAllocatorMonitor oam(&objAllocator);
+                        mX.setFileName(text);
+                        mX.setCategory(text);
+                        ASSERTV(LINE, cfg, oam.isTotalSame());
+                    }
+
+                    {
+                        bslma::TestAllocatorMonitor oam(&objAllocator);
+                        mX.setFileName(longer);
+                        mX.setCategory(longer);
+                        mX.setMessage(longer);
+                        ASSERTV(LINE, cfg, oam.isTotalUp());
+                    }
+                }
+
+                ASSERTV(LINE, cfg, 0 == nonAllocator.numBlocksTotal());
+                ASSERTV(LINE, cfg, 0 == na.numBlocksTotal());
+                ASSERTV(LINE, cfg, 0 == da.numBlocksInUse());
+                ASSERTV(LINE, cfg, 0 == oa.numBlocksInUse());
+            }
+        }
+
+        if (veryVerbose) cout << "Test cached stream state." << endl;
+
+        bslma::TestAllocator         oa("object", veryVeryVerbose);
+        bslma::TestAllocator         da("default", veryVeryVerbose);
+        bslma::DefaultAllocatorGuard dag(&da);
+        {
+            const bsl::locale locale(bsl::locale::classic(),
+                                    new bsl::numpunct<char>());
+            const int         INDEX = bsl::ios_base::xalloc();
+            int               token = 0;
+            Obj               mX(&oa);
+            const Obj&        X = mX;
+
+            mX.setMessage("old message");
+            bsl::ostream&           stream = mX.messageStream();
+            bdlsb::MemOutStreamBuf *buffer = &mX.messageStreamBuf();
+
+            stream.imbue(locale);
+            stream.iword(INDEX) = 41;
+            stream.pword(INDEX) = &token;
+            stream.register_callback(&countImbueEvents, INDEX);
+            stream << bsl::hex << bsl::setw(9) << bsl::setprecision(2)
+                   << bsl::setfill('*');
+            stream.tie(&bsl::cout);
+            stream.exceptions(bsl::ios_base::eofbit);
+            stream.setstate(bsl::ios_base::failbit | bsl::ios_base::badbit);
+
+            bslma::TestAllocatorMonitor oam(&oa);
+            bslma::TestAllocatorMonitor dam(&da);
+
+            mX.reset();
+
+            ASSERT(DEFAULT == X);
+            ASSERT(oam.isTotalSame());
+            ASSERT(dam.isTotalSame());
+            ASSERT(&stream == &mX.messageStream());
+            ASSERT(buffer == &mX.messageStreamBuf());
+            ASSERT(buffer == stream.rdbuf());
+            ASSERT(REF_STREAM.flags() == stream.flags());
+            ASSERT(REF_STREAM.width() == stream.width());
+            ASSERT(REF_STREAM.fill() == stream.fill());
+            ASSERT(REF_STREAM.precision() == stream.precision());
+            ASSERT(REF_STREAM.rdstate() == stream.rdstate());
+            ASSERT(REF_STREAM.exceptions() == stream.exceptions());
+            ASSERT(REF_STREAM.tie() == stream.tie());
+            ASSERT(locale == stream.getloc());
+            ASSERT(41 == stream.iword(INDEX));
+            ASSERT(&token == stream.pword(INDEX));
+
+            stream.imbue(bsl::locale::classic());
+            ASSERT(42 == stream.iword(INDEX));
+
+            mX.messageStream() << 123;
+            ASSERT("123" == X.messageRef());
+
+            mX.reset();
+            bsl::ostream output(&mX.messageStreamBuf());
+            output << 456;
+            ASSERT("456" == X.messageRef());
+        }
+        ASSERT(0 == oa.numBlocksInUse());
+        ASSERT(0 == da.numBlocksInUse());
+      } break;
+
       case 6: {
         // --------------------------------------------------------------------
         // TESTING USAGE EXAMPLE 2
@@ -588,7 +822,7 @@ int main(int argc, char *argv[])
         // Initialization Constructor Test
         //
         // Testing:
-        //   ball::RecordAttributes(ts, pid, tid, fn, ln, cat, sev, msg, *ba=0);
+        //   ball::RecordAttributes(ts, pid, tid, fn, ln, cat, sev, msg, *ba);
         // --------------------------------------------------------------------
 
         if (verbose) cout << endl << "Initialization Constructor Test" << endl
@@ -690,7 +924,7 @@ int main(int argc, char *argv[])
         //
         // Testing:
         //   ball::RecordAttributes(bslma::Allocator *ba = 0);
-        //   ball::RecordAttributes(const ball::RecordAttributes& orig, *ba = 0);
+        //   ball::RecordAttributes(const ball::RecordAttributes& orig, *ba);
         //   ~ball::RecordAttributes();
         //   ball::RecordAttributes& operator=(const ball::RecordAttributes&);
         //   void setCategory(const char *category);

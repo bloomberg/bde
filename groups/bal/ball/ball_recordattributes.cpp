@@ -127,6 +127,19 @@ RecordAttributes& RecordAttributes::operator=(const RecordAttributes& rhs)
     return *this;
 }
 
+void RecordAttributes::reset()
+{
+    d_timestamp      = bdlt::Datetime();
+    d_processID      = 0;
+    d_threadID       = 0;
+    d_kernelThreadID = 0;
+    d_lineNumber     = 0;
+    d_severity       = 0;
+    d_fileName.clear();
+    d_category.clear();
+    clearMessage();
+}
+
 // ACCESSORS
 const char *RecordAttributes::message() const
 {

@@ -22,16 +22,17 @@ BSLS_IDENT("$Id: $")
 // The attributes held by `ball::RecordAttributes` are given in the following
 // table:
 // ```
-//    Attribute        Type               Description               Default
-//    ----------   -------------   ------------------------------   --------
-//    timestamp    bdlt::Datetime  creation date and time           (*Note*)
-//    processID    int             process id of creator            0
-//    threadID     Uint64          thread id of creator             0
-//    fileName     string          file where created  (__FILE__)   ""
-//    lineNumber   int             line number in file (__LINE__)   0
-//    category     string          category of logged record        ""
-//    severity     int             severity of logged record        0
-//    message      string          log message text                 ""
+//    Attribute       Type            Description                     Default
+//    --------------  --------------  ------------------------------  --------
+//    timestamp       bdlt::Datetime  creation date and time          (*Note*)
+//    processID       int             process id of creator           0
+//    threadID        Uint64          thread id of creator            0
+//    kernelThreadID  Uint64          kernel thread id of creator     0
+//    fileName        string          file where created (__FILE__)   ""
+//    lineNumber      int             line number in file (__LINE__)  0
+//    category        string          category of logged record       ""
+//    severity        int             severity of logged record       0
+//    message         string          log message text                ""
 // ```
 // *Note*: The default value given to the timestamp attribute is implementation
 // defined.  (See the `bdlt_datetime` component-level documentation for more
@@ -63,13 +64,13 @@ BSLS_IDENT("$Id: $")
 // use of the references returned by the `messageStreamBuf` and `messageStream`
 // methods to build a message results in undefined behavior if interleaved with
 // each other, or if interspersed with calls to `setMessage`, `clearMessage`,
-// `operator=`, or `message` (but not `messageRef`).  In other words, streaming
-// an object into the message attribute must be done in one uninterrupted
-// sequence of operations.
+// `reset`, `operator=`, or `message` (but not `messageRef`).  In other words,
+// streaming an object into the message attribute must be done in one
+// uninterrupted sequence of operations.
 //
 // The default values listed in the table above are the values given to the
-// respective attributes by the default constructor of
-// `ball::RecordAttributes`.
+// respective attributes by the default constructor and the `reset`
+// manipulator of `ball::RecordAttributes`.
 //
 ///Usage
 ///-----
@@ -334,6 +335,13 @@ class RecordAttributes {
     /// Return a reference to the modifiable stream associated with the
     /// message attribute of this record attributes object.
     bsl::ostream& messageStream();
+
+    /// Set all attributes of this object to their default values (see the
+    /// component-level documentation).  Reset the message buffer and stream
+    /// as if `clearMessage` had been called.  This method does not allocate
+    /// memory.  Note that the allocator of this object is not changed, and
+    /// storage for the `fileName` and `category` attributes is retained.
+    void reset();
 
     /// Set the category attribute of this record attributes object to the
     /// specified `category`.
