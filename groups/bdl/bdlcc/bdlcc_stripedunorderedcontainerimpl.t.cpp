@@ -42,8 +42,11 @@
 
 #include <bsls_asserttest.h>
 #include <bsls_atomic.h>
+#include <bsls_bslexceptionutil.h>
 #include <bsls_buildtarget.h>
+#include <bsls_keyword.h>
 #include <bsls_nameof.h>
+#include <bsls_platform.h>
 #include <bsls_timeinterval.h>
 #include <bsls_timeutil.h>
 #include <bsls_types.h>     // `BloombergLP::bsls::Types::Int64`
@@ -57,6 +60,7 @@
 #include <bsl_iomanip.h>
 #include <bsl_iostream.h>
 #include <bsl_memory.h>     // `allocate_shared`
+#include <bsl_new.h>        // `bad_alloc`
 #include <bsl_ostream.h>    // `operator<<`
 #include <bsl_sstream.h>
 #include <bsl_stdexcept.h>  // `runtime_error`
@@ -179,6 +183,7 @@ using namespace bsl;
 // [20] LOCKING TEST UTIL
 // [21] LOCKING
 // [22] MULTI-THREADED STRESS TEST
+// [26] CONCERN: `rehash` to more than 2^30 buckets.
 
 // ============================================================================
 //                     STANDARD BDE ASSERT TEST FUNCTION
@@ -10678,6 +10683,136 @@ void TestDriver<t_KEY, t_VALUE, t_HASH, t_EQUAL>::testCase1()
     }
 }
 
+
+/// This allocator throws `bsl::bad_alloc` for any request larger than a
+/// limit specified at construction, forwards all other requests to an
+/// underlying allocator, and records the largest request.
+class SizeLimitAllocator : public bslma::Allocator {
+
+    // DATA
+    bsl::size_t       d_limit;        // largest request that is served
+    bsl::size_t       d_maxRequest;   // largest request seen
+    bslma::Allocator *d_allocator_p;  // underlying allocator (held)
+
+  public:
+    // CREATORS
+
+    /// Create an allocator that throws `bsl::bad_alloc` for requests larger
+    /// than the specified `limit`, and uses the specified `basicAllocator`
+    /// for all other requests.
+    SizeLimitAllocator(bsl::size_t limit, bslma::Allocator *basicAllocator)
+    : d_limit(limit)
+    , d_maxRequest(0)
+    , d_allocator_p(basicAllocator)
+    {
+    }
+
+    // MANIPULATORS
+
+    /// Return memory of the specified `size` from the underlying allocator,
+    /// or throw `bsl::bad_alloc` if `size` is larger than the limit.
+    void *allocate(size_type size) BSLS_KEYWORD_OVERRIDE
+    {
+        if (d_maxRequest < size) {
+            d_maxRequest = size;
+        }
+        if (d_limit < size) {
+            bsls::BslExceptionUtil::throwBadAlloc();
+        }
+        return d_allocator_p->allocate(size);
+    }
+
+    /// Return the memory at the specified `address` to the underlying
+    /// allocator.
+    void deallocate(void *address) BSLS_KEYWORD_OVERRIDE
+    {
+        d_allocator_p->deallocate(address);
+    }
+
+    // ACCESSORS
+
+    /// Return the size of the largest request seen by this allocator.
+    bsl::size_t maxRequest() const
+    {
+        return d_maxRequest;
+    }
+};
+
+void testCase26_largeRehash()
+{
+    // ------------------------------------------------------------------------
+    // REHASH TO MORE THAN 2^30 BUCKETS
+    //
+    // Concerns:
+    // 1. `rehash` rounds a number of buckets above 2^30 up to the next power
+    //    of two, instead of overflowing an `int`, which made it skip the
+    //    rehash or request an absurd number of buckets.
+    //
+    // Plan:
+    // 1. Where `bsl::size_t` has 64 bits, using an allocator that throws
+    //    `bsl::bad_alloc` for requests above 1 MiB (so that no huge bucket
+    //    array is allocated), call `rehash` with 2^30 + 1, 2^31 and 2^31 + 1
+    //    buckets, and verify that `bsl::bad_alloc` is thrown after a request
+    //    for the next power of two of buckets, and that the number of buckets
+    //    is unchanged.  (C-1)
+    //
+    // Testing:
+    //   void rehash(bsl::size_t numBuckets);
+    // ------------------------------------------------------------------------
+
+    if (verbose) cout << endl
+                      << "REHASH TO MORE THAN 2^30 BUCKETS" << endl
+                      << "================================" << endl;
+
+#if defined(BDE_BUILD_TARGET_EXC) && defined(BSLS_PLATFORM_CPU_64_BIT)
+    typedef bdlcc::StripedUnorderedContainerImpl<int, int>        Obj;
+    typedef bdlcc::StripedUnorderedContainerImpl_Bucket<int, int> Bucket;
+
+    const bsl::size_t k_2_30 = static_cast<bsl::size_t>(1) << 30;
+
+    static const struct {
+        int         d_line;         // source line number
+        bsl::size_t d_numBuckets;   // argument to `rehash`
+        bsl::size_t d_expBuckets;   // expected power of two
+    } DATA[] = {
+        //LINE  NUM BUCKETS     EXP BUCKETS
+        //----  -------------   -----------
+        { L_,   k_2_30 + 1,     k_2_30 * 2 },
+        { L_,   k_2_30 * 2,     k_2_30 * 2 },
+        { L_,   k_2_30 * 2 + 1, k_2_30 * 4 },
+    };
+    const int NUM_DATA = sizeof DATA / sizeof *DATA;
+
+    for (int ti = 0; ti < NUM_DATA; ++ti) {
+        const int         LINE        = DATA[ti].d_line;
+        const bsl::size_t NUM_BUCKETS = DATA[ti].d_numBuckets;
+        const bsl::size_t EXP_BUCKETS = DATA[ti].d_expBuckets;
+
+        if (veryVerbose) { P_(LINE) P_(NUM_BUCKETS) P(EXP_BUCKETS) }
+
+        bslma::TestAllocator sa("supplied", veryVeryVeryVerbose);
+        SizeLimitAllocator   la(1024 * 1024, &sa);
+
+        Obj mX(16, 4, &la);  const Obj& X = mX;
+
+        bool caught = false;
+        try {
+            mX.rehash(NUM_BUCKETS);
+        }
+        catch (const bsl::bad_alloc&) {
+            caught = true;
+        }
+        catch (...) {
+            // Any other exception is a failure, reported below.
+        }
+        ASSERTV(LINE, caught);
+        ASSERTV(LINE, la.maxRequest(),
+                EXP_BUCKETS * sizeof(Bucket) <= la.maxRequest());
+        ASSERTV(LINE, X.bucketCount(), 16 == X.bucketCount());
+    }
+#endif
+}
+
 }  // close unnamed namespace
 
 int main(int argc, char *argv[])
@@ -10707,6 +10842,9 @@ int main(int argc, char *argv[])
     // BDE_VERIFY pragma: -TP17 These are defined in the various test functions
     switch (test) { case 0:
       // BDE_VERIFY pragma: -TP05 Defined in the various test functions
+      case 26: {
+        testCase26_largeRehash();
+      } break;
       case 25: {
         RUN_EACH_TYPE(TestDriver, testCase25, TEST_TYPES_REGULAR);
         testCase25_valueConstruction();

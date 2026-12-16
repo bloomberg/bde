@@ -2181,7 +2181,7 @@ StripedUnorderedContainerImpl<t_KEY, t_VALUE, t_HASH, t_EQUAL>::powerCeil(
     if (num <= 1) {
         return 1;                                                     // RETURN
     }
-    int power = 2;
+    bsl::size_t power = 2;
     --num;
     while (num >>= 1) {
         power <<= 1;

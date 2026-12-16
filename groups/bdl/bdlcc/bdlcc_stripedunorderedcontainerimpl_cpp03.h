@@ -21,7 +21,7 @@
 // regions of C++11 code, then this header contains no code and is not
 // '#include'd in the original header.
 //
-// Generated on Tue Nov 17 15:05:12 2026
+// Generated on Wed Dec 16 15:32:09 2026
 // Command line: sim_cpp11_features bdlcc_stripedunorderedcontainerimpl.h
 
 #ifdef COMPILING_BDLCC_STRIPEDUNORDEREDCONTAINERIMPL_H
@@ -3213,7 +3213,7 @@ StripedUnorderedContainerImpl<t_KEY, t_VALUE, t_HASH, t_EQUAL>::powerCeil(
     if (num <= 1) {
         return 1;                                                     // RETURN
     }
-    int power = 2;
+    bsl::size_t power = 2;
     --num;
     while (num >>= 1) {
         power <<= 1;
