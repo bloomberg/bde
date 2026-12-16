@@ -526,7 +526,8 @@ void MultiQueueThreadPool_Queue::waitWhilePausing()
                     // ---------------------------------
 
 // PRIVATE CLASS DATA
-const char MultiQueueThreadPool::s_defaultThreadName[16] = {"bdl.MQPool"};
+const char MultiQueueThreadPool::s_defaultThreadName[16] = {
+                                                            "bdl.MultiQuePl" };
 
 // PRIVATE MANIPULATORS
 void MultiQueueThreadPool::deleteQueueCb(

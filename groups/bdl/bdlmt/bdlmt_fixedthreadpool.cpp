@@ -11,9 +11,6 @@ BSLS_IDENT_RCSID(bdlmt_fixedthreadpool_cpp,"$Id$ $CSID$")
 #include <bdlm_metric.h>
 #include <bdlm_metricdescriptor.h>
 
-#include <bslmt_threadattributes.h>
-#include <bslmt_threadutil.h>
-
 #include <bsls_nullptr.h>
 #include <bsls_performancehint.h>
 #include <bsls_platform.h>
@@ -80,7 +77,7 @@ namespace bdlmt {
                           // ---------------------
 
 // PRIVATE CLASS DATA
-const char FixedThreadPool::s_defaultThreadName[16] = { "bdl.FixPool" };
+const char FixedThreadPool::s_defaultThreadName[16] = { "bdl.FixedPool" };
 
 // PRIVATE MANIPULATORS
 void FixedThreadPool::initialize(bdlm::MetricsRegistry   *metricsRegistry,
@@ -155,16 +152,8 @@ void FixedThreadPool::workerThread()
     } while (d_drainFlag);
 }
 
-int FixedThreadPool::startNewThread(int index)
+int FixedThreadPool::startNewThread()
 {
-    bsl::string threadName;
-    bslmt::ThreadUtil::makeIndexedThreadName(&threadName,
-                                             d_threadAttributes.threadName(),
-                                             index);
-
-    bslmt::ThreadAttributes attributes(d_threadAttributes);
-    attributes.setThreadName(threadName);
-
 #if defined(BSLS_PLATFORM_OS_UNIX)
     // Block all asynchronous signals.
 
@@ -175,7 +164,7 @@ int FixedThreadPool::startNewThread(int index)
     bsl::function<void()> workerThreadFunc =
                   bdlf::MemFnUtil::memFn(&FixedThreadPool::workerThread, this);
 
-    int rc = d_threadGroup.addThread(workerThreadFunc, attributes);
+    int rc = d_threadGroup.addThread(workerThreadFunc, d_threadAttributes);
 
 #if defined(BSLS_PLATFORM_OS_UNIX)
     // Restore the mask.
@@ -286,7 +275,7 @@ int FixedThreadPool::start()
     }
 
     for (int i = 0; i < d_numThreads; ++i)  {
-        if (0 != startNewThread(i)) {
+        if (0 != startNewThread()) {
             // Submit a sufficient number of arrivals to the barrier to release
             // all threads ('d_numThreads + 1');
 
