@@ -873,6 +873,7 @@ BSLS_IDENT("$Id: $")
 #include <bslmf_forwardingreftype.h>
 #include <bslmf_functionpointertraits.h>
 #include <bslmf_haspointersemantics.h>
+#include <bslmf_integralconstant.h>
 #include <bslmf_isbitwisemoveable.h>
 #include <bslmf_isnothrowmoveconstructible.h>
 #include <bslmf_matchanytype.h>
@@ -882,7 +883,6 @@ BSLS_IDENT("$Id: $")
 #include <bslmf_nil.h>
 #include <bslmf_removecv.h>
 #include <bslmf_resulttype.h>
-#include <bslmf_tag.h>
 #include <bslmf_typelist.h>
 #include <bslmf_util.h>    // 'forward(V)' for C++03
 #include <bslmf_voidtype.h>
@@ -893,10 +893,6 @@ BSLS_IDENT("$Id: $")
 
 #include <bsl_functional.h>
 #include <bsl_memory.h>
-
-#ifndef BDE_DONT_ALLOW_TRANSITIVE_INCLUDES
-#include <bslmf_if.h>
-#endif  // BDE_DONT_ALLOW_TRANSITIVE_INCLUDES
 
 namespace BloombergLP {
 
@@ -5302,7 +5298,8 @@ class Bind_Impl {
 
   private:
     // PRIVATE TYPES
-    typedef bslmf::Tag<Traits::k_HAS_POINTER_SEMANTICS>   HasPointerSemantics;
+    typedef bsl::integral_constant<bool, Traits::k_HAS_POINTER_SEMANTICS>
+                                                          HasPointerSemantics;
     typedef Bind_Invoker<ResultType, t_BOUND_TUPLE::LENGTH>
                                                           Invoker;
     typedef typename Traits::Type                         FuncType;
@@ -5319,24 +5316,24 @@ class Bind_Impl {
     // PRIVATE ACCESSORS
 
     /// Invoke the bound functor using the invocation parameters provided at
-    /// construction of this `Bind` object.  Substituting place-holders for
-    /// their respective values in the specified `arguments`.  The
-    /// `bslmf::Tag` is only used for overloading resolution - indicating
-    /// whether `d_func` has pointer semantics or not.
+    /// construction of this `Bind` object, substituting place-holders for
+    /// their respective values in the specified `arguments`.  The unnamed
+    /// `bsl::false_type` parameter is used by tag dispatch to select this
+    /// overload when `d_func` does not have pointer semantics.
     template <class t_ARG_TUPLE>
-    inline ResultType invokeImpl(t_ARG_TUPLE& arguments, bslmf::Tag<0>) const
+    inline ResultType invokeImpl(t_ARG_TUPLE& arguments, bsl::false_type) const
     {
         Invoker invoker;
         return invoker.invoke(&d_func.object(), &d_list, arguments);
     }
 
     /// Invoke the bound functor using the invocation parameters provided at
-    /// construction of this `Bind` object.  Substituting place-holders for
-    /// their respective values in the specified `arguments`.  The
-    /// `bslmf::Tag` is only used for overloading resolution - indicating
-    /// whether `d_func` has pointer semantics or not.
+    /// construction of this `Bind` object, substituting place-holders for
+    /// their respective values in the specified `arguments`.  The unnamed
+    /// `bsl::true_type` parameter is used by tag dispatch to select this
+    /// overload when `d_func` has pointer semantics.
     template <class t_ARG_TUPLE>
-    inline ResultType invokeImpl(t_ARG_TUPLE& arguments, bslmf::Tag<1>) const
+    inline ResultType invokeImpl(t_ARG_TUPLE& arguments, bsl::true_type) const
     {
         Invoker invoker;
         return invoker.invoke(&(*d_func.object()), &d_list, arguments);
@@ -5890,7 +5887,8 @@ class Bind_ImplExplicit {
     typedef typename Traits::Type                       FuncType;
     typedef Bind_Invoker<ResultType,
                          t_BOUND_TUPLE::LENGTH>         Invoker;
-    typedef bslmf::Tag<Traits::k_HAS_POINTER_SEMANTICS> HasPointerSemantics;
+    typedef bsl::integral_constant<bool, Traits::k_HAS_POINTER_SEMANTICS>
+                                                        HasPointerSemantics;
     typedef typename Traits::FuncArgumentList           FuncArgumentList;
     typedef Bind_CalcParameterMask<t_BOUND_TUPLE>       ParamMask;
 
@@ -5941,24 +5939,24 @@ class Bind_ImplExplicit {
     // PRIVATE ACCESSORS
 
     /// Invoke the bound functor using the invocation parameters provided at
-    /// construction of this `Bind` object.  Substituting place-holders for
-    /// their respective values in the specified `arguments`.  The
-    /// `bslmf::Tag` is only used for overloading resolution - indicating
-    /// whether `d_func` has pointer semantics or not.
+    /// construction of this `Bind` object, substituting place-holders for
+    /// their respective values in the specified `arguments`.  The unnamed
+    /// `bsl::false_type` parameter is used by tag dispatch to select this
+    /// overload when `d_func` does not have pointer semantics.
     template <class t_ARG_TUPLE>
-    ResultType invokeImpl(t_ARG_TUPLE& arguments, bslmf::Tag<0>) const
+    ResultType invokeImpl(t_ARG_TUPLE& arguments, bsl::false_type) const
     {
         Invoker invoker;
         return invoker.invoke(&d_func.object(), &d_list, arguments);
     }
 
     /// Invoke the bound functor using the invocation parameters provided at
-    /// construction of this `Bind` object.  Substituting place-holders for
-    /// their respective values in the specified `arguments`.  The
-    /// `bslmf::Tag` is only used for overloading resolution - indicating
-    /// whether `d_func` has pointer semantics or not.
+    /// construction of this `Bind` object, substituting place-holders for
+    /// their respective values in the specified `arguments`.  The unnamed
+    /// `bsl::true_type` parameter is used by tag dispatch to select this
+    /// overload when `d_func` has pointer semantics.
     template <class t_ARG_TUPLE>
-    inline ResultType invokeImpl(t_ARG_TUPLE& arguments, bslmf::Tag<1>) const
+    inline ResultType invokeImpl(t_ARG_TUPLE& arguments, bsl::true_type) const
     {
         Invoker invoker;
         return invoker.invoke(&(*d_func.object()), &d_list, arguments);
@@ -6008,7 +6006,7 @@ class Bind_ImplExplicit {
     // ACCESSORS
 
     /// Invoke the bound functor using the invocation parameters provided at
-    /// construction of this `Bind` object.  Substituting place-holders for
+    /// construction of this `Bind` object, substituting place-holders for
     /// their respective values in the specified `arguments`.
     template <class t_ARG_TUPLE>
     ResultType invoke(t_ARG_TUPLE& arguments) const
