@@ -21,7 +21,7 @@
 // regions of C++11 code, then this header contains no code and is not
 // '#include'd in the original header.
 //
-// Generated on Fri Dec 11 20:37:56 2026
+// Generated on Wed Dec 16 17:50:36 2026
 // Command line: sim_cpp11_features bslmf_memberfunctionpointertraits.h
 
 #ifdef COMPILING_BSLMF_MEMBERFUNCTIONPOINTERTRAITS_H
@@ -40,7 +40,7 @@ struct MemberFunctionPointerTraits_Imp;
 /// This metafunction determines the traits of the specified (template
 /// parameter) `t_PROTOTYPE`, if it is a supported member function pointer
 /// type, including the type of the object that it is a member of, its result
-/// type, and the type of its list of arguments.  Otherwise, it provides only
+/// type, and the list of its parameter types.  Otherwise, it provides only
 /// `IS_MEMBER_FUNCTION_PTR`, with a value of 0.
 template <class t_PROTOTYPE>
 struct MemberFunctionPointerTraits
@@ -54,8 +54,9 @@ struct MemberFunctionPointerTraits
                        // ==============================
 
 /// This `struct` template derives from `bsl::true_type` if the specified
-/// (template parameter) `t_PROTOTYPE` is a supported member function pointer
-/// type, and from `bsl::false_type` otherwise.
+/// (template parameter) `t_PROTOTYPE` is a member function pointer type that
+/// `MemberFunctionPointerTraits` can decompose, and from `bsl::false_type`
+/// otherwise.
 template <class t_PROTOTYPE>
 struct IsMemberFunctionPointer
 : bsl::integral_constant<
@@ -169,7 +170,7 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE> {
                                t_RETURN (t_TYPE::*)() const noexcept);
     static VolNoExceptTag test(
                             t_RETURN (t_TYPE::*)() volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)()
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)()
                                                       const volatile noexcept);
 #endif
 
@@ -215,7 +216,7 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                                t_RETURN (t_TYPE::*)(t_ARGS_01) const noexcept);
     static VolNoExceptTag test(
                             t_RETURN (t_TYPE::*)(t_ARGS_01) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01)
                                                       const volatile noexcept);
 #endif
 
@@ -270,8 +271,8 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
     static VolNoExceptTag test(
                             t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                  t_ARGS_02) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02)
                                                       const volatile noexcept);
 #endif
 
@@ -335,9 +336,9 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                             t_RETURN (t_TYPE::*)(t_ARGS_01,
                                                  t_ARGS_02,
                                                  t_ARGS_03) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02,
-                                                        t_ARGS_03)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02,
+                                                         t_ARGS_03)
                                                       const volatile noexcept);
 #endif
 
@@ -410,10 +411,10 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                                                  t_ARGS_02,
                                                  t_ARGS_03,
                                                  t_ARGS_04) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02,
-                                                        t_ARGS_03,
-                                                        t_ARGS_04)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02,
+                                                         t_ARGS_03,
+                                                         t_ARGS_04)
                                                       const volatile noexcept);
 #endif
 
@@ -495,11 +496,11 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                                                  t_ARGS_03,
                                                  t_ARGS_04,
                                                  t_ARGS_05) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02,
-                                                        t_ARGS_03,
-                                                        t_ARGS_04,
-                                                        t_ARGS_05)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02,
+                                                         t_ARGS_03,
+                                                         t_ARGS_04,
+                                                         t_ARGS_05)
                                                       const volatile noexcept);
 #endif
 
@@ -590,12 +591,12 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                                                  t_ARGS_04,
                                                  t_ARGS_05,
                                                  t_ARGS_06) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02,
-                                                        t_ARGS_03,
-                                                        t_ARGS_04,
-                                                        t_ARGS_05,
-                                                        t_ARGS_06)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02,
+                                                         t_ARGS_03,
+                                                         t_ARGS_04,
+                                                         t_ARGS_05,
+                                                         t_ARGS_06)
                                                       const volatile noexcept);
 #endif
 
@@ -695,13 +696,13 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                                                  t_ARGS_05,
                                                  t_ARGS_06,
                                                  t_ARGS_07) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02,
-                                                        t_ARGS_03,
-                                                        t_ARGS_04,
-                                                        t_ARGS_05,
-                                                        t_ARGS_06,
-                                                        t_ARGS_07)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02,
+                                                         t_ARGS_03,
+                                                         t_ARGS_04,
+                                                         t_ARGS_05,
+                                                         t_ARGS_06,
+                                                         t_ARGS_07)
                                                       const volatile noexcept);
 #endif
 
@@ -810,14 +811,14 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                                                  t_ARGS_06,
                                                  t_ARGS_07,
                                                  t_ARGS_08) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02,
-                                                        t_ARGS_03,
-                                                        t_ARGS_04,
-                                                        t_ARGS_05,
-                                                        t_ARGS_06,
-                                                        t_ARGS_07,
-                                                        t_ARGS_08)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02,
+                                                         t_ARGS_03,
+                                                         t_ARGS_04,
+                                                         t_ARGS_05,
+                                                         t_ARGS_06,
+                                                         t_ARGS_07,
+                                                         t_ARGS_08)
                                                       const volatile noexcept);
 #endif
 
@@ -935,15 +936,15 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                                                  t_ARGS_07,
                                                  t_ARGS_08,
                                                  t_ARGS_09) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02,
-                                                        t_ARGS_03,
-                                                        t_ARGS_04,
-                                                        t_ARGS_05,
-                                                        t_ARGS_06,
-                                                        t_ARGS_07,
-                                                        t_ARGS_08,
-                                                        t_ARGS_09)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02,
+                                                         t_ARGS_03,
+                                                         t_ARGS_04,
+                                                         t_ARGS_05,
+                                                         t_ARGS_06,
+                                                         t_ARGS_07,
+                                                         t_ARGS_08,
+                                                         t_ARGS_09)
                                                       const volatile noexcept);
 #endif
 
@@ -1070,16 +1071,16 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                                                  t_ARGS_08,
                                                  t_ARGS_09,
                                                  t_ARGS_10) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02,
-                                                        t_ARGS_03,
-                                                        t_ARGS_04,
-                                                        t_ARGS_05,
-                                                        t_ARGS_06,
-                                                        t_ARGS_07,
-                                                        t_ARGS_08,
-                                                        t_ARGS_09,
-                                                        t_ARGS_10)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02,
+                                                         t_ARGS_03,
+                                                         t_ARGS_04,
+                                                         t_ARGS_05,
+                                                         t_ARGS_06,
+                                                         t_ARGS_07,
+                                                         t_ARGS_08,
+                                                         t_ARGS_09,
+                                                         t_ARGS_10)
                                                       const volatile noexcept);
 #endif
 
@@ -1215,17 +1216,17 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                                                  t_ARGS_09,
                                                  t_ARGS_10,
                                                  t_ARGS_11) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02,
-                                                        t_ARGS_03,
-                                                        t_ARGS_04,
-                                                        t_ARGS_05,
-                                                        t_ARGS_06,
-                                                        t_ARGS_07,
-                                                        t_ARGS_08,
-                                                        t_ARGS_09,
-                                                        t_ARGS_10,
-                                                        t_ARGS_11)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02,
+                                                         t_ARGS_03,
+                                                         t_ARGS_04,
+                                                         t_ARGS_05,
+                                                         t_ARGS_06,
+                                                         t_ARGS_07,
+                                                         t_ARGS_08,
+                                                         t_ARGS_09,
+                                                         t_ARGS_10,
+                                                         t_ARGS_11)
                                                       const volatile noexcept);
 #endif
 
@@ -1370,18 +1371,18 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                                                  t_ARGS_10,
                                                  t_ARGS_11,
                                                  t_ARGS_12) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02,
-                                                        t_ARGS_03,
-                                                        t_ARGS_04,
-                                                        t_ARGS_05,
-                                                        t_ARGS_06,
-                                                        t_ARGS_07,
-                                                        t_ARGS_08,
-                                                        t_ARGS_09,
-                                                        t_ARGS_10,
-                                                        t_ARGS_11,
-                                                        t_ARGS_12)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02,
+                                                         t_ARGS_03,
+                                                         t_ARGS_04,
+                                                         t_ARGS_05,
+                                                         t_ARGS_06,
+                                                         t_ARGS_07,
+                                                         t_ARGS_08,
+                                                         t_ARGS_09,
+                                                         t_ARGS_10,
+                                                         t_ARGS_11,
+                                                         t_ARGS_12)
                                                       const volatile noexcept);
 #endif
 
@@ -1535,19 +1536,19 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                                                  t_ARGS_11,
                                                  t_ARGS_12,
                                                  t_ARGS_13) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02,
-                                                        t_ARGS_03,
-                                                        t_ARGS_04,
-                                                        t_ARGS_05,
-                                                        t_ARGS_06,
-                                                        t_ARGS_07,
-                                                        t_ARGS_08,
-                                                        t_ARGS_09,
-                                                        t_ARGS_10,
-                                                        t_ARGS_11,
-                                                        t_ARGS_12,
-                                                        t_ARGS_13)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02,
+                                                         t_ARGS_03,
+                                                         t_ARGS_04,
+                                                         t_ARGS_05,
+                                                         t_ARGS_06,
+                                                         t_ARGS_07,
+                                                         t_ARGS_08,
+                                                         t_ARGS_09,
+                                                         t_ARGS_10,
+                                                         t_ARGS_11,
+                                                         t_ARGS_12,
+                                                         t_ARGS_13)
                                                       const volatile noexcept);
 #endif
 
@@ -1710,20 +1711,20 @@ class MemberFunctionPointerTraits_ClassType<t_PROTOTYPE, t_RETURN, t_TYPE,
                                                  t_ARGS_12,
                                                  t_ARGS_13,
                                                  t_ARGS_14) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS_01,
-                                                        t_ARGS_02,
-                                                        t_ARGS_03,
-                                                        t_ARGS_04,
-                                                        t_ARGS_05,
-                                                        t_ARGS_06,
-                                                        t_ARGS_07,
-                                                        t_ARGS_08,
-                                                        t_ARGS_09,
-                                                        t_ARGS_10,
-                                                        t_ARGS_11,
-                                                        t_ARGS_12,
-                                                        t_ARGS_13,
-                                                        t_ARGS_14)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS_01,
+                                                         t_ARGS_02,
+                                                         t_ARGS_03,
+                                                         t_ARGS_04,
+                                                         t_ARGS_05,
+                                                         t_ARGS_06,
+                                                         t_ARGS_07,
+                                                         t_ARGS_08,
+                                                         t_ARGS_09,
+                                                         t_ARGS_10,
+                                                         t_ARGS_11,
+                                                         t_ARGS_12,
+                                                         t_ARGS_13,
+                                                         t_ARGS_14)
                                                       const volatile noexcept);
 #endif
 
@@ -1774,7 +1775,7 @@ class MemberFunctionPointerTraits_ClassType {
                                t_RETURN (t_TYPE::*)(t_ARGS...) const noexcept);
     static VolNoExceptTag test(
                             t_RETURN (t_TYPE::*)(t_ARGS...) volatile noexcept);
-    static ConstVolNoExceptTag test(t_RETURN(t_TYPE::*)(t_ARGS...)
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS...)
                                                       const volatile noexcept);
 #endif
 

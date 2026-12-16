@@ -2,7 +2,7 @@
 
 // Automatically generated file.  **DO NOT EDIT**
 
-// Generated on Fri Dec 11 20:37:56 2026
+// Generated on Wed Dec 16 17:50:36 2026
 // Command line: sim_cpp11_features bslmf_memberfunctionpointertraits.cpp
 
 #define INCLUDED_BSLMF_MEMBERFUNCTIONPOINTERTRAITS_CPP03  // Disable inclusion

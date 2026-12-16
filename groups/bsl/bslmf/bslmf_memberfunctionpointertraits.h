@@ -11,25 +11,24 @@ BSLS_IDENT("$Id: $")
 //  bslmf::MemberFunctionPointerTraits: metafunction for detecting member
 //  function pointer traits
 //  bslmf::IsMemberFunctionPointer: metafunction to determine whether a type
-//  is a member function pointer
+//  is a member function pointer that `MemberFunctionPointerTraits` can
+//  decompose
 //
 //@SEE_ALSO: bslmf_functionpointertraits, bslmf_ismemberfunctionpointer
 //
 //@DESCRIPTION: This component provides metafunctions for determining the
 // traits of a member function pointer.  Two metafunctions are provided:
 // `bslmf::IsMemberFunctionPointer` and `bslmf::MemberFunctionPointerTraits`.
-// `bslmf::IsMemberFunctionPointer` tests whether a given type is a supported
-// member function pointer.  `bslmf::MemberFunctionPointerTraits` determines
-// the traits of a member function pointer type, including the type of the
-// object that it is a member of, its result type, and the type of its list of
-// arguments.
-//
-// Note that, in order to support pre-C++11 compilers in a manageable way, only
-// member functions with up to 14 arguments and no C-style (varargs) ellipsis
-// are supported on all platforms by this component.  When variadic templates
-// are available, any number of arguments are supported.  C-style ellipses are
-// not supported by this component at all.  To identify all member function
-// pointers see {`bslmf_ismemberfunctionpointer`}.
+// `bslmf::MemberFunctionPointerTraits` determines the traits of a member
+// function pointer type, including the type of the object that it is a member
+// of, its result type, and the list of its parameter types.
+// `bslmf::IsMemberFunctionPointer` tests whether a given type is a member
+// function pointer that `bslmf::MemberFunctionPointerTraits` can decompose.
+// Note that C-style (varargs) ellipses are not supported by this component on
+// any platform.  In order to support pre-C++11 compilers in a manageable way,
+// only member functions having no more than 14 parameters are supported in
+// C++03.  To identify all member function pointers without these
+// restrictions, see {`bslmf_ismemberfunctionpointer`}.
 //
 ///Usage
 ///-----
@@ -49,13 +48,13 @@ BSLS_IDENT("$Id: $")
 // template system to get two auxiliary functions:
 // ```
 // template <class t_TYPE>
-// void checkNotMemberFunctionPointer(t_TYPE object)
+// void checkNotMemberFunctionPointer(t_TYPE)
 // {
 //     assert(0 == bslmf::IsMemberFunctionPointer<t_TYPE>::value);
 // }
 //
 // template <class t_RETURN, class t_ARGS, class t_TYPE>
-// void checkMemberFunctionPointer(t_TYPE object)
+// void checkMemberFunctionPointer(t_TYPE)
 // {
 //     assert(1 == bslmf::IsMemberFunctionPointer<t_TYPE>::value);
 //     typedef typename bslmf::MemberFunctionPointerTraits<t_TYPE>::ResultType
@@ -95,7 +94,7 @@ BSLS_IDENT("$Id: $")
 #if BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES
 // clang-format off
 // Include version that can be compiled with C++03
-// Generated on Fri Dec 11 20:37:56 2026
+// Generated on Wed Dec 16 17:50:36 2026
 // Command line: sim_cpp11_features bslmf_memberfunctionpointertraits.h
 
 # define COMPILING_BSLMF_MEMBERFUNCTIONPOINTERTRAITS_H
@@ -119,7 +118,7 @@ struct MemberFunctionPointerTraits_Imp;
 /// This metafunction determines the traits of the specified (template
 /// parameter) `t_PROTOTYPE`, if it is a supported member function pointer
 /// type, including the type of the object that it is a member of, its result
-/// type, and the type of its list of arguments.  Otherwise, it provides only
+/// type, and the list of its parameter types.  Otherwise, it provides only
 /// `IS_MEMBER_FUNCTION_PTR`, with a value of 0.
 template <class t_PROTOTYPE>
 struct MemberFunctionPointerTraits
@@ -133,8 +132,9 @@ struct MemberFunctionPointerTraits
                        // ==============================
 
 /// This `struct` template derives from `bsl::true_type` if the specified
-/// (template parameter) `t_PROTOTYPE` is a supported member function pointer
-/// type, and from `bsl::false_type` otherwise.
+/// (template parameter) `t_PROTOTYPE` is a member function pointer type that
+/// `MemberFunctionPointerTraits` can decompose, and from `bsl::false_type`
+/// otherwise.
 template <class t_PROTOTYPE>
 struct IsMemberFunctionPointer
 : bsl::integral_constant<
