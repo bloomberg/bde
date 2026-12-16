@@ -7698,14 +7698,25 @@ int main(int argc, char *argv[])
                 cout << "\tTesting msync returns an error status" << endl;
             }
 
+#ifdef BSLS_PLATFORM_OS_UNIX
             // Note that, experimentally, the only sane way to force an error
-            // code from sync is to pass a address that is not aligned on a
-            // page boundary.  This can be done only when assertions are not
-            // enabled.
+            // code from `msync` is to pass an address that is not aligned on
+            // a page boundary.  This can be done only when assertions are not
+            // enabled.  `writeBuffer` is page-aligned, so `writeBuffer + 1` is
+            // guaranteed not to be (whereas the address of a stack variable is
+            // occasionally page-aligned due to stack address randomization).
+
+            rc = Obj::sync(writeBuffer + 1, MYPAGESIZE, true);
+#else
+            // `FlushViewOfFile` rounds a misaligned address down to a page
+            // boundary rather than failing, so force an error by passing the
+            // address of a stack variable, which is never within a mapped
+            // view of a file.
 
             int address;
 
             rc = Obj::sync((char *)&address, MYPAGESIZE, true);
+#endif // BSLS_PLATFORM_OS_UNIX
             ASSERT(0 != rc);
 #ifdef BSLS_PLATFORM_OS_UNIX
             // Note that this is a white-box test that we return `errno` on

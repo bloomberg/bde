@@ -308,6 +308,46 @@ bool isHostOverloaded(const bsls::TimeInterval& tolerance)
     return 2 * numOvershoots >= k_NUM_PROBES;
 }
 
+/// Return `true` if the vote on whether the host was overloaded after most
+/// failed attempts is still open, given the specified `numOverloaded` and
+/// `numNotOverloaded` probe results so far and the specified `numUnprobed`
+/// failures that may yet occur (including the current, unprobed one), and
+/// `false` otherwise.  The vote passes if `2 * numOverloaded > numFailed`,
+/// where `numFailed` is at most
+/// `numOverloaded + numNotOverloaded + numUnprobed`; once it is decided,
+/// further probes, each taking at least a second, cannot change the outcome
+/// and only risk exceeding the time allowed for the test case.
+bool isOverloadVoteOpen(int numOverloaded,
+                        int numNotOverloaded,
+                        int numUnprobed)
+{
+    return numNotOverloaded - numUnprobed < numOverloaded
+        && numOverloaded <= numNotOverloaded + numUnprobed;
+}
+
+/// Wait until the specified `scheduler` has no pending events (recurring or
+/// not), polling every 10 milliseconds, or until the specified `timeout`
+/// has elapsed, whichever comes first.  Then cancel any events that remain
+/// and wait for any callback in progress to complete.  Return `true` if no
+/// events remained to be cancelled, and `false` otherwise.  The behavior is
+/// undefined unless this function is invoked from outside the dispatcher
+/// thread of `scheduler`.
+bool drainEvents(Obj *scheduler, const bsls::TimeInterval& timeout)
+{
+    const bsls::TimeInterval deadline =
+                               bsls::SystemTime::nowMonotonicClock() + timeout;
+
+    while (0 != scheduler->numEvents() + scheduler->numRecurringEvents() &&
+           bsls::SystemTime::nowMonotonicClock() < deadline) {
+        bslmt::ThreadUtil::microSleep(10 * 1000);
+        bslmt::ThreadUtil::yield();
+    }
+    const bool drained =
+                0 == scheduler->numEvents() + scheduler->numRecurringEvents();
+    scheduler->cancelAllEventsAndWait();
+    return drained;
+}
+
 }  // close namespace u
 }  // close unnamed namespace
 
@@ -6506,7 +6546,13 @@ int main(int argc, char *argv[])
             cout << "TIMING FAILURE ERROR IN CASE 11 - INCREASE DELAYS\n";
         }
 
-        // test if the scheduler is still in good state
+        // Test if the scheduler is still in good state.  The dispatcher
+        // thread can be delayed well past `T4` on heavily loaded hosts, so (as
+        // in `bdlmt_timereventscheduler`) keep polling, up to 1000 times at
+        // intervals of at least 10ms (about 10s, or longer where sleeps are
+        // rounded up to the timer resolution), for the event to be executed.
+
+        const int mT = DECI_SEC_IN_MICRO_SEC / 10; // 10ms
         const bsls::TimeInterval T(1 * DECI_SEC);
         const int T4 = 4 * DECI_SEC_IN_MICRO_SEC;
         TestClass1 testObj;
@@ -6514,6 +6560,7 @@ int main(int argc, char *argv[])
                       u::now() + T,
                       bdlf::MemFnUtil::memFn(&TestClass1::callback, &testObj));
         microSleep(T4, 0);
+        makeSureTestObjectIsExecuted(testObj, mT, 1000);
         ASSERT( 1 == testObj.numExecuted() );
         x.stop();
       } break;
@@ -7517,6 +7564,16 @@ int main(int argc, char *argv[])
                     microSleep(T6, 0);
                     ASSERT( 0 == testObj.numExecuted() );
                 }
+                else {
+                    // Overslept, so the event may already be executing.  Make
+                    // sure that it does not outlive `testObj`.
+
+                    x.cancelEventAndWait(&h);
+                }
+
+                // Make sure no callback outlives `testObj`.
+
+                x.cancelAllEventsAndWait();
             }
 
             if (verbose)
@@ -7632,6 +7689,10 @@ int main(int argc, char *argv[])
                              testObj.numExecuted(),
                              0 == testObj.numExecuted() );
                 ASSERT( 0 == x.numEvents() + x.numRecurringEvents());
+
+                // Make sure no callback outlives `testObj`.
+
+                x.cancelAllEventsAndWait();
             }
 
             if (verbose) ET("\tCancel event and wait handle.");
@@ -7724,6 +7785,10 @@ int main(int argc, char *argv[])
                              testObj.numExecuted(),
                              0 == testObj.numExecuted() );
                 ASSERT( 0 == x.numEvents() + x.numRecurringEvents());
+
+                // Make sure no callback outlives `testObj`.
+
+                x.cancelAllEventsAndWait();
             }
 
             if (verbose) ET("\tCancel and wait recurring event handle.");
@@ -7867,9 +7932,20 @@ int main(int argc, char *argv[])
                                   testObj.numExecuted(),
                                   0 == testObj.numExecuted() );
                     ASSERT( 0 == x.numEvents() + x.numRecurringEvents());
+
+                    // Make sure that neither event (nor its callback) outlives
+                    // `testObj` or `handleToBeCancelled`, even if the
+                    // dispatcher thread was delayed.
+
+                    ASSERT(u::drainEvents(&x, bsls::TimeInterval(10, 0)));
                 }
-                // Else should we complain that too much time has elapsed?  In
-                // any case, this is not a failure, do not stop.
+                else {
+                    // Too much time has elapsed to verify the cancellation,
+                    // which is not a failure.  Make sure that the event does
+                    // not run after `testObj` goes out of scope.
+
+                    x.cancelEventAndWait(&handleToBeCancelled);
+                }
             }
 
             if (verbose) ET("\tCancel event handle from another event prior.");
@@ -7911,9 +7987,20 @@ int main(int argc, char *argv[])
                                   testObj.numExecuted(),
                                   0 == testObj.numExecuted() );
                     ASSERT( 0 == x.numEvents() + x.numRecurringEvents());
+
+                    // Make sure that neither event (nor its callback) outlives
+                    // `testObj` or `handleToBeCancelled`, even if the
+                    // dispatcher thread was delayed.
+
+                    ASSERT(u::drainEvents(&x, bsls::TimeInterval(10, 0)));
                 }
-                // Else should we complain that too much time has elapsed?  In
-                // any case, this is not a failure, do not stop.
+                else {
+                    // Too much time has elapsed to verify the cancellation,
+                    // which is not a failure.  Make sure that the event does
+                    // not run after `testObj` goes out of scope.
+
+                    x.cancelEventAndWait(&handleToBeCancelled);
+                }
             }
 
             if (verbose)
@@ -7946,6 +8033,11 @@ int main(int argc, char *argv[])
                 microSleep(T3, 0);
                 makeSureTestObjectIsExecuted(testObj, mT, 100);
                 ASSERT( 1 == testObj.numExecuted() );
+
+                // Make sure that the second event has run (and so verified
+                // that the cancellation failed) before leaving this block.
+
+                ASSERT(u::drainEvents(&x, bsls::TimeInterval(10, 0)));
             }
 
             if (verbose)
@@ -7969,7 +8061,13 @@ int main(int argc, char *argv[])
                                                        1));
 
                 microSleep(T3, 0);
-                // The assert is performed by `cancelEventCallback`.
+
+                // The assert is performed by `cancelEventRawCallback`, which
+                // refers to `handleToBeCancelled`, so make sure that it has
+                // completed (even if the dispatcher thread was delayed) before
+                // releasing the handle.
+
+                ASSERT(u::drainEvents(&x, bsls::TimeInterval(10, 0)));
                 x.releaseEventRaw(handleToBeCancelled);
                 handleToBeCancelled = 0;
             }
@@ -8009,6 +8107,16 @@ int main(int argc, char *argv[])
                 x.start();
 
                 microSleep(T3, 0);
+
+                // The callback of the second event holds a copy of
+                // `handleToBeCancelled`, so the scheduler must not be
+                // destroyed while both events are still queued.  The
+                // dispatcher thread can be delayed well past `T3` on heavily
+                // loaded hosts, so wait up to 10 more seconds for the second
+                // event to execute (cancelling the first), and cancel any
+                // events that remain afterward.
+
+                ASSERT(u::drainEvents(&x, bsls::TimeInterval(10, 0)));
                 ASSERT( 0 == testObj.numExecuted() );
             }
             x.stop();
@@ -8124,7 +8232,7 @@ int main(int argc, char *argv[])
             TestClass *testObjects[NUM_DATA];
 
             int passed = 0, failed = 0, deviations = 0;
-            int numOverloaded = 0;
+            int numOverloaded = 0, numNotOverloaded = 0;
             for (int i = 0; passed < SUCCESS_THRESHOLD && i < ATTEMPTS; ++i)
             {
                 deviations = 0;
@@ -8145,10 +8253,18 @@ int main(int argc, char *argv[])
 
                     // The load on the host can vary over the course of the
                     // attempts, so check for overload right after each
-                    // failure, rather than only once after all of them.
+                    // failure, rather than only once after all of them, but
+                    // only while the outcome is still undecided.
 
-                    if (u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE)) {
-                        ++numOverloaded;
+                    if (u::isOverloadVoteOpen(numOverloaded,
+                                              numNotOverloaded,
+                                              ATTEMPTS - i)) {
+                        if (u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE)) {
+                            ++numOverloaded;
+                        }
+                        else {
+                            ++numNotOverloaded;
+                        }
                     }
                 }
             }
@@ -8217,7 +8333,7 @@ int main(int argc, char *argv[])
             TestClass *testObjects[NUM_DATA];
 
             int passed = 0, failed = 0, deviations = 0;
-            int numOverloaded = 0;
+            int numOverloaded = 0, numNotOverloaded = 0;
             for (int i = 0; passed < SUCCESS_THRESHOLD && i < ATTEMPTS; ++i) {
                 deviations = 0;
                 if (testCallbacks(&deviations,
@@ -8238,10 +8354,18 @@ int main(int argc, char *argv[])
 
                     // The load on the host can vary over the course of the
                     // attempts, so check for overload right after each
-                    // failure, rather than only once after all of them.
+                    // failure, rather than only once after all of them, but
+                    // only while the outcome is still undecided.
 
-                    if (u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE)) {
-                        ++numOverloaded;
+                    if (u::isOverloadVoteOpen(numOverloaded,
+                                              numNotOverloaded,
+                                              ATTEMPTS - i)) {
+                        if (u::isHostOverloaded(k_ALLOWABLE_DIFFERENCE)) {
+                            ++numOverloaded;
+                        }
+                        else {
+                            ++numNotOverloaded;
+                        }
                     }
                 }
             }
@@ -8613,39 +8737,50 @@ int main(int argc, char *argv[])
           x.scheduleEvent(
                      now + T6,
                      bdlf::MemFnUtil::memFn(&TestClass1::callback, &testObj2));
+          // Note that the counts are read before the elapsed time is
+          // measured, so that the elapsed time bounds the time at which they
+          // were read.
+
+          int numEvents = x.numEvents();
           bsls::TimeInterval elapsed = u::now() - now;
           if (elapsed < T3) {
-              ASSERT(2 == x.numEvents());
+              LOOP_ASSERT(numEvents, 2 == numEvents);
           }
           ASSERT(0 == x.numRecurringEvents());
 
           bslmt::ThreadUtil::microSleep(T2, 0);
-          nExec = testObj1.numExecuted();
-          elapsed = u::now() - now;
+          int nExec1 = testObj1.numExecuted();
+          int nExec2 = testObj2.numExecuted();
+          numEvents  = x.numEvents();
+          elapsed    = u::now() - now;
           if (elapsed < T3) {
-              LOOP_ASSERT(nExec, 0 == nExec);
-              ASSERT(2 == x.numEvents());
-              ASSERT(0 == x.numRecurringEvents());
+              LOOP_ASSERT(nExec1, 0 == nExec1);
+              LOOP_ASSERT(numEvents, 2 == numEvents);
           }
-          nExec = testObj2.numExecuted();
-          elapsed = u::now() - now;
+          else if (elapsed < T5) {
+              // The event for `testObj1` is due at `T4`, so it may already
+              // have been dispatched if the sleep overshot; only the event for
+              // `testObj2`, due at `T6`, is certain to be pending.
+
+              LOOP_ASSERT(numEvents, 1 <= numEvents && numEvents <= 2);
+          }
           if (elapsed < T5) {
-              LOOP_ASSERT(nExec, 0 == nExec);
-              ASSERT(2 == x.numEvents());
-              ASSERT(0 == x.numRecurringEvents());
+              LOOP_ASSERT(nExec2, 0 == nExec2);
           }
+          ASSERT(0 == x.numRecurringEvents());
 
           bslmt::ThreadUtil::microSleep(T2, 0);
           makeSureTestObjectIsExecuted(testObj1, mT, 100);
-          nExec = testObj1.numExecuted();
-          LOOP_ASSERT(nExec, 1 == nExec);
-          nExec = testObj2.numExecuted();
-          elapsed = u::now() - now;
+          nExec1    = testObj1.numExecuted();
+          nExec2    = testObj2.numExecuted();
+          numEvents = x.numEvents();
+          elapsed   = u::now() - now;
+          LOOP_ASSERT(nExec1, 1 == nExec1);
           if (elapsed < T5) {
-              LOOP_ASSERT(nExec, 0 == nExec);
-              ASSERT(1 == x.numEvents());
-              ASSERT(0 == x.numRecurringEvents());
+              LOOP_ASSERT(nExec2, 0 == nExec2);
+              LOOP_ASSERT(numEvents, 1 == numEvents);
           }
+          ASSERT(0 == x.numRecurringEvents());
 
           microSleep(T2, 0);
           microSleep(T, 0);
@@ -8909,7 +9044,7 @@ int main(int argc, char *argv[])
                      now + T3,
                      bdlf::MemFnUtil::memFn(&TestClass1::callback, &testObj3));
           x.cancelAllEvents();
-          bsls::TimeInterval elapsed = u::now();
+          bsls::TimeInterval elapsed = u::now() - now;
 
           // It is possible that h1 (more likely), h2, or h3 (less likely) have
           // run before they got cancelled because of delays.  (Happened once

@@ -299,6 +299,23 @@ bool isHostOverloaded(const bsls::TimeInterval& tolerance)
     return 2 * numOvershoots >= k_NUM_PROBES;
 }
 
+/// Return `true` if the vote on whether the host was overloaded after most
+/// failed attempts is still open, given the specified `numOverloaded` and
+/// `numNotOverloaded` probe results so far and the specified `numUnprobed`
+/// failures that may yet occur (including the current, unprobed one), and
+/// `false` otherwise.  The vote passes if `2 * numOverloaded > numFailed`,
+/// where `numFailed` is at most
+/// `numOverloaded + numNotOverloaded + numUnprobed`; once it is decided,
+/// further probes, each taking at least a second, cannot change the outcome
+/// and only risk exceeding the time allowed for the test case.
+bool isOverloadVoteOpen(int numOverloaded,
+                        int numNotOverloaded,
+                        int numUnprobed)
+{
+    return numNotOverloaded - numUnprobed < numOverloaded
+        && numOverloaded <= numNotOverloaded + numUnprobed;
+}
+
 }  // close namespace u
 }  // close unnamed namespace
 
@@ -6481,6 +6498,7 @@ int main(int argc, char *argv[])
             TestClass *testObjects[NUM_DATA];
 
             int passed = 0, failed = 0, deviations = 0;
+            int numOverloaded = 0, numNotOverloaded = 0;
             for (int i = 0; passed < SUCCESS_THRESHOLD && i < ATTEMPTS; ++i)
             {
                 deviations = 0;
@@ -6498,14 +6516,32 @@ int main(int argc, char *argv[])
                     if (verbose)
                         cout << "  Test case 2: FAILED (deviation "
                              << deviations << ")\n";
+
+                    // The load on the host can vary over the course of the
+                    // attempts, so check for overload right after each
+                    // failure, rather than only once after all of them, but
+                    // only while the outcome is still undecided.
+
+                    if (u::isOverloadVoteOpen(numOverloaded,
+                                              numNotOverloaded,
+                                              ATTEMPTS - i)) {
+                        if (u::isHostOverloaded(ALLOWABLE_DIFFERENCE)) {
+                            ++numOverloaded;
+                        }
+                        else {
+                            ++numNotOverloaded;
+                        }
+                    }
                 }
             }
-            // If the host is so heavily loaded that most short sleeps
-            // overshoot by a large part of the tolerance, the failures do not
-            // indicate a defect, so warn instead of failing.
+            // If the host was so heavily loaded, right after most of the
+            // failed attempts, that most short sleeps overshot by a large part
+            // of the tolerance, the failures do not indicate a defect, so warn
+            // instead of failing.  Requiring overload after most failures
+            // keeps a brief load spike from excusing a consistent failure.
 
-            const bool overloaded = passed < SUCCESS_THRESHOLD
-                                 && u::isHostOverloaded(ALLOWABLE_DIFFERENCE);
+            const bool overloaded = passed < SUCCESS_THRESHOLD &&
+                                    2 * numOverloaded > failed;
             if (overloaded) {
                 cout << "WARNING: host too heavily loaded to verify test case"
                         " 2 timing, failed " << failed << " out of "
@@ -6563,6 +6599,7 @@ int main(int argc, char *argv[])
             TestClass *testObjects[NUM_DATA];
 
             int passed = 0, failed = 0, deviations = 0;
+            int numOverloaded = 0, numNotOverloaded = 0;
             for (int i = 0; passed < SUCCESS_THRESHOLD && i < ATTEMPTS; ++i) {
                 deviations = 0;
                 if (testCallbacks(&deviations,
@@ -6579,14 +6616,32 @@ int main(int argc, char *argv[])
                     if (verbose)
                         cout << "  Test case 2: FAILED (deviation "
                              << deviations << ")\n";
+
+                    // The load on the host can vary over the course of the
+                    // attempts, so check for overload right after each
+                    // failure, rather than only once after all of them, but
+                    // only while the outcome is still undecided.
+
+                    if (u::isOverloadVoteOpen(numOverloaded,
+                                              numNotOverloaded,
+                                              ATTEMPTS - i)) {
+                        if (u::isHostOverloaded(ALLOWABLE_DIFFERENCE)) {
+                            ++numOverloaded;
+                        }
+                        else {
+                            ++numNotOverloaded;
+                        }
+                    }
                 }
             }
-            // If the host is so heavily loaded that most short sleeps
-            // overshoot by a large part of the tolerance, the failures do not
-            // indicate a defect, so warn instead of failing.
+            // If the host was so heavily loaded, right after most of the
+            // failed attempts, that most short sleeps overshot by a large part
+            // of the tolerance, the failures do not indicate a defect, so warn
+            // instead of failing.  Requiring overload after most failures
+            // keeps a brief load spike from excusing a consistent failure.
 
-            const bool overloaded = passed < SUCCESS_THRESHOLD
-                                 && u::isHostOverloaded(ALLOWABLE_DIFFERENCE);
+            const bool overloaded = passed < SUCCESS_THRESHOLD &&
+                                    2 * numOverloaded > failed;
             if (overloaded) {
                 cout << "WARNING: host too heavily loaded to verify test case"
                         " 2 timing, failed " << failed << " out of "
