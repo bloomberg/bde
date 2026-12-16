@@ -9,6 +9,7 @@ BSLS_IDENT_RCSID(bdlma_heapbypassallocator_cpp,"$Id$ $CSID$")
 #include <bsls_bslexceptionutil.h>
 #include <bsls_platform.h>
 
+#include <bsl_limits.h>
 #include <bsl_new.h>
 
 #if defined(BSLS_PLATFORM_OS_WINDOWS)
@@ -116,6 +117,13 @@ void HeapBypassAllocator::init()
 
 HeapBypassAllocator::Chunk *HeapBypassAllocator::replenish(size_type size)
 {
+    if (size > bsl::numeric_limits<size_type>::max() / 2) {
+        // No (power-of-two) chunk can be this large, and the size arithmetic
+        // below could wrap around.
+
+        bsls::BslExceptionUtil::throwBadAlloc();
+    }
+
     // Handle case where requested size (plus the chunk header itself) is
     // larger than the usual chunk size
     const size_type chunkHeaderSize =

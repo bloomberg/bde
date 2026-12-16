@@ -212,8 +212,15 @@ void *HeapBypassAllocator::allocate(size_type size)
     if (BSLS_PERFORMANCEHINT_PREDICT_UNLIKELY(size == 0)) {
         return 0;                                                     // RETURN
     }
-    size = bsls::AlignmentUtil::roundUpToMaximalAlignment(size);
     Chunk *chunk = d_current.loadAcquire();
+    if (BSLS_PERFORMANCEHINT_PREDICT_UNLIKELY(size > chunk->d_size)) {
+        // Too large for the current chunk: get a large enough chunk before
+        // rounding `size` or adding it to `d_offset`, which could wrap around
+        // for a size close to the maximum.
+
+        chunk = replenish(size);
+    }
+    size = bsls::AlignmentUtil::roundUpToMaximalAlignment(size);
     do {
         bsls::Types::Uint64 offset = chunk->d_offset.addRelaxed(size);
         if (BSLS_PERFORMANCEHINT_PREDICT_LIKELY(offset <= chunk->d_size)) {

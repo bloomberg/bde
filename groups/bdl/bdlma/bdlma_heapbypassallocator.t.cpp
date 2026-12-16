@@ -14,6 +14,8 @@
 #include <bsl_cstdlib.h>    // `atoi`
 #include <bsl_cstring.h>    // `memcmp`
 #include <bsl_iostream.h>
+#include <bsl_limits.h>
+#include <bsl_new.h>
 #include <bsl_set.h>
 #include <bsl_vector.h>
 
@@ -123,6 +125,77 @@ int main(int argc, char *argv[])
     bsls::ReviewFailureHandlerGuard reviewGuard(&bsls::Review::failByAbort);
 
     switch (test) { case 0:
+      case 4: {
+        // --------------------------------------------------------------------
+        // TESTING REQUESTS CLOSE TO THE MAXIMUM SIZE
+        //
+        // Concerns:
+        // 1. A request whose rounding to the maximal alignment would wrap
+        //    around throws `bsl::bad_alloc` instead of returning memory.
+        //
+        // 2. A request that would make the offset of the current chunk wrap
+        //    around throws `bsl::bad_alloc` instead of returning memory.
+        //
+        // 3. Such requests do not disturb later allocations: memory returned
+        //    before and after them does not overlap.
+        //
+        // Plan:
+        // 1. Allocate and fill a small block, then request sizes at and just
+        //    below the maximum of `size_type` and verify that each throws
+        //    `bsl::bad_alloc`.  (C-1, C-2)
+        //
+        // 2. Allocate and fill another small block and verify that the first
+        //    block is intact.  (C-3)
+        //
+        // Testing:
+        //   void *allocate(size_type size);
+        // --------------------------------------------------------------------
+
+        if (verbose) cout << "TESTING REQUESTS CLOSE TO THE MAXIMUM SIZE\n"
+                             "==========================================\n";
+
+#ifdef BDE_BUILD_TARGET_EXC
+        typedef bsls::Types::size_type size_type;
+
+        const size_type k_MAX   = bsl::numeric_limits<size_type>::max();
+        const size_type SIZES[] = { k_MAX,
+                                    k_MAX - 1,
+                                    k_MAX - 15,
+                                    k_MAX - 64,
+                                    k_MAX - 4096 };
+        const int       NUM_SIZES = sizeof SIZES / sizeof *SIZES;
+
+        enum { k_BLOCK = 64 };
+
+        bdlma::HeapBypassAllocator mX;
+
+        char *first = static_cast<char *>(mX.allocate(k_BLOCK));
+        memset(first, 'a', k_BLOCK);
+
+        for (int i = 0; i < NUM_SIZES; ++i) {
+            const size_type SIZE = SIZES[i];
+
+            if (verbose) { P(SIZE) }
+
+            bool caught = false;
+            try {
+                mX.allocate(SIZE);
+            }
+            catch (const bsl::bad_alloc&) {
+                caught = true;
+            }
+            ASSERTV(SIZE, caught);
+        }
+
+        char *second = static_cast<char *>(mX.allocate(k_BLOCK));
+        memset(second, 'b', k_BLOCK);
+
+        ASSERT(second + k_BLOCK <= first || first + k_BLOCK <= second);
+        for (int j = 0; j < k_BLOCK; ++j) {
+            ASSERTV(j, 'a' == first[j]);
+        }
+#endif
+      } break;
       case 3: {
         // --------------------------------------------------------------------
         // CONCURRENCY TEST
