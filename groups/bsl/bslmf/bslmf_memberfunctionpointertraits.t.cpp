@@ -292,9 +292,8 @@ typedef void (*TestVoidFunc13)(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11,
 typedef void (*TestVoidFunc14)(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11,
                                T12, T13, T14);
 
-#if defined(BSLS_COMPILERFEATURES_SUPPORT_REF_QUALIFIERS)
+#if defined(BSLS_COMPILERFEATURES_FULL_CPP11)
 
-#if defined(BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES)
 // member functions ref-qualified with `&&`
 typedef T0 (T0::*TestFunc0R)() &&;
 typedef T1 (T1::*TestFunc1CR)(T1) const &&;
@@ -307,7 +306,6 @@ typedef T1 (T1::*TestFunc1CRNE)(T1) const && noexcept;
 typedef T2 (T2::*TestFunc2VRNE)(T1, T2) volatile && noexcept;
 typedef T3 (T3::*TestFunc3CVRNE)(T1, T2, T3) const volatile && noexcept;
 #endif // defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
-#endif // defined(BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES)
 
 // member functions ref-qualified with `&`
 typedef T4 (T4::*TestFunc4L)(T1, T2, T3, T4) &;
@@ -323,7 +321,7 @@ typedef T7 (T7::*TestFunc7CVLNE)(T1, T2, T3, T4, T5, T6, T7)
                                  const volatile & noexcept;
 #endif // defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
 
-#endif // defined(BSLS_COMPILERFEATURES_SUPPORT_REF_QUALIFIERS)
+#endif // defined(BSLS_COMPILERFEATURES_FULL_CPP11)
 
 //=============================================================================
 //                              USAGE EXAMPLE
@@ -344,24 +342,25 @@ typedef T7 (T7::*TestFunc7CVLNE)(T1, T2, T3, T4, T5, T6, T7)
 // In order to deduce the types of `voidFunc0` and `func1`, we will use the C++
 // template system to get two auxiliary functions:
 // ```
-    template <class TYPE>
-    void checkNotMemberFunctionPointer(TYPE object)
+    template <class t_TYPE>
+    void checkNotMemberFunctionPointer(t_TYPE object)
     {
         (void) object;
-        ASSERT(0 == bslmf::IsMemberFunctionPointer<TYPE>::value);
+        ASSERT(0 == bslmf::IsMemberFunctionPointer<t_TYPE>::value);
     }
 
-    template <class RET, class ARGS, class TYPE>
-    void checkMemberFunctionPointer(TYPE object)
+    template <class t_RETURN, class t_ARGS, class t_TYPE>
+    void checkMemberFunctionPointer(t_TYPE object)
     {
         (void) object;
-        ASSERT(1 == bslmf::IsMemberFunctionPointer<TYPE>::value);
-        typedef typename bslmf::MemberFunctionPointerTraits<TYPE>::ResultType
+        ASSERT(1 == bslmf::IsMemberFunctionPointer<t_TYPE>::value);
+        typedef typename bslmf::MemberFunctionPointerTraits<t_TYPE>::ResultType
             ResultType;
-        typedef typename bslmf::MemberFunctionPointerTraits<TYPE>::ArgumentList
+        typedef typename
+                       bslmf::MemberFunctionPointerTraits<t_TYPE>::ArgumentList
             ArgumentList;
-        ASSERT(1 == (bsl::is_same<ResultType, RET>::value));
-        ASSERT(1 == (bsl::is_same<ArgumentList, ARGS>::value));
+        ASSERT(1 == (bsl::is_same<ResultType, t_RETURN>::value));
+        ASSERT(1 == (bsl::is_same<ArgumentList, t_ARGS>::value));
     }
 // ```
 // The following program should compile and run without errors:
@@ -371,7 +370,7 @@ typedef T7 (T7::*TestFunc7CVLNE)(T1, T2, T3, T4, T5, T6, T7)
         ASSERT(0 == bslmf::IsMemberFunctionPointer<int>::value);
         ASSERT(0 == bslmf::IsMemberFunctionPointer<int>::value);
 
-        checkNotMemberFunctionPointer( &MyTestClass::voidFunc0);
+        checkNotMemberFunctionPointer(&MyTestClass::voidFunc0);
         checkMemberFunctionPointer<int, bslmf::TypeList1<int> >(
                                                           &MyTestClass::func1);
         checkMemberFunctionPointer<int, bslmf::TypeList2<int, int> >(
@@ -385,11 +384,11 @@ typedef T7 (T7::*TestFunc7CVLNE)(T1, T2, T3, T4, T5, T6, T7)
 
 int main(int argc, char *argv[])
 {
-    int                 test = argc > 1 ? atoi(argv[1]) : 0;
-    bool             verbose = argc > 2;
-    bool         veryVerbose = argc > 3;
-    bool     veryVeryVerbose = argc > 4;
-    bool veryVeryVeryVerbose = argc > 5;
+    const int                 test = argc > 1 ? atoi(argv[1]) : 0;
+    const bool             verbose = argc > 2;
+    const bool         veryVerbose = argc > 3;
+    const bool     veryVeryVerbose = argc > 4;
+    const bool veryVeryVeryVerbose = argc > 5;
 
     (void)veryVerbose;          // suppress warning
     (void)veryVeryVerbose;      // suppress warning
@@ -426,9 +425,8 @@ int main(int argc, char *argv[])
           // TESTING POINTER TO REF-QUALIFIED MEMBER FUNCTION
           //------------------------------------------------------------------
 
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_REF_QUALIFIERS
+#ifdef BSLS_COMPILERFEATURES_FULL_CPP11
 
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
           // Ref-qualified with `&&`
           {
               typedef TestFunc0R TestType;
@@ -562,7 +560,6 @@ int main(int argc, char *argv[])
               ASSERT_SAME(ListType, X::ArgumentList);
           }
 #endif // BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
-#endif // BSLS_COMPILERFEATURES_SUPPORT_RVALUE_REFERENCES
 
           // Ref-qualified with `&`
           {
@@ -697,16 +694,16 @@ int main(int argc, char *argv[])
               ASSERT_SAME(ListType, X::ArgumentList);
           }
 #endif // BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
-#endif // BSLS_COMPILERFEATURES_SUPPORT_REF_QUALIFIERS
+#endif // BSLS_COMPILERFEATURES_FULL_CPP11
       } break;
       case 5: {
           //------------------------------------------------------------------
           // TESTING POINTER TO MEMBER OF CONST VOLATILE CLASS
           //------------------------------------------------------------------
 
-          if (verbose) printf(
-                      "\nTESTING POINTER TO MEMBER OF CONST VOLATILE CLASS"
-                      "\n-------------------------------------------------\n");
+          if (verbose) puts(
+                        "\nTESTING POINTER TO MEMBER OF CONST VOLATILE CLASS"
+                        "\n-------------------------------------------------");
 
           {
               typedef bslmf::MemberFunctionPointerTraits<TestFunc0CV> X;
@@ -1095,9 +1092,9 @@ int main(int argc, char *argv[])
           // TESTING POINTER TO MEMBER OF VOLATILE CLASS
           //------------------------------------------------------------------
 
-          if (verbose) printf(
-                            "\nTESTING POINTER TO MEMBER OF VOLATILE CLASS"
-                            "\n-------------------------------------------\n");
+          if (verbose) puts(
+                              "\nTESTING POINTER TO MEMBER OF VOLATILE CLASS"
+                              "\n-------------------------------------------");
 
           {
               typedef bslmf::MemberFunctionPointerTraits<TestFunc0V> X;
@@ -1484,8 +1481,8 @@ int main(int argc, char *argv[])
           // TESTING POINTER TO MEMBER OF CONST CLASS
           //------------------------------------------------------------------
 
-          if (verbose) printf("\nTESTING POINTER TO MEMBER OF CONST CLASS"
-                              "\n----------------------------------------\n");
+          if (verbose) puts("\nTESTING POINTER TO MEMBER OF CONST CLASS"
+                            "\n----------------------------------------");
           {
               typedef bslmf::MemberFunctionPointerTraits<TestFunc0C> X;
               typedef bslmf::TypeList0 ListType;
@@ -1873,8 +1870,8 @@ int main(int argc, char *argv[])
           // TESTING POINTER TO MEMBER OF NON-CV CLASS
           //------------------------------------------------------------------
 
-          if (verbose) printf("\nTESTING POINTER TO MEMBER OF NON-CV CLASS"
-                              "\n-----------------------------------------\n");
+          if (verbose) puts("\nTESTING POINTER TO MEMBER OF NON-CV CLASS"
+                            "\n-----------------------------------------");
           {
               typedef bslmf::MemberFunctionPointerTraits<TestFunc0> X;
               typedef bslmf::TypeList0 ListType;

@@ -54,7 +54,7 @@ BSLS_IDENT("$Id: $")
 //     assert(0 == bslmf::IsMemberFunctionPointer<t_TYPE>::value);
 // }
 //
-// template <class t_BSLMF_RETURN, class t_ARGS, class t_TYPE>
+// template <class t_RETURN, class t_ARGS, class t_TYPE>
 // void checkMemberFunctionPointer(t_TYPE object)
 // {
 //     assert(1 == bslmf::IsMemberFunctionPointer<t_TYPE>::value);
@@ -63,7 +63,7 @@ BSLS_IDENT("$Id: $")
 //     typedef typename
 //                    bslmf::MemberFunctionPointerTraits<t_TYPE>::ArgumentList
 //         ArgumentList;
-//     assert(1 == (bsl::is_same<ResultType, t_BSLMF_RETURN>::value));
+//     assert(1 == (bsl::is_same<ResultType, t_RETURN>::value));
 //     assert(1 == (bsl::is_same<ArgumentList, t_ARGS>::value));
 // }
 // ```
@@ -95,7 +95,7 @@ BSLS_IDENT("$Id: $")
 #if BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES
 // clang-format off
 // Include version that can be compiled with C++03
-// Generated on Fri Dec 11 20:33:03 2026
+// Generated on Fri Dec 11 20:37:56 2026
 // Command line: sim_cpp11_features bslmf_memberfunctionpointertraits.h
 
 # define COMPILING_BSLMF_MEMBERFUNCTIONPOINTERTRAITS_H
@@ -123,7 +123,7 @@ struct MemberFunctionPointerTraits_Imp;
 /// `IS_MEMBER_FUNCTION_PTR`, with a value of 0.
 template <class t_PROTOTYPE>
 struct MemberFunctionPointerTraits
-: public MemberFunctionPointerTraits_Imp<
+: MemberFunctionPointerTraits_Imp<
       typename bsl::remove_cv<t_PROTOTYPE>::type,
       typename bsl::remove_cv<t_PROTOTYPE>::type> {
 };
@@ -144,28 +144,6 @@ struct IsMemberFunctionPointer
 
 // ---- Anything below this line is implementation specific.  Do not use. ----
 
-                         // ==========================
-                         // Unsupported Configurations
-                         // ==========================
-
-#if defined(BSLS_COMPILERFEATURES_SUPPORT_REF_QUALIFIERS) &&                  \
-    !defined(BSLS_COMPILERFEATURES_SUPPORT_VARIADIC_TEMPLATES)
-    // All of our compilers that support reference qualifiers also support
-    // variadic templates.  It would be wasteful to do a variadic expansion
-    // that would never be used.  Thus, we exclude this code from expansion by
-    // `sim_cpp11_features` and verify that if reference qualifiers are
-    // supported then variadics are supported, too.
-#   error Feature not supported for compilers without variadic templates
-#endif
-
-#if defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES) &&                  \
-    !defined(BSLS_COMPILERFEATURES_SUPPORT_VARIADIC_TEMPLATES)
-    // All of our compilers which identify `noexcept` as part of the type
-    // system (a C++17 piece of functionality) similarly also support variadic
-    // templates, so we refrain from having the dead code to support this case.
-#   error Feature not supported for compilers without variadic templates
-#endif
-
                 // -------------------------------------------
                 // class MemberFunctionPointerTraits_ClassType
                 // -------------------------------------------
@@ -180,7 +158,7 @@ struct IsMemberFunctionPointer
 /// specialization of `MemberFunctionPointerTraits_Imp` based on
 /// cv-qualification of the member-function pointer.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 class MemberFunctionPointerTraits_ClassType {
@@ -198,20 +176,20 @@ class MemberFunctionPointerTraits_ClassType {
     typedef Tag<7> ConstVolNoExceptTag; // `const`, `volatile`, `noexcept`
 #endif  // BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
-    static NonCVTag test(t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...));
-    static ConstTag test(t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) const);
-    static VolTag test(t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) volatile);
+    static NonCVTag test(t_RETURN (t_TYPE::*)(t_ARGS...));
+    static ConstTag test(t_RETURN (t_TYPE::*)(t_ARGS...) const);
+    static VolTag test(t_RETURN (t_TYPE::*)(t_ARGS...) volatile);
     static ConstVolTag test(
-                         t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) const volatile);
+                               t_RETURN (t_TYPE::*)(t_ARGS...) const volatile);
 #if !BSLS_COMPILERFEATURES_SIMULATE_CPP11_FEATURES &&                         \
     defined(BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES)
     static NonCVNoExceptTag test(
-                               t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) noexcept);
+                                     t_RETURN (t_TYPE::*)(t_ARGS...) noexcept);
     static ConstNoExceptTag test(
-                         t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) const noexcept);
+                               t_RETURN (t_TYPE::*)(t_ARGS...) const noexcept);
     static VolNoExceptTag test(
-                      t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) volatile noexcept);
-    static ConstVolNoExceptTag test(t_BSLMF_RETURN(t_TYPE::*)(t_ARGS...)
+                            t_RETURN (t_TYPE::*)(t_ARGS...) volatile noexcept);
+    static ConstVolNoExceptTag test(t_RETURN (t_TYPE::*)(t_ARGS...)
                                                       const volatile noexcept);
 #endif  // BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
@@ -259,11 +237,11 @@ struct MemberFunctionPointerTraits_Imp {
 /// compiler will match only non-cv member functions, but some older
 /// compilers might match this to any member function.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...)> {
+                                       t_RETURN (t_TYPE::*)(t_ARGS...)> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -272,11 +250,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_NOEXCEPT            = 0
     };
     typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_BSLMF_RETURN,
+                                                           t_RETURN,
                                                            t_TYPE,
                                                            t_ARGS...>::Type
                                                ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -284,11 +262,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 /// compiler will match only const member functions, but some older
 /// compilers might match this to any member function.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...)
+                                       t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const> {
 
     enum {
@@ -298,11 +276,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_NOEXCEPT            = 0
     };
     typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_BSLMF_RETURN,
+                                                           t_RETURN,
                                                            t_TYPE,
                                                            t_ARGS...>::Type
                                                ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -310,12 +288,12 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 /// compiler will match only volatile member functions, but some older
 /// compilers might match this to any member function.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
     t_PROTOTYPE,
-    t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) volatile> {
+    t_RETURN (t_TYPE::*)(t_ARGS...) volatile> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -325,11 +303,11 @@ struct MemberFunctionPointerTraits_Imp<
     };
 
     typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_BSLMF_RETURN,
+                                                           t_RETURN,
                                                            t_TYPE,
                                                            t_ARGS...>::Type
                                                ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -337,11 +315,11 @@ struct MemberFunctionPointerTraits_Imp<
 /// compiler will match only const volatile member functions, but some older
 /// compilers might match this to any member function.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...)
+                                       t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const volatile> {
 
     enum {
@@ -351,11 +329,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_NOEXCEPT            = 0
     };
     typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_BSLMF_RETURN,
+                                                           t_RETURN,
                                                            t_TYPE,
                                                            t_ARGS...>::Type
                                                ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -367,11 +345,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 /// compiler will match only non-cv `noexcept` member functions, but some older
 /// compilers might match this to any member function.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...)
+                                       t_RETURN (t_TYPE::*)(t_ARGS...)
                                            noexcept> {
 
     enum {
@@ -381,11 +359,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_NOEXCEPT            = 1
     };
     typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_BSLMF_RETURN,
+                                                           t_RETURN,
                                                            t_TYPE,
                                                            t_ARGS...>::Type
                                                ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -393,11 +371,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 /// compiler will match only const `noexcept` member functions, but some older
 /// compilers might match this to any member function.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...)
+                                       t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const noexcept> {
 
     enum {
@@ -407,11 +385,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_NOEXCEPT            = 1
     };
     typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_BSLMF_RETURN,
+                                                           t_RETURN,
                                                            t_TYPE,
                                                            t_ARGS...>::Type
                                                ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -419,12 +397,12 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 /// compiler will match only volatile `noexcept` member functions, but some
 /// older compilers might match this to any member function.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
     t_PROTOTYPE,
-    t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) volatile noexcept> {
+    t_RETURN (t_TYPE::*)(t_ARGS...) volatile noexcept> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -434,11 +412,11 @@ struct MemberFunctionPointerTraits_Imp<
     };
 
     typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_BSLMF_RETURN,
+                                                           t_RETURN,
                                                            t_TYPE,
                                                            t_ARGS...>::Type
                                                ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -446,11 +424,11 @@ struct MemberFunctionPointerTraits_Imp<
 /// compiler will match only const volatile `noexcept` member functions, but
 /// some older compilers might match this to any member function.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...)
+                                       t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const volatile noexcept> {
 
     enum {
@@ -460,27 +438,27 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_NOEXCEPT            = 1
     };
     typedef typename MemberFunctionPointerTraits_ClassType<t_PROTOTYPE,
-                                                           t_BSLMF_RETURN,
+                                                           t_RETURN,
                                                            t_TYPE,
                                                            t_ARGS...>::Type
                                                ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 #endif  // BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
-#ifdef BSLS_COMPILERFEATURES_SUPPORT_REF_QUALIFIERS
+#ifdef BSLS_COMPILERFEATURES_FULL_CPP11
 
 /// Specialization to determine the traits of a pointer to member function
 /// ref-qualified with `&`.  The workarounds for older compilers are not needed
 /// because only more modern compilers support ref-qualified member functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
     t_PROTOTYPE,
-    t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...)&> {
+    t_RETURN (t_TYPE::*)(t_ARGS...)&> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -489,7 +467,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
     typedef t_TYPE                             ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -498,11 +476,11 @@ struct MemberFunctionPointerTraits_Imp<
 /// not needed because only more modern compilers support ref-qualified member
 /// functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...)
+                                       t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const&> {
 
     enum {
@@ -512,7 +490,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_NOEXCEPT            = 0
     };
     typedef const t_TYPE                       ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -521,12 +499,12 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 /// not needed because only more modern compilers support ref-qualified member
 /// functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
     t_PROTOTYPE,
-    t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) volatile&> {
+    t_RETURN (t_TYPE::*)(t_ARGS...) volatile&> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -535,7 +513,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
     typedef volatile t_TYPE                    ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -544,11 +522,11 @@ struct MemberFunctionPointerTraits_Imp<
 /// compilers are not needed because only more modern compilers support
 /// ref-qualified member functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...)
+                                       t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const volatile&> {
 
     enum {
@@ -558,7 +536,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_NOEXCEPT            = 0
     };
     typedef const volatile t_TYPE              ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -569,11 +547,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 /// not needed because only more modern compilers support ref-qualified member
 /// functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) &
+                                       t_RETURN (t_TYPE::*)(t_ARGS...) &
                                            noexcept> {
 
     enum {
@@ -583,7 +561,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_NOEXCEPT            = 1
     };
     typedef t_TYPE                             ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -592,12 +570,12 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 /// compilers are not needed because only more modern compilers support
 /// ref-qualified member functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
     t_PROTOTYPE,
-    t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) const & noexcept> {
+    t_RETURN (t_TYPE::*)(t_ARGS...) const & noexcept> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -606,7 +584,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 1
     };
     typedef const t_TYPE                       ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -615,12 +593,12 @@ struct MemberFunctionPointerTraits_Imp<
 /// compilers are not needed because only more modern compilers support
 /// ref-qualified member functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
     t_PROTOTYPE,
-    t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) volatile & noexcept> {
+    t_RETURN (t_TYPE::*)(t_ARGS...) volatile & noexcept> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -629,7 +607,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 1
     };
     typedef volatile t_TYPE                    ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -638,12 +616,12 @@ struct MemberFunctionPointerTraits_Imp<
 /// older compilers are not needed because only more modern compilers support
 /// ref-qualified member functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
     t_PROTOTYPE,
-    t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) const volatile & noexcept> {
+    t_RETURN (t_TYPE::*)(t_ARGS...) const volatile & noexcept> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -652,7 +630,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 1
     };
     typedef const volatile t_TYPE              ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -663,12 +641,12 @@ struct MemberFunctionPointerTraits_Imp<
 /// needed because only more modern compilers support ref-qualified member
 /// functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
     t_PROTOTYPE,
-    t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) &&> {
+    t_RETURN (t_TYPE::*)(t_ARGS...) &&> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -677,7 +655,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
     typedef t_TYPE                             ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -686,11 +664,11 @@ struct MemberFunctionPointerTraits_Imp<
 /// not needed because only more modern compilers support ref-qualified member
 /// functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...)
+                                       t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const&&> {
 
     enum {
@@ -700,7 +678,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_NOEXCEPT            = 0
     };
     typedef const t_TYPE                       ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -709,12 +687,12 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 /// not needed because only more modern compilers support ref-qualified member
 /// functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
     t_PROTOTYPE,
-    t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) volatile&&> {
+    t_RETURN (t_TYPE::*)(t_ARGS...) volatile&&> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -723,7 +701,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 0
     };
     typedef volatile t_TYPE                    ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -732,11 +710,11 @@ struct MemberFunctionPointerTraits_Imp<
 /// compilers are not needed because only more modern compilers support
 /// ref-qualified member functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...)
+                                       t_RETURN (t_TYPE::*)(t_ARGS...)
                                            const volatile&&> {
 
     enum {
@@ -746,7 +724,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_NOEXCEPT            = 0
     };
     typedef const volatile t_TYPE              ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -757,11 +735,11 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 /// not needed because only more modern compilers support ref-qualified member
 /// functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
-                                       t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) &&
+                                       t_RETURN (t_TYPE::*)(t_ARGS...) &&
                                            noexcept> {
 
     enum {
@@ -771,7 +749,7 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
         IS_NOEXCEPT            = 1
     };
     typedef t_TYPE                             ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -780,12 +758,12 @@ struct MemberFunctionPointerTraits_Imp<t_PROTOTYPE,
 /// compilers are not needed because only more modern compilers support
 /// ref-qualified member functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
     t_PROTOTYPE,
-    t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) const && noexcept> {
+    t_RETURN (t_TYPE::*)(t_ARGS...) const && noexcept> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -794,7 +772,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 1
     };
     typedef const t_TYPE                       ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -803,12 +781,12 @@ struct MemberFunctionPointerTraits_Imp<
 /// compilers are not needed because only more modern compilers support
 /// ref-qualified member functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
     t_PROTOTYPE,
-    t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) volatile && noexcept> {
+    t_RETURN (t_TYPE::*)(t_ARGS...) volatile && noexcept> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -817,7 +795,7 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 1
     };
     typedef volatile t_TYPE                    ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 
@@ -826,12 +804,12 @@ struct MemberFunctionPointerTraits_Imp<
 /// older compilers are not needed because only more modern compilers support
 /// ref-qualified member functions.
 template <class    t_PROTOTYPE,
-          class    t_BSLMF_RETURN,
+          class    t_RETURN,
           class    t_TYPE,
           class... t_ARGS>
 struct MemberFunctionPointerTraits_Imp<
     t_PROTOTYPE,
-    t_BSLMF_RETURN (t_TYPE::*)(t_ARGS...) const volatile && noexcept> {
+    t_RETURN (t_TYPE::*)(t_ARGS...) const volatile && noexcept> {
 
     enum {
         IS_MEMBER_FUNCTION_PTR = 1,
@@ -840,12 +818,12 @@ struct MemberFunctionPointerTraits_Imp<
         IS_NOEXCEPT            = 1
     };
     typedef const volatile t_TYPE              ClassType;
-    typedef t_BSLMF_RETURN                     ResultType;
+    typedef t_RETURN                           ResultType;
     typedef typename TypeList<t_ARGS...>::Type ArgumentList;
 };
 #endif  // BSLS_COMPILERFEATURES_SUPPORT_NOEXCEPT_TYPES
 
-#endif  // BSLS_COMPILERFEATURES_SUPPORT_REF_QUALIFIERS
+#endif  // BSLS_COMPILERFEATURES_FULL_CPP11
 
 }  // close package namespace
 
@@ -865,13 +843,6 @@ struct MemberFunctionPointerTraits_Imp<
 #endif
 /// This alias is defined for backward compatibility.
 #define bslmf_IsMemberFunctionPointer bslmf::IsMemberFunctionPointer
-
-#ifdef bslmf_MemberFunctionPointerTraitsImp
-#undef bslmf_MemberFunctionPointerTraitsImp
-#endif
-/// This alias is defined for backward compatibility.
-#define bslmf_MemberFunctionPointerTraitsImp  \
-        bslmf::MemberFunctionPointerTraits_Imp
 #endif  // BDE_OPENSOURCE_PUBLICATION -- BACKWARD_COMPATIBILITY
 
 }  // close enterprise namespace
