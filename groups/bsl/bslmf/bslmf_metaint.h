@@ -260,14 +260,9 @@ MetaInt<1> : public bsl::true_type {
 
 /// Given an integral value, `V`, and an expression, `expr`, of type
 /// `bslmf::MetaInt<V>`, this macro returns a compile-time constant with
-/// value, `V`.  The expression, `expr`, is not evaluated at run-time.
-#define BSLMF_METAINT_TO_INT(expr)  BSLMF_TAG_TO_INT((expr).tag())
-
-/// Given an integral value, `V`, and an expression, `expr`, of type
-/// `bslmf::MetaInt<V>`, this macro returns a compile-time constant with
 /// value, `true` or `false`, according to the Boolean value of `V`.  The
 /// expression, `expr`, is not evaluated at run-time.
-#define BSLMF_METAINT_TO_BOOL(expr) BSLMF_TAG_TO_BOOL((expr).tag())
+#define BSLMF_METAINT_TO_BOOL(expr) (BSLMF_TAG_TO_INT((expr).tag()) != 0)
 
 #ifndef BDE_OPENSOURCE_PUBLICATION  // BACKWARD_COMPATIBILITY
 // ============================================================================

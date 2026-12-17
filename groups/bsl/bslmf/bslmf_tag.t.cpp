@@ -181,12 +181,6 @@ int main(int argc, char *argv[])
     ASSERT( 7 == BSLMF_TAG_TO_INT(tag));
     ASSERT(53 == BSLMF_TAG_TO_INT(bslmf::Tag<50 + 3>()));
 // ```
-// The `BSLMF_TAG_TO_BOOL` macro can be used to determine if the parameter is
-// non-zero:
-// ```
-    ASSERT( 1 == BSLMF_TAG_TO_BOOL(tag));
-    ASSERT( 0 == BSLMF_TAG_TO_BOOL(bslmf::Tag<0>()));
-// ```
 
       } break;
       case 1: {

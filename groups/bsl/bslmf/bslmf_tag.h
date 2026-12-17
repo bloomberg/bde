@@ -12,7 +12,6 @@ BSLS_IDENT("$Id: $")
 //
 //@MACROS:
 //: BSLMF_TAG_TO_INT(EXPR): map tag to integral value
-//: BSLMF_TAG_TO_BOOL(EXPR): map tag to boolean value
 //
 //@DESCRIPTION: This component defines a simple template structure used to map
 // an integral constant to a C++ type.  `bslmf::Tag<unsigned>` defines a
@@ -21,9 +20,8 @@ BSLS_IDENT("$Id: $")
 // so that `bslmf::Tag<0>` is a distinct type from `bslmf::Tag<1>`, which, in
 // turn, is also distinct from `bslmf::Tag<2>`, and so on.
 //
-// This component also provides two macros for mapping a `bslmf::Tag<t_N>`
-// instance to the integral value `t_N` (`BSLMF_TAG_TO_INT`), and to the
-// boolean value `t_N != 0` (`BSLMF_TAG_TO_BOOL`).
+// This component also provides a macro for mapping a `bslmf::Tag<t_N>`
+// instance to the integral value `t_N` (`BSLMF_TAG_TO_INT`).
 //
 ///Macro Summary
 ///-------------
@@ -34,12 +32,6 @@ BSLS_IDENT("$Id: $")
 //:     Given an integral value, `V`, and an expression, `EXPR`, of type
 //:     `bslmf::Tag<V>`, this macro returns a compile-time constant with the
 //:     value `V`.  `EXPR` is not evaluated at run-time.
-//:
-//: `BSLMF_TAG_TO_BOOL(EXPR)`
-//:     Given an integral value, `V`, and an expression, `EXPR`, of type
-//:     `bslmf::Tag<V>`, this macro returns a compile-time constant with the
-//:     value `true` or `false`, depending on the boolean value of `V`.  `EXPR`
-//:     is not evaluated at run-time.
 //
 
 ///Usage
@@ -95,12 +87,6 @@ BSLS_IDENT("$Id: $")
 //  assert( 7 == BSLMF_TAG_TO_INT(tag));
 //  assert(53 == BSLMF_TAG_TO_INT(bslmf::Tag<50 + 3>()));
 //..
-// The 'BSLMF_TAG_TO_BOOL' macro can be used to determine if the parameter is
-// non-zero:
-//..
-//  assert( 1 == BSLMF_TAG_TO_BOOL(tag));
-//  assert( 0 == BSLMF_TAG_TO_BOOL(bslmf::Tag<0>()));
-//..
 
 #include <bslscm_version.h>
 
@@ -134,8 +120,6 @@ struct Tag {
                          | (sizeof(BSLMF_EXPR.d_lowerSizeArray) - 1))
 
 #define BSLMF_TAG_TO_INT(BSLMF_EXPR) ((int)BSLMF_TAG_TO_UINT(BSLMF_EXPR))
-
-#define BSLMF_TAG_TO_BOOL(BSLMF_EXPR) (BSLMF_TAG_TO_INT(BSLMF_EXPR) != 0)
 
 #ifndef BDE_OPENSOURCE_PUBLICATION  // BACKWARD_COMPATIBILITY
 // ============================================================================
