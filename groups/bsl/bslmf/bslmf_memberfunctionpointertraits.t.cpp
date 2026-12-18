@@ -315,7 +315,7 @@ typedef T1 (T1::*TestMemFn1)(T1);
 typedef T2 (T2::*TestMemFn2)(T1, T2);
 typedef T3 (T3::*TestMemFn3)(T1, T2, T3);
 typedef T4 (T4::*TestMemFn4)(T1, T2, T3, T4);
-typedef T5 (T5::*TestMemFn5)(T1, T2, T3,T4, T5);
+typedef T5 (T5::*TestMemFn5)(T1, T2, T3, T4, T5);
 typedef T6 (T6::*TestMemFn6)(T1, T2, T3, T4, T5, T6);
 typedef T7 (T7::*TestMemFn7)(T1, T2, T3, T4, T5, T6, T7);
 typedef T8 (T8::*TestMemFn8)(T1, T2, T3, T4, T5, T6, T7, T8);
