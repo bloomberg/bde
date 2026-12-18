@@ -334,7 +334,7 @@ typedef T1 (T1::*TestMemFn1C)(T1) const;
 typedef T2 (T2::*TestMemFn2C)(T1, T2) const;
 typedef T3 (T3::*TestMemFn3C)(T1, T2, T3) const;
 typedef T4 (T4::*TestMemFn4C)(T1, T2, T3, T4) const;
-typedef T5 (T5::*TestMemFn5C)(T1, T2, T3,T4, T5) const;
+typedef T5 (T5::*TestMemFn5C)(T1, T2, T3, T4, T5) const;
 typedef T6 (T6::*TestMemFn6C)(T1, T2, T3, T4, T5, T6) const;
 typedef T7 (T7::*TestMemFn7C)(T1, T2, T3, T4, T5, T6, T7) const;
 typedef T8 (T8::*TestMemFn8C)(T1, T2, T3, T4, T5, T6, T7, T8) const;
