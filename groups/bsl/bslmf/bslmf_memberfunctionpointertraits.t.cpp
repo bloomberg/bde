@@ -355,7 +355,7 @@ typedef T1 (T1::*TestMemFn1V)(T1) volatile;
 typedef T2 (T2::*TestMemFn2V)(T1, T2) volatile;
 typedef T3 (T3::*TestMemFn3V)(T1, T2, T3) volatile;
 typedef T4 (T4::*TestMemFn4V)(T1, T2, T3, T4) volatile;
-typedef T5 (T5::*TestMemFn5V)(T1, T2, T3,T4, T5) volatile;
+typedef T5 (T5::*TestMemFn5V)(T1, T2, T3, T4, T5) volatile;
 typedef T6 (T6::*TestMemFn6V)(T1, T2, T3, T4, T5, T6) volatile;
 typedef T7 (T7::*TestMemFn7V)(T1, T2, T3, T4, T5, T6, T7) volatile;
 typedef T8 (T8::*TestMemFn8V)(T1, T2, T3, T4, T5, T6, T7, T8) volatile;
