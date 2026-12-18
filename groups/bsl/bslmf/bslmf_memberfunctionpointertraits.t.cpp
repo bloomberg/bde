@@ -376,7 +376,7 @@ typedef T1 (T1::*TestMemFn1CV)(T1) const volatile;
 typedef T2 (T2::*TestMemFn2CV)(T1, T2) const volatile;
 typedef T3 (T3::*TestMemFn3CV)(T1, T2, T3) const volatile;
 typedef T4 (T4::*TestMemFn4CV)(T1, T2, T3, T4) const volatile;
-typedef T5 (T5::*TestMemFn5CV)(T1, T2, T3,T4, T5) const volatile;
+typedef T5 (T5::*TestMemFn5CV)(T1, T2, T3, T4, T5) const volatile;
 typedef T6 (T6::*TestMemFn6CV)(T1, T2, T3, T4, T5, T6) const volatile;
 typedef T7 (T7::*TestMemFn7CV)(T1, T2, T3, T4, T5, T6, T7) const volatile;
 typedef T8 (T8::*TestMemFn8CV)(T1, T2, T3, T4, T5, T6, T7, T8) const volatile;
