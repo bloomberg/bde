@@ -39,8 +39,8 @@ BSLS_IDENT("$Id: $")
 //   detected as supporting the **legacy-AA** model.
 // * If `T` uses an instantiation of `bsl::allocator`, then it is **bsl-AA**.
 //   Most newer AA classes developed at Bloomberg are **bsl-AA**.  `T` is
-//   automatically detectable as supporting the **bsl-AA** model if there exists
-//   a nested type `T::allocator_type` that is convertible from
+//   automatically detectable as supporting the **bsl-AA** model if there
+//   exists a nested type `T::allocator_type` that is convertible from
 //   `bsl::allocator<char>`.
 // * If `T` uses an instantiation of `bsl::polymorphic_allocator`, then it is
 //   **pmr-AA**.  `T` will be automatically detectable as supporting the
@@ -55,11 +55,11 @@ BSLS_IDENT("$Id: $")
 //   allocator.
 //
 // Note that a single type can support more than one AA model.  For example,
-// any type that is **bsl-AA** can be constructed with a `bsl::Allocator` pointer
-// and, thus, can be said to support the **legacy-AA** model as well.  Similarly,
-// all AA types are assumed to be constructible without specifying an allocator
-// (typically using a default-initialized allocator value) and, thus, can be
-// used as non-AA types.
+// any type that is **bsl-AA** can be constructed with a `bsl::Allocator`
+// pointer and, thus, can be said to support the **legacy-AA** model as well.
+// Similarly, all AA types are assumed to be constructible without specifying
+// an allocator (typically using a default-initialized allocator value) and,
+// thus, can be used as non-AA types.
 //
 ///Allocator-Aware (AA) model tags
 ///-------------------------------
@@ -299,7 +299,8 @@ BSLS_IDENT("$Id: $")
 // as follows:
 //
 // * If `TYPE` is **bsl-AA**, return `obj.get_allocator()`.
-// * If `TYPE` is **legacy-AA**, return `bsl::allocator<char>(obj.allocator())`.
+// * If `TYPE` is **legacy-AA**, return
+//   `bsl::allocator<char>(obj.allocator())`.
 // * If `TYPE` is not AA, return `bsl::allocator<char>()`.
 // * If `TYPE` is AA but not one of the above, compilation will fail.
 //
@@ -389,7 +390,6 @@ BSLS_IDENT("$Id: $")
 
 #include <bslmf_conditional.h>
 #include <bslmf_integralconstant.h>
-#include <bslmf_tag.h>
 #include <bslmf_usesallocator.h>
 #include <bslmf_voidtype.h>
 

@@ -115,7 +115,6 @@ BSLS_IDENT("$Id$ $CSID$")
 #include <bslalg_scalarprimitives.h>                    // for testing only
 
 #include <bslmf_assert.h>
-#include <bslmf_tag.h>
 
 #include <bsls_alignmentutil.h>
 #include <bsls_assert.h>

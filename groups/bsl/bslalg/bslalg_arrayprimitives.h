@@ -329,7 +329,6 @@ BSLS_IDENT("$Id$ $CSID$")
 #include <bslmf_removeconst.h>
 #include <bslmf_removecv.h>
 #include <bslmf_removepointer.h>
-#include <bslmf_tag.h>
 #include <bslmf_util.h>    // 'forward(V)'
 
 #include <bsls_alignmentutil.h>

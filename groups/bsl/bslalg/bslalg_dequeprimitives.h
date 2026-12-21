@@ -133,7 +133,6 @@ BSLS_IDENT("$Id: $")
 #include <bslmf_isfundamental.h>
 #include <bslmf_ispointer.h>
 #include <bslmf_movableref.h>
-#include <bslmf_tag.h>
 #include <bslmf_util.h>    // 'forward(V)'
 
 #include <bsls_assert.h>
