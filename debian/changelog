@@ -1,13 +1,75 @@
-bsl-internal (4.43.1.0) unstable; urgency=low
+bsl-internal (4.45.0.0) unstable; urgency=low
 
-  * 3cd5a1a8d Bumped version to 4.43.1.0
-  * 6dd8fd6c5 [DRQS 186904367] Fix baljsn::Decoder reporting present required attributes as missing (#6070)
-
- -- Oleg Subbotin <osubbotin@bloomberg.net>  Wed, 11 Nov 2026 18:25:58 +0000
-
-bsl-internal (4.43.0.0) git; urgency=low
-
-  * c11017bdc Changelog for version 4.43.0.0
+  * d16acd4c6 Bumped version to 4.45.0.0
+  * 10b77e212 Remove `BSLMF_TAG_TO_BOOL` and `BSLMF_METAINT_TO_INT` (#6193)
+  * 1ff966dbc Add allocation-free reset to ball::RecordAttributes (#6179)
+  * faec83d28 Revert "drqs-182746673: bdlmt thread pools: give each thread an indexed name (<base>:<n>)... (#6029)" (#6189)
+  * 544587100 [DRQS 187717620] Fix bdl nightly test failures (msvc-2022, gcc-13) (#6185)
+  * 00e546e6b [DRQS 187697286] Record each thread group's own throughput (#6182)
+  * f7310b4f3 [DRQS 187693033] Fix bsls, bslmt, bdl, and bal nightly test failures (msvc-2022, gcc-13, ubsan, tsan) (#6181)
+  * cc5aea4ee [DRQS 187539985] Avoid -Wstrict-overflow in SimplePool::reserve (#6178)
+  * 63ec1256c Fix unused `Caps` typedef warnings in C++03 expected test drivers (#6173)
+  * 09eb78251 Construct record attributes directly in their vector (#6171)
+  * ba2df6036 Fix long line (#6175)
+  * 8758e23ea [DRQS 187603655] Fix bslmt and bdl nightly test failures (msvc-2022) (#6170)
+  * e9b1b3e5f [DRQS 187552408] Fix bslmt, bsls, bdl, and bal nightly test failures (msvc-2022) (#6160)
+  * df6baefc4 DRQS 187589044 Skip memcpy of zero bytes in xsgetn (#6167)
+  * 197a0c57e Never return a null pointer from messageRef() (#6163)
+  * 7d743cd1d [DRQS 187520106] Fix bdlc_flathash* long lines (#6156)
+  * efab206fe Add arm64 NEON support to speed up bdlc_flathash* components (#6155)
+  * 79f4af008 Add allocator-aware expected types and bsl_expected.h (DRQS 179866647) (#5611)
+  * 197acbcbf [DRQS 187502404] Fix bslmt, bdl, and bal nightly test failures (msvc-2022, tsan) (#6154)
+  * 9d3408779 [DRQS 187487608] Fix bslmt nightly test failures (msvc-2022) (#6153)
+  * 2dda99c70 [DRQS 187485236] Fix bsls, bdl, and bal nightly test failures (msvc-2022, gcc-14, tsan) (#6152)
+  * 7ab6e2baa Complete the `bslmf_util` usage examples (#6151)
+  * 50247aa72 Modernize add-reference traits (#6142)
+  * 50748619c Modernize `bslmf_util` (#6141)
+  * 9c68f1272 [DRQS 187463008] Fix bslmt, bdl, and bal nightly test failures (msvc-2022, tsan) (#6148)
+  * 36352f0e4 [DRQS 187439323] Fix bsl, bdl, and bal nightly test failures (msvc-2022, gcc-14) (#6146)
+  * 426e75819 DRQS 187421085: bsla_nouniqueaddress.h may be included from C (#6145)
+  * 16da95cc5 drqs-182746673: bdlmt thread pools: give each thread an indexed name (<base>:<n>)... (#6029)
+  * e1f1129f8 [DRQS 187417458] Fix bdl and bal nightly test failures (msvc-2022, gcc-13, ubsan) (#6143)
+  * 2c3bd0ee6 Support bsl::formattable concept for containers and pair. (#6096)
+  * 1d57a96d7 [DRQS 187285063] Add portable BSLA_NO_UNIQUE_ADDRESS macro (#6132)
+  * b18ed51f6 [NFC] clean up add-reference traits documentation (#6140)
+  * 725e4fb68 [NFC] clean up `bslmf_util` documentation (#6139)
+  * f1ff51005 Modernize `bslmf_voidtype` (#6138)
+  * 7699c43f9 [NFC] clean up `bslmf_voidtype` documentation (#6137)
+  * a56457535 Remove obsolete compiler workarounds for some `bslmf` traits (#6131)
+  * 95f9cbbb2 Wrap or guard all long lines in bsls (#6135)
+  * 60edf0784 [DRQS 187398985] Fix bslmt and bdlmt nightly test failures (#6136)
+  * 09886cdbe Releases/4.43.x (#6134)
+  * ea1c9c125 Fix bdlcc_objectcatalog.t case 15 abort with libc++ (#6100)
+  * 535d2a02d [DRQS 185935561] Use t_ prefix for template parameters in bdlcc_stripedunordered* (#6122)
+  * d7906ba08 [DRQS 187370538] Fix bsl, bdl, and bal nightly test failures (#6133)
+  * 40e30c1dc [DRQS 187301704] Fix bsl and bal darwin and asan test failures (#6123)
+  * a75fe738b Optimize `bsl::remove_cv` (#6088)
+  * 0320d0a61 Fix tests for the no NRVO on some Sun build flavors (#6124)
+  * 5ad9d83f1 Optimizing `bslmf_isaccessiblebaseof` (#6083)
+  * 67773bb38 [DRQS 187285604] Fix bdl sanitizer test failures (#6121)
+  * 6b32ab8a7 [DRQS 187275748] Fix bsl sanitizer test failures (#6097)
+  * cc6e633c3 [DRQS 187220181] Fix bdl msvc test failures (#6094)
+  * 62ccfe597 Build and export the bsl-internal source package before the binaries (#6093)
+  * 54b35cb6d Raise minimum supported compiler versions (#6087)
+  * 55f5aeaf0 [DRQS 187205903] Fix bslmf -Wlarger-than= warnings in gcc asan builds (#6091)
+  * 58412e299 [DRQS 187204100] Fix bslma_managedptr.t ubsan and bdlde_md5.t tsan failures (#6090)
+  * e263b118d Bslfmt range formatter drqs 182552948 (#5987)
+  * 4bb22e561 fix `destructiveMove` for bitwise movable, non-copyable types (#6077)
+  * ac16c9032 [DRQS 187191150] Fix long lines in bslma_managedptr.t (#6086)
+  * 3d54462f5 [DRQS 187186189] Fix bsl and bdl sanitizer failures (asan, ubsan, tsan) (#6085)
+  * cf5f7ed2e Merge 4.43.x (#6069)
+  * 298c55ff7 [DRQS 187163743] Write bdlb and bdlde test driver temp files under TMPDIR (#6081)
+  * 221d80dfe [DRQS 187171121] Fix long lines in bslfmt_format.t and bsls_libraryfeatures.t (#6084)
+  * 9b8a8feeb [DRQS 186904367] Fix baljsn::Decoder reporting present required attributes as missing (#6070)
+  * 9a7377dc4 [DRQS 187163743] Write bdls and bal test driver temp files under TMPDIR (#6082)
+  * 153dd5a18 [DRQS 187163743] Write bsl test driver temporary files under TMPDIR (#6080)
+  * a0133685e [DRQS 187163239] Fix bal and bslmt test failures (msvc-2022) (#6079)
+  * b95a354d9 [DRQS 186869545] bslfmt: format wchar_t with bslfmt on libstdc++ 13 (#6063)
+  * 09560b4bf [DRQS 187141708] Fix bal test failures (msvc-2022, tsan, darwin-arm64 clang-21) (#6076)
+  * d6609e958 [DRQS 187067992] Fix MSVC failures in bdl (msvc-2022) (#6072)
+  * 9188a71a3 [DRQS 187068233] Fix MSVC failures in bsl (msvc-2022) (#6073)
+  * fca9bc63b [DRQS 187067685] Fix bdlmt_threadpool failure (darwin-arm64 clang-21) (#6071)
+  * 160f7250d Fix balb_performancemonitor bugs on all platforms and extend tests (#6068)
   * 999de9c66 [DRQS 187009506] Fix MSVC failures in bal (msvc-2022) (#6067)
   * c0da1295f [DRQS 186991568] Fix MSVC failures in bal (msvc-2022) (#6064)
   * b5d271136 [DRQS 186978366] Fix MSVC failures in bdl (msvc-2022) (#6062)
@@ -170,7 +232,7 @@ bsl-internal (4.43.0.0) git; urgency=low
   * dee0edd40 Remove buffer overrun. (#5866)
   * 5eeddba6f Remove unused parameter warning. (#5863)
 
- -- Mike Giroux <mgiroux@bloomberg.net>  Wed, 4 Nov 2026 21:08:57 -0500
+ -- Oleg Subbotin <osubbotin@bloomberg.net>  Thu, 17 Dec 2026 22:19:50 +0000
 
 bsl-internal (4.38.0.0) git; urgency=low
 

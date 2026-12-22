@@ -17,7 +17,7 @@
 
 /Hierarchical Synopsis
 /---------------------
- The 'bslstl' package currently has 130 components having 11 levels of physical
+ The 'bslstl' package currently has 135 components having 11 levels of physical
  dependency.  The list below shows the hierarchical ordering of the components.
  The order of components within each level is not architecturally significant,
  just alphabetical.
@@ -43,6 +43,7 @@
       bslstl_set
 
    8. bslstl_boyermoorehorspoolsearcher
+      bslstl_expected
       bslstl_istringstream
       bslstl_mapcomparator
       bslstl_ostringstream
@@ -96,7 +97,8 @@
       bslstl_ostream
       bslstl_stringrefdata
 
-   3. bslstl_bidirectionalnodepool
+   3. bslstl_badexpectedaccess
+      bslstl_bidirectionalnodepool
       bslstl_chrono
       bslstl_errc
       bslstl_forwarditerator
@@ -107,6 +109,7 @@
       bslstl_ranges
       bslstl_stringview
       bslstl_treeiterator
+      bslstl_unexpected
 
    2. bslstl_allocator                                   !DEPRECATED!
       bslstl_badfunctioncall
@@ -142,6 +145,7 @@
 
    1. bslstl_bidirectionalnodepool_cpp03                              !PRIVATE!
       bslstl_deque_cpp03                                              !PRIVATE!
+      bslstl_expected_cpp03                                           !PRIVATE!
       bslstl_function_cpp03                                           !PRIVATE!
       bslstl_function_invokerutil_cpp03                               !PRIVATE!
       bslstl_hashtable_cpp03                                          !PRIVATE!
@@ -156,6 +160,7 @@
       bslstl_sharedptr_cpp03                                          !PRIVATE!
       bslstl_stack_cpp03                                              !PRIVATE!
       bslstl_treenodepool_cpp03                                       !PRIVATE!
+      bslstl_unexpected_cpp03                                         !PRIVATE!
       bslstl_unorderedmap_cpp03                                       !PRIVATE!
       bslstl_unorderedmultimap_cpp03                                  !PRIVATE!
       bslstl_unorderedmultiset_cpp03                                  !PRIVATE!
@@ -174,6 +179,9 @@
 :
 : 'bslstl_array':
 :      Provide an STL compliant array.
+:
+: 'bslstl_badexpectedaccess':
+:      Provide an exception thrown on invalid `bsl::expected` access.
 :
 : 'bslstl_badfunctioncall':
 :      Provide an exception class thrown by `bsl::function`.
@@ -237,6 +245,12 @@
 :
 : 'bslstl_exception':
 :      Provide an implementation of `uncaught_exceptions`.
+:
+: 'bslstl_expected':
+:      Provide a standard-compliant allocator-aware `expected` type.
+:
+: 'bslstl_expected_cpp03':                                            !PRIVATE!
+:      Provide C++03 implementation for bslstl_expected.h
 :
 : 'bslstl_forwarditerator':
 :      Provide a template to create STL-compliant forward iterators.
@@ -498,6 +512,12 @@
 :
 : 'bslstl_typeindex':
 :      Provide an value-semantic type to represent `type_info` objects.
+:
+: 'bslstl_unexpected':
+:      Provide an allocator-aware standard-compliant `unexpected` type.
+:
+: 'bslstl_unexpected_cpp03':                                          !PRIVATE!
+:      Provide C++03 implementation for bslstl_unexpected.h
 :
 : 'bslstl_unorderedmap':
 :      Provide an STL-compliant `unordered_map` container.

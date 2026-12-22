@@ -84,7 +84,7 @@ bslfmt.txt
 /Component Synopsis
 /------------------
 : 'bslfmt_bslformattable':
-:      Provide a concept checking that `bsl::formatter` supports a type.
+:      Provide a concept checking if a type's `bsl::formatter` is enabled.
 :
 : 'bslfmt_bufferformatcontext':
 :      Provide a format context that writes to a string buffer.

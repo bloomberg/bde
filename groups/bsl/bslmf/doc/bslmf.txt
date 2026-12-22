@@ -52,7 +52,7 @@
 
 /Hierarchical Synopsis
 /---------------------
- The 'bslmf' package currently has 100 components having 22 levels of physical
+ The 'bslmf' package currently has 101 components having 22 levels of physical
  dependency.  The list below shows the hierarchical ordering of the components.
  The order of components within each level is not architecturally significant,
  just alphabetical.
@@ -122,23 +122,23 @@
    7. bslmf_addconst
       bslmf_addvolatile
 
-   6. bslmf_isfunction
+   6. bslmf_addreference
+      bslmf_isfunction
+      bslmf_matchanytype
 
-   5. bslmf_addpointer
-      bslmf_addreference
+   5. bslmf_addlvaluereference
+      bslmf_addpointer
+      bslmf_addrvaluereference
       bslmf_conjunction
       bslmf_disjunction
       bslmf_functionpointertraits
       bslmf_if                                           !DEPRECATED!
       bslmf_makeintegersequence
-      bslmf_matchanytype
       bslmf_metaint                                      !DEPRECATED!
       bslmf_negation
       bslmf_selecttrait
 
-   4. bslmf_addlvaluereference
-      bslmf_addrvaluereference
-      bslmf_arraytopointer
+   4. bslmf_arraytopointer
       bslmf_conditional
       bslmf_enableif
       bslmf_floatingtypestructuraltraits
@@ -430,7 +430,7 @@
 :      Provide a meta-function for removing top-level `const`-qualifier.
 :
 : 'bslmf_removecv':
-:      Provide a meta-function for removing top-level cv-qualifiers.
+:      Provide a metafunction for removing top-level cv-qualifiers.
 :
 : 'bslmf_removecvq':
 :      Provide a meta-function for removing `const`/`volatile` qualifiers.
